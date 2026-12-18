@@ -26,14 +26,14 @@ function vetro(ctx, x, y, w, h, r, { bordo = 'rgba(255,255,255,.22)', fill = 'rg
 function inclinato(ctx, fn, cx, cy, sk = -.2) { ctx.save(); ctx.translate(cx, cy); ctx.transform(1, 0, sk, 1, 0, 0); ctx.translate(-cx, -cy); fn(); ctx.restore(); }
 function titolo(ctx, d) {
   inclinato(ctx, () => {
-    ctx.font = fnt(700, 62, OSWALD); ctx.textAlign = 'center'; ctx.letterSpacing = '12px'; ctx.fillStyle = K.bianco; ctx.fillText('PIZZA SURGELATA', 540 + 6, 212); ctx.letterSpacing = '0px';
+    ctx.font = fnt(700, 62, OSWALD); ctx.textAlign = 'center'; ctx.letterSpacing = '12px'; ctx.fillStyle = K.bianco; ctx.fillText('PIZZA SURGELATA', 540 + 6, 188); ctx.letterSpacing = '0px';
     const g = ctx.createLinearGradient(100, 0, 980, 0); g.addColorStop(0, K.teal); g.addColorStop(1, '#7affd5');
-    const ch = adatta(ctx, 'CHAMPIONSHIP', 940, 152, 80, 700, OSWALD); ctx.font = fnt(700, ch.px, OSWALD); ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.45)'; ctx.shadowBlur = 28; const gv = ctx.createLinearGradient(0, 338 - ch.px * .72, 0, 338); gv.addColorStop(0, '#8dffe6'); gv.addColorStop(1, '#19d3c5'); ctx.fillStyle = gv; ctx.fillText('CHAMPIONSHIP', 540, 338); ctx.restore();
+    const ch = adatta(ctx, 'CHAMPIONSHIP', 940, 152, 80, 700, OSWALD); ctx.font = fnt(700, ch.px, OSWALD); ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.25)'; ctx.shadowBlur = 14; const gv = ctx.createLinearGradient(0, 314 - ch.px * .72, 0, 314); gv.addColorStop(0, '#8dffe6'); gv.addColorStop(1, '#19d3c5'); ctx.fillStyle = gv; ctx.fillText('CHAMPIONSHIP', 540, 314); ctx.restore();
   }, 540, 280);
   const pill = `${DATA_IT(d.data).toUpperCase()}  ·  ${elenco(d.giudici).toUpperCase()}`; const pp = adatta(ctx, pill, 860, 28, 20, 600, OSWALD);
   ctx.font = fnt(600, pp.px, OSWALD); ctx.letterSpacing = '3px'; const pw = ctx.measureText(pp.testo).width + 64;
-  rr(ctx, 540 - pw / 2, 366, pw, 50, 25); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; ctx.stroke();
-  ctx.fillStyle = K.bianco; ctx.textAlign = 'center'; ctx.fillText(pp.testo, 541, 366 + 35); ctx.letterSpacing = '0px';
+  rr(ctx, 540 - pw / 2, 342, pw, 50, 25); ctx.fillStyle = 'rgba(255,255,255,.1)'; ctx.fill(); ctx.strokeStyle = 'rgba(255,255,255,.28)'; ctx.lineWidth = 2; ctx.stroke();
+  ctx.fillStyle = K.bianco; ctx.textAlign = 'center'; ctx.fillText(pp.testo, 541, 342 + 35); ctx.letterSpacing = '0px';
 }
 function foglia(ctx, x, y, w, h) {    // bordo "foil" della carta
   const g = ctx.createLinearGradient(x, y, x + w, y + h); [[0, K.teal], [.35, '#9bffe9'], [.55, K.arancio], [.8, K.teal], [1, '#2a7cff']].forEach(([o, c]) => g.addColorStop(o, c));
@@ -74,18 +74,18 @@ function carta(ctx, d, im, cor, v, top, parita) {
   ctx.restore();
   rr(ctx, x, y, w, h, 44); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke();
   // corona sul bordo alto
-  const ch = 210 * cor.height / cor.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; ctx.drawImage(cor, 540 - 105, y - ch + 34, 210, ch); ctx.restore();
+  const ch = 190 * cor.height / cor.width; ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 24; ctx.shadowOffsetY = 10; ctx.drawImage(cor, 540 - 95, y - ch + 34, 190, ch); ctx.restore();
 }
 function podio(ctx, r, img, x, y, w, h) {
-  const c = r.pos === 3 ? K.bronzo : K.argento;
-  vetro(ctx, x, y, w, h, 28, { barra: c });
-  ctx.save(); ctx.beginPath(); ctx.arc(x + 30 + 48, y + h / 2, 48, 0, 7); ctx.clip(); ctx.drawImage(img, x + 30, y + h / 2 - 48, 96, 96); ctx.restore();
-  ctx.lineWidth = 4; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + 30 + 48, y + h / 2, 48, 0, 7); ctx.stroke();
-  const tx = x + 148, tw = w - 148 - 18;
-  ctx.font = fnt(700, 28, OSWALD); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(`${r.pos}° POSTO`, tx, y + 48);
-  testo(ctx, fmt(r.media), x + w - 24, y + 56, { font: fnt(700, 54, OSWALD), fill: K.teal, align: 'right' });
-  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 34, 34, 700, OSWALD); testo(ctx, nm.testo, tx, y + 100, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
-  if (r.parita) testo(ctx, 'EX AEQUO', tx, y + 126, { font: fnt(800, 18, INTER), fill: 'rgba(255,255,255,.6)', align: 'left' });
+  const c = r.pos === 3 ? K.bronzo : K.argento, R = 54, cx = x + 34 + R, cy = y + h / 2;
+  vetro(ctx, x, y, w, h, 30, { barra: c });
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.clip(); ctx.drawImage(img, cx - R, cy - R, R * 2, R * 2); ctx.restore();
+  ctx.lineWidth = 5; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  const tx = x + 34 + R * 2 + 20, tw = w - (tx - x) - 20;
+  ctx.font = fnt(700, 32, OSWALD); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(`${r.pos}° POSTO`, tx, y + 56);
+  testo(ctx, fmt(r.media), x + w - 26, y + 66, { font: fnt(700, 62, OSWALD), fill: K.teal, align: 'right' });
+  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 32, 32, 700, OSWALD); testo(ctx, nm.testo, tx, y + 118, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
+  if (r.parita) testo(ctx, 'EX AEQUO', tx, y + 150, { font: fnt(800, 18, INTER), fill: 'rgba(255,255,255,.6)', align: 'left' });
 }
 function tessere(ctx, d, y) {
   const c = d.curiosita, voci = [];
@@ -93,12 +93,12 @@ function tessere(ctx, d, y) {
   if (c.generoso) voci.push(['GIUDICE PIÙ GENEROSO', c.generoso.nome, K.teal]);
   if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.teal]);
-  const w = 474, h = 140, gap = 20;
+  const w = 474, h = 112, gap = 18;
   voci.forEach(([et, val, col], i) => {
     const x = 60 + (i % 2) * (w + gap), yy = y + Math.floor(i / 2) * (h + gap);
     vetro(ctx, x, yy, w, h, 26, { barra: col });
-    ctx.font = fnt(700, 28, OSWALD); ctx.letterSpacing = '1px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 34, yy + 52); ctx.letterSpacing = '0px';
-    const vv = adatta(ctx, val.toUpperCase(), w - 52, 34, 34, 700, OSWALD); testo(ctx, vv.testo, x + 34, yy + 106, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
+    ctx.font = fnt(700, 24, OSWALD); ctx.letterSpacing = '1px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 30, yy + 44); ctx.letterSpacing = '0px';
+    const vv = adatta(ctx, val.toUpperCase(), w - 48, 30, 30, 700, OSWALD); testo(ctx, vv.testo, x + 30, yy + 88, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
   });
 }
 
@@ -112,9 +112,8 @@ export async function renderPosterC(d) {
   const imP = await Promise.all(riga.map(() => pizzaImg(v.i + 1, 240, tipo)));
   sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, v, top, parita);
   const n = riga.length, WC = n === 1 ? 600 : 474, gap = 24, x0 = 540 - (n * WC + (n - 1) * gap) / 2;
-  riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1336, WC, 140));
-  tessere(ctx, d, 1496);
-  ctx.font = fnt(700, 32, BODONI); ctx.letterSpacing = '6px'; ctx.fillStyle = '#f3cf72'; ctx.textAlign = 'center'; ctx.fillText('IL GUSTO NON MENTE', 543, 1864); ctx.letterSpacing = '0px';
+  riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1330, WC, 172));
+  tessere(ctx, d, 1530);
   texture(ctx, W, H);
   return cv;
 }
