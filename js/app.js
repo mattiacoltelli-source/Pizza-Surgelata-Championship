@@ -123,7 +123,7 @@ function vRisultati() {
   const pr = premi(S);
   const nomiP = (arr) => (arr.length === N_PIZZE ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
   const blocco = vin
-    ? `<div class="vincitrice">${trofeoSVG(96)}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
+    ? `<div class="vincitrice">${trofeoSVG(118)}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
        <p class="frase">ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA AL PROSCIUTTO COTTO!</p>
        ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`

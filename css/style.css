@@ -175,13 +175,25 @@ dialog[open] { animation: sale .2s ease-out; }
 #finale .controlli svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .f-scena { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 70px 24px 90px; text-align: center; }
 .f-scena > * { grid-area: 1 / 1; }
-.f-luce { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.4s ease; }
+.f-luce { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
 .f-luce.on { opacity: 1; }
-.f-fascio { position: absolute; top: -8%; left: 50%; width: 70vw; height: 125%; margin-left: -35vw; transform-origin: 50% 0; background: linear-gradient(to bottom, rgba(255,236,180,.42), rgba(255,236,180,0) 85%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); }
-.f-fascio.a { animation: osc-a 5.5s ease-in-out infinite alternate; }
-.f-fascio.b { animation: osc-b 6.5s ease-in-out infinite alternate; }
-@keyframes osc-a { from { transform: rotate(-28deg); } to { transform: rotate(8deg); } }
-@keyframes osc-b { from { transform: rotate(26deg); } to { transform: rotate(-10deg); } }
+.f-alone { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,226,165,.11), rgba(255,226,165,0) 45%); }
+.f-fascio { position: absolute; top: -4vh; width: 130vw; height: 125vh; transform-origin: 50% 0; will-change: transform;
+  background: conic-gradient(from 0deg at 50% 0, transparent 0 164deg, rgba(255,230,165,.04) 167deg, rgba(255,230,165,.1) 171deg, rgba(255,234,180,.19) 175deg, rgba(255,238,195,.26) 178deg, rgba(255,240,205,.29) 180deg, rgba(255,238,195,.26) 182deg, rgba(255,234,180,.19) 185deg, rgba(255,230,165,.1) 189deg, rgba(255,230,165,.04) 193deg, transparent 196deg 360deg);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.8) 40%, transparent 90%); mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.8) 40%, transparent 90%); }
+.f-fascio.a { left: -70vw; transform: rotate(-27deg); animation: osc-a 8s ease-in-out infinite alternate; }
+.f-fascio.b { left: 40vw; transform: rotate(27deg); animation: osc-b 9.5s ease-in-out infinite alternate; }
+@keyframes osc-a { from { transform: rotate(-31deg); } to { transform: rotate(-22deg); } }
+@keyframes osc-b { from { transform: rotate(23deg); } to { transform: rotate(31deg); } }
+.f-pool { position: absolute; left: 50%; top: 46%; width: 125vmax; height: 125vmax; margin: -62vmax 0 0 -62vmax; opacity: .9;
+  background: radial-gradient(closest-side, rgba(255,222,150,.22), rgba(255,222,150,.09) 38%, rgba(255,222,150,0) 70%); animation: f-respiro 6s ease-in-out infinite alternate; }
+@keyframes f-respiro { from { opacity: .65; } to { opacity: 1; } }
+.f-bagliore { position: absolute; left: 50%; top: 34%; width: 170vmin; height: 170vmin; margin: -85vmin 0 0 -85vmin; opacity: 0; transition: opacity 1.2s ease;
+  background: radial-gradient(closest-side, rgba(255,214,120,.5), rgba(255,190,80,.18) 45%, rgba(255,190,80,0) 72%); }
+#finale.vinto .f-bagliore { opacity: 1; animation: f-bagliore 4.5s ease-in-out 1.2s infinite alternate; }
+@keyframes f-bagliore { from { opacity: .7; transform: scale(.95); } to { opacity: 1; transform: scale(1.05); } }
+.lampo { opacity: 0; transform-box: fill-box; transform-origin: center; animation: lampo 3s ease-in-out infinite; }
+@keyframes lampo { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
 .f-testo { font: italic 700 clamp(1.7rem, 8vw, 2.5rem)/1.15 var(--serif); max-width: 15ch; opacity: 0; }
 .f-testo.grande { font-size: clamp(2.2rem, 11vw, 3.2rem); font-style: normal; font-weight: 800; }
 .f-in { animation: f-in .9s ease-out both; }
@@ -203,7 +215,7 @@ dialog[open] { animation: sale .2s ease-out; }
 .f-flash.on { animation: f-flash 1.1s ease-out both; }
 @keyframes f-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
 .f-vittoria { opacity: 0; display: grid; justify-items: center; gap: 4px; }
-.f-vittoria .trofeo { filter: drop-shadow(0 0 30px rgba(232,178,76,.65)); }
+.f-vittoria .trofeo { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
 .f-vittoria .n { font: 700 1.3rem var(--serif); color: var(--oro); margin-top: 4px; }
 .f-vittoria .marca { font: 800 clamp(2rem, 10.5vw, 3rem)/1.05 var(--serif); overflow-wrap: anywhere; max-width: 13ch; }
 .f-vittoria .punteggio { font: 800 2.3rem var(--serif); color: var(--oro); margin: 4px 0 8px; }
@@ -227,6 +239,6 @@ dialog[open] { animation: sale .2s ease-out; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .f-coriandoli, .f-fascio { display: none; }
+  .f-coriandoli, .f-fascio, .lampo { display: none; }
   .btn.grande { animation: none; }
 }

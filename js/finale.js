@@ -91,14 +91,15 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
   corrente = run;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  el.hidden = false;
+  el.hidden = false; el.classList.remove('vinto');
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Rivelazione del vincitore');
   el.innerHTML = `
     <div class="controlli">
       <button type="button" data-f="salta">Salta</button>
       <button type="button" data-f="muto" aria-label="${muto ? 'Attiva audio' : 'Silenzia audio'}">${muto ? ICONA_MUTO : ICONA_AUDIO}</button>
     </div>
-    <div class="f-luce"><div class="f-fascio a"></div><div class="f-fascio b"></div></div>
+    <div class="f-luce"><div class="f-alone"></div><div class="f-pool"></div><div class="f-fascio a"></div><div class="f-fascio b"></div></div>
+    <div class="f-bagliore"></div>
     <div class="f-scena" aria-live="polite"></div>
     <div class="f-coriandoli"></div>
     <div class="f-flash"></div>
@@ -187,12 +188,12 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
       }
 
       // Esplosione
-      flash.classList.add('on'); luce.classList.add('on');
+      flash.classList.add('on'); luce.classList.add('on'); el.classList.add('vinto');
       A?.colpo(1); A?.cinbalo(); A?.fanfara();
       vibra([200, 60, 80, 60, 80, 60, 300]);
       coriandoli();
       mostra(`<div class="f-vittoria">
-        ${trofeoSVG(124)}
+        ${trofeoSVG(150, { lampi: true })}
         <div class="n">Pizza n. ${alto.i + 1}</div>
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>

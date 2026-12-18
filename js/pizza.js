@@ -40,16 +40,47 @@ export function pizzaSVG(n, { cut = true, size = 96, label = '' } = {}) {
 ${cuts}</svg>`;
 }
 
-export function trofeoSVG(size = 120) {
+export function trofeoSVG(size = 120, { lampi = false } = {}) {
   const id = `tr${++uid}`;
-  return `<svg class="trofeo" viewBox="0 0 120 140" width="${size}" height="${size * 140 / 120}" aria-hidden="true">
-<defs><linearGradient id="${id}" x1="0" x2="1"><stop offset="0" stop-color="#b9792a"/><stop offset=".35" stop-color="#ffe08a"/><stop offset=".7" stop-color="#e8b24c"/><stop offset="1" stop-color="#9a611f"/></linearGradient></defs>
-<path d="M28 20H10c0 26 10 40 28 44M92 20h18c0 26-10 40-28 44" fill="none" stroke="url(#${id})" stroke-width="7" stroke-linecap="round"/>
-<path d="M26 8h68v34c0 26-15 42-34 42S26 68 26 42z" fill="url(#${id})"/>
-<path d="M36 14v28c0 18 8 30 18 36" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
-<path d="M54 84h12v22H54z" fill="url(#${id})"/>
-<path d="M36 106h48l6 18H30z" fill="url(#${id})"/><rect x="26" y="124" width="68" height="12" rx="3" fill="#7b4a17"/>
-<circle cx="60" cy="40" r="15" fill="#c92f1b"/><circle cx="60" cy="40" r="15" fill="none" stroke="#fff3c9" stroke-width="2" stroke-dasharray="4 3"/>
+  const stella = (x, y, s, d) => `<path class="lampo" style="animation-delay:${d}s" transform="translate(${x} ${y}) scale(${s})" d="M0-7L1.6-1.6L7 0L1.6 1.6L0 7L-1.6 1.6L-7 0L-1.6-1.6Z" fill="#fff8dc"/>`;
+  return `<svg class="trofeo" viewBox="0 0 140 172" width="${size}" height="${(size * 172 / 140).toFixed(0)}" aria-hidden="true">
+<defs>
+<linearGradient id="${id}o" gradientUnits="userSpaceOnUse" x1="0" x2="140" y1="0" y2="0"><stop offset="0" stop-color="#7a4713"/><stop offset=".14" stop-color="#c98b2c"/><stop offset=".3" stop-color="#ffe9a0"/><stop offset=".46" stop-color="#f1bf55"/><stop offset=".7" stop-color="#d39633"/><stop offset=".88" stop-color="#97601a"/><stop offset="1" stop-color="#6a3f10"/></linearGradient>
+<linearGradient id="${id}s" x1="0" x2="1"><stop offset="0" stop-color="#8d5817"/><stop offset=".35" stop-color="#ffe29a"/><stop offset=".6" stop-color="#e2a940"/><stop offset="1" stop-color="#85511a"/></linearGradient>
+<linearGradient id="${id}r" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b5301d"/><stop offset="1" stop-color="#5b140b"/></linearGradient>
+<radialGradient id="${id}c" cx=".5" cy=".5" r=".5"><stop offset=".8" stop-color="#d9a04a"/><stop offset="1" stop-color="#94561f"/></radialGradient>
+<radialGradient id="${id}p" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#e5452b"/><stop offset="1" stop-color="#a42513"/></radialGradient>
+<clipPath id="${id}m"><circle r="23"/></clipPath>
+</defs>
+<ellipse cx="70" cy="165" rx="52" ry="5" fill="#000" opacity=".35"/>
+<path d="M31 22C2 16-4 62 47 80" fill="none" stroke="url(#${id}o)" stroke-width="8" stroke-linecap="round"/>
+<path d="M109 22C138 16 144 62 93 80" fill="none" stroke="url(#${id}o)" stroke-width="8" stroke-linecap="round"/>
+<path d="M31 22C6 17 1 58 46 77" fill="none" stroke="#fff6cf" stroke-opacity=".5" stroke-width="1.8" stroke-linecap="round"/>
+<path d="M27 12C27 12 25 58 43 77C53 89 60 91 61 97H79C80 91 87 89 97 77C115 58 113 12 113 12Z" fill="url(#${id}o)"/>
+<ellipse cx="70" cy="12" rx="43" ry="7.5" fill="#6a3f10"/>
+<ellipse cx="70" cy="12" rx="43" ry="7.5" fill="none" stroke="url(#${id}o)" stroke-width="3"/>
+<ellipse cx="70" cy="13.5" rx="38" ry="5" fill="#3b2108" opacity=".7"/>
+<path d="M36 24C36 50 41 66 52 78" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/>
+<path d="M104 26C104 48 100 62 92 73" fill="none" stroke="#fff" stroke-opacity=".18" stroke-width="3" stroke-linecap="round"/>
+<ellipse cx="70" cy="99" rx="14" ry="5" fill="url(#${id}s)"/>
+<path d="M63 99H77L75 124H65Z" fill="url(#${id}s)"/>
+<ellipse cx="70" cy="112" rx="10" ry="4" fill="url(#${id}s)"/>
+<path d="M44 130H96L102 141H38Z" fill="url(#${id}s)"/>
+<rect x="30" y="141" width="80" height="24" rx="4" fill="url(#${id}r)"/>
+<rect x="30" y="141" width="80" height="3.5" fill="url(#${id}s)"/>
+<rect x="50" y="148" width="40" height="12" rx="2.5" fill="url(#${id}s)"/>
+<text x="70" y="157.2" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="10" fill="#4a2a0a">1°</text>
+<g transform="translate(70 49) scale(1.1)">
+<circle r="30" fill="url(#${id}o)"/><circle r="26.5" fill="#6a3f10"/>
+<circle r="25" fill="url(#${id}c)"/>
+<g clip-path="url(#${id}m)"><circle r="20" fill="url(#${id}p)"/>
+<g fill="#f7e5ab"><ellipse cx="-9" cy="-8" rx="7" ry="5.5" transform="rotate(-20 -9 -8)"/><ellipse cx="10" cy="-4" rx="6.5" ry="5"/><ellipse cx="-3" cy="10" rx="8" ry="5.5" transform="rotate(15 -3 10)"/><ellipse cx="12" cy="11" rx="4.5" ry="3.5"/><ellipse cx="-14" cy="5" rx="4" ry="3.5"/></g>
+<g fill="#ee9f9c" stroke="#c9706f" stroke-width="1"><circle cx="-3" cy="-2" r="5.6"/><circle cx="9" cy="6" r="4.8"/><circle cx="-12" cy="-4" r="4.2"/><circle cx="3" cy="-13" r="4.4"/></g>
+<g fill="#5f9a43" stroke="#3f6f2b" stroke-width=".6"><path d="M0 0c2-4 7-4 9 0c-2 4-7 4-9 0z" transform="translate(-10 11) rotate(-30)"/><path d="M0 0c2-4 7-4 9 0c-2 4-7 4-9 0z" transform="translate(5 -9) rotate(50)"/></g>
+<path d="M0-22V22M-22 0H22" stroke="#3b2108" stroke-opacity=".5" stroke-width="1.3"/>
+<path d="M-18-10A21 21 0 0 1 -2-20" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2.2" stroke-linecap="round"/></g>
+</g>
+${lampi ? stella(38, 30, 1.1, 0) + stella(104, 62, 0.9, 1.1) + stella(82, 8, 0.8, 2) : ''}
 </svg>`;
 }
 
