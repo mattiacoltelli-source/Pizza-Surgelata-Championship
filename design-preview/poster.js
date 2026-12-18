@@ -292,7 +292,7 @@ const LAYOUT = {
   story: { emblema: 108, yEmblema: 226, yTitolo: 334, pxTitolo: 36, yChamp: 428, pxChamp: 104, yData: 484, pxData: 32,
     yPizza: 584, D: 340, yNome: 1066, pxNome: 112, yFiletto: 1100, yPunti: 1192, pxPunti: 88, frase: true, yFrase: 1250, pxFrase: 38,
     yPodio: 1290, hPodio: 246, dPodio: 100, pxPodioNome: 46, pxPodioPunti: 60,
-    nStat: 3, registro: true, yStat: 1610, passoStat: 52, pxStatEt: 26, pxStatVal: 38, resto: 2, yResto: 1768, pxResto: 28, yPiede: 1862, pxMotto: 34, filettoPiede: false },
+    nStat: 4, registro: true, yStat: 1626, passoStat: 54, pxStatEt: 26, pxStatVal: 38, resto: 0, yResto: 1768, pxResto: 28, yPiede: 1862, pxMotto: 34, filettoPiede: false },
 };
 
 /* ---------- API ---------- */

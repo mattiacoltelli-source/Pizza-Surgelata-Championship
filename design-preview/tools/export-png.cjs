@@ -12,7 +12,7 @@ const URL_BASE = process.env.BASE || 'http://localhost:8765/design-preview/';
   for (const i of quali) {
     await p.selectOption('#scenario', nomi[i]); await p.waitForFunction(() => !document.querySelector('#vista').hasAttribute('aria-busy'));
     const files = await p.$$eval('#vista canvas', (cs) => cs.map((c) => c.toDataURL('image/png')));
-    ['feed', 'story', 'hires'].forEach((k, j) => fs.writeFileSync(path.join(OUT, `scenario${i + 1}-${k}-DEMO.png`), Buffer.from(files[j].split(',')[1], 'base64')));
+    ['story'].forEach((k, j) => fs.writeFileSync(path.join(OUT, `scenario${i + 1}-${k}-DEMO.png`), Buffer.from(files[j].split(',')[1], 'base64')));
     console.log('esportato', i + 1, nomi[i]);
   }
   await b.close();
