@@ -59,15 +59,17 @@ export async function creaImmagine(s, cl) {
   const podio = vin ? cl.righe.slice(0, 3) : [];
   const nota = vin && vin.perSpareggio ? 1 : 0;
   const H_CARD = vin ? 40 + TR_H + 12 + 150 + 12 + 44 + BAR[0] + 40 + nota * 50 + fraseR.length * 50 + 40 + 24 : 40 + 100 + cl.pariTesta.length * 64 + 70 + noteR.length * 44 + 40;
-  const RIGA = 128, H_LISTA = 120 + cl.righe.length * (RIGA + 12);
+  const lista = vin ? cl.righe.slice(3) : cl.righe;
+  const COMPATTA = lista.length > 4, RIGA = COMPATTA ? 84 : 128, GAPR = COMPATTA ? 10 : 12;
+  const H_LISTA = lista.length ? 120 + lista.length * (RIGA + GAPR) : 0;
   const H_PIEDE = 50 + giudiciR.length * 38 + 90;
   const H = H_TESTA + H_CARD + H_LISTA + H_PIEDE;
+  const SH = 1920, SAFE = 90;      // formato Storia 1080x1920, con un po' di margine dove l'app di Instagram copre i bordi
 
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d'); ctx.textBaseline = 'alphabetic';
   ctx.fillStyle = C.forno; ctx.fillRect(0, 0, W, H);
-  tovaglia(ctx, 0, 28);
-
+  
   // --- testata ---
   ctx.textAlign = 'center'; ctx.fillStyle = C.crema;
   ctx.font = font('800', 80, SERIF); ctx.fillText('Pizza Surgelata', W / 2, 246);
@@ -115,29 +117,42 @@ export async function creaImmagine(s, cl) {
     noteR.forEach((r, k) => ctx.fillText(r, W / 2, yy + 90 + cl.pariTesta.length * 64 + 36 + k * 44));
   }
 
-  // --- classifica ---
+  // --- classifica (le altre in gara dopo il podio, oppure tutte in caso di parità) ---
   y = H_TESTA + H_CARD;
-  ctx.textAlign = 'left'; ctx.fillStyle = C.crema; ctx.font = font('800', 56, SERIF); ctx.fillText('Classifica completa', M, y + 60);
-  y += 100;
-  const miniature = await Promise.all(cl.righe.map((r) => svgImg(pizzaSVG(r.i + 1, { size: 96, cut: false, tipo: s.tipo, label: '' }))));
-  cl.righe.forEach((r, k) => {
-    const ry = y + k * (RIGA + 12), primo = (r.pos === 1 && !cl.spareggio) || r.perSpareggio;
-    rr(ctx, M, ry, W - 2 * M, RIGA, 30); ctx.fillStyle = C.carbone; ctx.fill(); ctx.lineWidth = primo ? 4 : 2; ctx.strokeStyle = primo ? C.oro : C.brace; ctx.stroke();
-    ctx.textAlign = 'center'; ctx.fillStyle = C.oro; ctx.font = font('800', 54, SERIF); ctx.fillText(`${r.pos}°`, M + 56, ry + RIGA / 2 + 19);
-    ctx.drawImage(miniature[k], M + 112, ry + (RIGA - 92) / 2, 92, 92);
-    ctx.textAlign = 'left'; const xt = M + 224, maxT = W - M - 24 - 210 - xt;
-    const nm = adatta(ctx, r.nome, maxT, 42, 26, '700', SERIF); ctx.fillStyle = C.crema; ctx.font = font('700', nm.px, SERIF); ctx.fillText(nm.testo, xt, ry + 56);
-    const tot = (r.parita ? 'ex aequo · ' : '') + r.t.map((x, w) => `${nomeGiudice(s, w)} ${x}`).join('  ·  ');
-    const tt = adatta(ctx, tot, maxT, 28, 20, '600', SANS); ctx.fillStyle = r.parita ? C.rossoChiaro : C.salvia; ctx.font = font('600', tt.px, SANS); ctx.fillText(tt.testo, xt, ry + 98);
-    ctx.textAlign = 'right'; ctx.fillStyle = C.crema; ctx.font = font('800', 60, SERIF); ctx.fillText(fmt(r.media), W - M - 28, ry + 66);
-    ctx.fillStyle = C.salvia; ctx.font = font('600', 24, SANS); ctx.fillText(`media /${MAX_TOTALE}`, W - M - 28, ry + 100);
-  });
+  if (lista.length) {
+    ctx.textAlign = 'left'; ctx.fillStyle = C.crema; ctx.font = font('800', 52, SERIF); ctx.fillText(vin ? 'Le altre in gara' : 'Classifica', M, y + 60);
+    y += 100;
+    const miniature = await Promise.all(lista.map((r) => svgImg(pizzaSVG(r.i + 1, { size: 96, cut: false, tipo: s.tipo, label: '' }))));
+    const IM = COMPATTA ? 60 : 92;
+    lista.forEach((r, k) => {
+      const ry = y + k * (RIGA + GAPR), primo = (r.pos === 1 && !cl.spareggio) || r.perSpareggio;
+      rr(ctx, M, ry, W - 2 * M, RIGA, 30); ctx.fillStyle = C.carbone; ctx.fill(); ctx.lineWidth = primo ? 4 : 2; ctx.strokeStyle = primo ? C.oro : C.brace; ctx.stroke();
+      ctx.textAlign = 'center'; ctx.fillStyle = C.oro; ctx.font = font('800', COMPATTA ? 44 : 54, SERIF); ctx.fillText(`${r.pos}°`, M + 56, ry + RIGA / 2 + (COMPATTA ? 15 : 19));
+      ctx.drawImage(miniature[k], M + 112, ry + (RIGA - IM) / 2, IM, IM);
+      ctx.textAlign = 'left'; const xt = M + 112 + IM + 20, maxT = W - M - 24 - 210 - xt;
+      const nm = adatta(ctx, r.nome, maxT, COMPATTA ? 38 : 42, 24, '700', SERIF); ctx.fillStyle = C.crema; ctx.font = font('700', nm.px, SERIF);
+      if (COMPATTA) ctx.fillText(nm.testo, xt, ry + RIGA / 2 + 12);
+      else {
+        ctx.fillText(nm.testo, xt, ry + 56);
+        const tot = (r.parita ? 'ex aequo · ' : '') + r.t.map((x, w) => `${nomeGiudice(s, w)} ${x}`).join('  ·  ');
+        const tt = adatta(ctx, tot, maxT, 28, 20, '600', SANS); ctx.fillStyle = r.parita ? C.rossoChiaro : C.salvia; ctx.font = font('600', tt.px, SANS); ctx.fillText(tt.testo, xt, ry + 98);
+      }
+      ctx.textAlign = 'right'; ctx.fillStyle = C.crema; ctx.font = font('800', COMPATTA ? 50 : 60, SERIF); ctx.fillText(fmt(r.media), W - M - 28, ry + (COMPATTA ? 56 : 66));
+      if (!COMPATTA) { ctx.fillStyle = C.salvia; ctx.font = font('600', 24, SANS); ctx.fillText(`media /${MAX_TOTALE}`, W - M - 28, ry + 100); }
+    });
+  }
 
   // --- piede ---
   y = H_TESTA + H_CARD + H_LISTA;
   ctx.textAlign = 'center'; ctx.fillStyle = C.salvia; ctx.font = font('600', 28, SANS);
   giudiciR.forEach((r, k) => ctx.fillText(r, W / 2, y + 40 + k * 38));
-  tovaglia(ctx, H - 28, 28);
 
-  return new Promise((ok, ko) => cv.toBlob((b) => (b ? ok(b) : ko(new Error('PNG non creato'))), 'image/png'));
+  // --- composizione finale in formato Storia ---
+  const out = document.createElement('canvas'); out.width = W; out.height = SH;
+  const o = out.getContext('2d'); o.fillStyle = C.forno; o.fillRect(0, 0, W, SH);
+  const sc = Math.min(1, (SH - 2 * SAFE) / H), hh = H * sc, ww = W * sc;
+  o.drawImage(cv, (W - ww) / 2, (SH - hh) / 2, ww, hh);
+  tovaglia(o, 0, 28); tovaglia(o, SH - 28, 28);
+
+  return new Promise((ok, ko) => out.toBlob((b) => (b ? ok(b) : ko(new Error('PNG non creato'))), 'image/png'));
 }

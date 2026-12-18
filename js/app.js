@@ -257,10 +257,10 @@ async function condividi() {
   try {
     const blob = await creaImmagine(S, classifica(S));
     if (anteprima) URL.revokeObjectURL(anteprima.url);
-    anteprima = { blob, url: URL.createObjectURL(blob), file: new File([blob], 'classifica-pizza-surgelata.png', { type: 'image/png' }) };
+    anteprima = { blob, url: URL.createObjectURL(blob), file: new File([blob], 'classifica-storia.png', { type: 'image/png' }) };
     const puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [anteprima.file] }));
     $toast.classList.remove('on');
-    dialogo(`<h2>La classifica da condividere</h2><img class="anteprima" src="${anteprima.url}" alt="Anteprima della classifica finale">
+    dialogo(`<h2>La classifica per la storia</h2><img class="anteprima" src="${anteprima.url}" alt="Anteprima della classifica finale">
       <div class="menu">${puoCondividere ? '<button class="btn oro" data-act="invia-img">Condividi</button>' : ''}
       <button class="btn ${puoCondividere ? 'tenue' : 'oro'}" data-act="salva-img">Salva l’immagine</button>
       <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button></div>`);
@@ -273,7 +273,7 @@ async function inviaImmagine() {
 }
 function salvaImmagine() {
   if (!anteprima) return;
-  const a = document.createElement('a'); a.href = anteprima.url; a.download = 'classifica-pizza-surgelata.png';
+  const a = document.createElement('a'); a.href = anteprima.url; a.download = 'classifica-storia.png';
   document.body.appendChild(a); a.click(); a.remove(); toast('Immagine salvata');
 }
 $dlg.addEventListener('close', () => { if (anteprima) { URL.revokeObjectURL(anteprima.url); anteprima = null; } });
