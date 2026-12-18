@@ -42,12 +42,10 @@ function sfondo(ctx, cx, cy) {
   ctx.restore();
 }
 function stella(ctx, cx, cy, R, n, fill) { ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a = (i / (n * 2)) * 6.2832 - 1.5708, r = i % 2 ? R * .78 : R; ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = fill; ctx.fill(); }
-function corona(ctx, cx, y, w) {
-  const h = w * .62; ctx.save(); ctx.translate(cx, y); ctx.lineJoin = 'round'; ctx.lineWidth = 9; ctx.strokeStyle = K.ink;
-  ctx.beginPath(); ctx.moveTo(-w / 2, 0); ctx.lineTo(-w / 2 - 8, -h * .85); ctx.lineTo(-w * .24, -h * .38); ctx.lineTo(0, -h); ctx.lineTo(w * .24, -h * .38); ctx.lineTo(w / 2 + 8, -h * .85); ctx.lineTo(w / 2, 0); ctx.closePath();
-  ctx.fillStyle = K.senape; ctx.fill(); ctx.stroke();
-  [[-w / 2 - 8, -h * .85], [0, -h], [w / 2 + 8, -h * .85]].forEach(([x, yy]) => { ctx.beginPath(); ctx.arc(x, yy, 13, 0, 7); ctx.fillStyle = K.crema; ctx.fill(); ctx.stroke(); });
-  ctx.fillStyle = K.rosso; ctx.beginPath(); ctx.rect(-w / 2 + 14, -22, w - 28, 22); ctx.fill(); ctx.restore();
+function corona(ctx, img, cx, y, w) {   // corona illustrata (assets/corona.png), con ombra rigida; y = base della corona
+  const h = w * img.height / img.width;
+  ctx.save(); ctx.shadowColor = 'rgba(29,18,12,.6)'; ctx.shadowOffsetX = 5; ctx.shadowOffsetY = 7; ctx.shadowBlur = 0;
+  ctx.drawImage(img, cx - w / 2, y - h, w, h); ctx.restore();
 }
 function adesivo(ctx, cx, cy, R, rot, fill, bordo, fn) {    // pallino adesivo con bordo e ombra rigida
   ctx.save(); ctx.translate(cx, cy); ctx.rotate(rot);
@@ -109,6 +107,7 @@ export async function renderPosterB(d) {
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
   const tipo = d.tipo.id, parita = d.spareggio, top = d.classifica.filter((r) => r.pos === 1);
   const cx = 540, cy = 808, R = 360;
+  const cor = await caricaImg(new URL('./assets/corona.png', import.meta.url).href);
   const im = parita ? await Promise.all(top.map((r) => pizzaImg(r.i + 1, 560, tipo))) : [await pizzaImg(d.classifica[0].i + 1, 650, tipo)];
   const riga = parita ? d.classifica.slice(top.length, top.length + 2) : d.classifica.slice(1, 3);
   const imP = await Promise.all(riga.map((r) => pizzaImg(r.i + 1, 240, tipo)));
@@ -130,14 +129,14 @@ export async function renderPosterB(d) {
   if (!parita) {
     piatto(ctx, im[0], cx, cy, R, 620);
     adesivo(ctx, 176, 640, 104, -.21, K.basilico, K.crema, (c, r) => { testo(c, 'N°', 0, -34, { font: fnt(700, 36, OSWALD), fill: K.crema }); testo(c, '1', 0, 62, { font: fnt(700, 132, OSWALD), fill: K.crema }); });
-    ctx.save(); ctx.translate(176, 640); ctx.rotate(-.21); corona(ctx, 0, -92, 150); ctx.restore();
+    ctx.save(); ctx.translate(176, 640); ctx.rotate(-.21); corona(ctx, cor, 0, -70, 190); ctx.restore();
     adesivo(ctx, 888, 1056, 138, .14, K.senape, K.ink, (c, r) => {
       testo(c, 'CAMPIONE', 0, -56, { font: fnt(700, 26, OSWALD), fill: K.ink });
       const sc = adatta(c, fmt(v.media), 196, 104, 60, 700, OSWALD); testo(c, sc.testo, 0, 30 + (104 - sc.px) * .3, { font: fnt(700, sc.px, OSWALD), fill: K.rosso });
       testo(c, 'SU 90 PUNTI', 0, 68, { font: fnt(700, 22, OSWALD), fill: K.ink });
     });
   } else {
-    [[300, 0], [780, 1]].forEach(([x, k]) => { piatto(ctx, im[k], x, cy + 10, 240, 410); corona(ctx, x, cy - 215, 170); });
+    [[300, 0], [780, 1]].forEach(([x, k]) => { piatto(ctx, im[k], x, cy + 10, 240, 410); corona(ctx, cor, x, cy - 205, 230); });
     adesivo(ctx, 540, 1080, 112, .1, K.senape, K.ink, (c) => { testo(c, 'PARITÀ', 0, -2, { font: fnt(700, 40, OSWALD), fill: K.rosso }); testo(c, 'AL VERTICE', 0, 36, { font: fnt(700, 26, OSWALD), fill: K.ink }); });
   }
 
