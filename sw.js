@@ -1,5 +1,5 @@
 // Service worker: l'app funziona offline. Cache-first con aggiornamento in background.
-const CACHE = 'psc-v1';
+const CACHE = 'psc-v2';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/pizza.js', 'js/finale.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 

@@ -184,8 +184,14 @@ function dlgRegole() {
   <p>Scala di voto: 1 = pessimo · 5 = sufficiente · 10 = eccezionale. Usate anche i voti intermedi e valutate ogni criterio separatamente.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }
+let invitoInstall = null;
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); invitoInstall = e; });
+window.addEventListener('appinstalled', () => { invitoInstall = null; toast('App installata'); });
+const installata = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 function dlgMenu() {
   dialogo(`<h2>Menu</h2><div class="menu">
+  ${installata() ? '' : invitoInstall ? '<button class="btn oro piccolo" data-act="installa">Installa l’app</button>'
+    : '<p style="margin:0">Per installarla: menu ⋮ del browser, poi “Installa app” o “Aggiungi a schermata Home”.</p>'}
   <button class="btn tenue" data-act="modifica">Modifica nomi e pizze</button>
   <button class="btn tenue" data-act="regole">Regolamento e criteri</button>
   <button class="btn tenue" data-act="nuova">Nuova partita</button>
@@ -243,6 +249,7 @@ function votaTap(btn) {
 function azione(a, b) {
   switch (a) {
     case 'menu': dlgMenu(); break;
+    case 'installa': { const i = invitoInstall; invitoInstall = null; chiudiDlg(); if (i) { i.prompt(); i.userChoice.catch(() => {}); } break; }
     case 'regole': dlgRegole(); break;
     case 'chiudi-dlg': chiudiDlg(); break;
     case 'modifica': chiudiDlg(); sess.modifica = true; vai(); break;
