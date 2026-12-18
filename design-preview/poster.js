@@ -244,8 +244,8 @@ function statistiche(ctx, d, o) {
   const c = d.curiosita, voci = [];
   if (c.distacco) voci.push(['Distacco', c.distacco.punti === 0 ? 'Deciso dal gusto' : `${pt(c.distacco.punti)} dal 2°`]);
   if (c.decisivo) voci.push(['Criterio decisivo', c.decisivo.criteri[0]]);
-  if (c.discusso) voci.push(['Criterio più discusso', c.discusso.criteri[0]]);
   if (c.generoso) voci.push(['Giudice più generoso', c.generoso.nome]);
+  if (c.severo) voci.push(['Giudice più severo', c.severo.nome]);
   const scelte = voci.slice(0, o.nStat); if (!scelte.length) return;
   ctx.strokeStyle = 'rgba(217,164,65,.45)'; ctx.lineWidth = 1.5;
   if (o.registro) {   // formato Storia: righe a puntini, come un menu d'epoca
