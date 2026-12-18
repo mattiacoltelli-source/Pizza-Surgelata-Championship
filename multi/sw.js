@@ -1,6 +1,6 @@
 // Service worker della versione 2-8 giudici (scope: /multi/). Cache con prefisso proprio:
 // non tocca mai la cache della versione a 2 giudici (psc-*).
-const CACHE = 'pscm-v1';
+const CACHE = 'pscm-v2';
 const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/pizza.js', 'js/finale.js',
   'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 

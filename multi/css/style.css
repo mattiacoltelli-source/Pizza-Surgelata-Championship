@@ -264,3 +264,10 @@ dialog[open] { animation: sale .2s ease-out; }
 .tabella th { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .classifica .parziali { display: flex; flex-wrap: wrap; gap: 1px 12px; margin-top: 2px; }
 .classifica .parziali b { display: inline; font: 700 .85rem var(--sans); }
+.passo { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
+.passo button { min-height: 56px; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); font: 700 1.7rem/1 var(--serif); transition: transform .1s; }
+.passo button:active:not(:disabled) { transform: scale(.94); }
+.passo button:disabled { opacity: .35; cursor: not-allowed; }
+.passo output { text-align: center; color: var(--salvia); }
+.passo output b { font: 800 2rem var(--serif); color: var(--crema); margin-right: 2px; }
+.striscia { grid-template-columns: repeat(5, 1fr); row-gap: 4px; }

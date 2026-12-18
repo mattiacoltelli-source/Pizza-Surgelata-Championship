@@ -85,7 +85,7 @@ function creaAudio(muto) {
 /* ---------- Scena ---------- */
 let corrente = null;
 
-export function avviaFinale({ el, cl, muto, tipo, giudici, onFine, onMuto }) {
+export function avviaFinale({ el, cl, muto, tipo, giudici, pizze, onFine, onMuto }) {
   if (corrente) corrente.stop = true;
   const run = { stop: false, audio: creaAudio(muto), muto };
   corrente = run;
@@ -147,7 +147,7 @@ export function avviaFinale({ el, cl, muto, tipo, giudici, onFine, onMuto }) {
       await wait(800);
       // 1. Suspense
       vibra(30);
-      let n = mostra(`<p class="f-testo">Cinque pizze.<br>${PAROLE[giudici] || giudici} palati.<br>Nessuna pietà.</p>`, 'f-in');
+      let n = mostra(`<p class="f-testo">${PAROLE[pizze] || pizze} pizze.<br>${PAROLE[giudici] || giudici} palati.<br>Nessuna pietà.</p>`, 'f-in');
       A?.rullo(3.2, 3, 7, 0.02, 0.06);
       await wait(3400); await esci(n);
       luce.classList.add('on');

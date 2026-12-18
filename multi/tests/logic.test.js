@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nuovoStato, impostaGiudici, classifica, premi, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
+import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
 
 const flat = (n) => Array(9).fill(n);
 const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
@@ -80,5 +80,21 @@ assert.equal(sanifica({ v: 1 }), null); assert.equal(sanifica(null), null);
 const sporco = JSON.parse(JSON.stringify(s)); sporco.voti[2][1].v[3] = 11; sporco.tipo = 'boh'; sporco.n = 50;
 const sp = sanifica(sporco); assert.equal(sp.voti[2][1].v[3], null); assert.equal(sp.tipo, 'prosciutto'); assert.equal(sp.n, 8);
 assert.equal(sanifica({ ...JSON.parse(JSON.stringify(nuovoStato())), voti: [[{ v: Array(9).fill(null), ok: true }]] }).voti[0][0].ok, false);
+
+// 9. Numero di pizze variabile (2-10)
+s = nuovoStato(); impostaPizze(s, 3);
+assert.equal(s.np, 3); assert.equal(s.voti.length, 3);
+riempi(s, [[5, 5], [9, 9], [2, 2]]);
+c = classifica(s); assert.equal(c.righe.length, 3); assert.deepEqual(c.righe.map((r) => r.i), [1, 0, 2]); assert.equal(prossimo(s), null);
+assert.equal(premi(s).find((x) => x.id === 'impasto').pizze.length, 1);
+impostaPizze(s, 99); assert.equal(s.np, MAX_P); assert.equal(s.voti.length, 10);
+impostaPizze(s, 1); assert.equal(s.np, 2);
+impostaPizze(s, 10); impostaGiudici(s, 3); assert.equal(s.voti.length, 10); assert.equal(s.voti[9].length, 3);
+for (let p = 0; p < 10; p++) for (let w = 0; w < 3; w++) put(s, p, w, flat(p === 7 ? 10 : 4));
+c = classifica(s); assert.equal(c.righe.length, 10); assert.equal(c.righe[0].i, 7); assert.equal(c.vincitrice.media, 90);
+assert.deepEqual(prossimo({ ...s, voti: s.voti.map((x, p) => (p === 9 ? x.map((y) => ({ ...y, ok: false })) : x)) }), { p: 9, w: 0 });
+s.spareggio = 15; assert.equal(sanifica(JSON.parse(JSON.stringify(s))).spareggio, null);
+const r2 = sanifica(JSON.parse(JSON.stringify(s))); assert.equal(r2.np, 10); assert.equal(r2.voti.length, 10);
+assert.equal(sanifica({ ...JSON.parse(JSON.stringify(s)), np: 77 }).np, 10);
 
 console.log('multi/tests/logic.test.js: tutti i test passati');

@@ -1,6 +1,6 @@
 import {
-  TIPI, ID_TIPI, criteri, N_PIZZE, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, nuovoStato, impostaGiudici, sanifica, prossimo,
-  completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, fmt, fraseVittoria,
+  TIPI, ID_TIPI, criteri, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
+  completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, fmt, fraseVittoria, PAROLE,
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaFinale } from './finale.js';
@@ -44,27 +44,33 @@ function vSetup() {
   const mod = sess.modifica, dis = mod ? 'disabled' : '', t = TIPI[S.tipo];
   return `<section class="view">${topbar()}
   <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> ${t.titolo}?</h1>
-  <p class="sottotitolo">Cinque pizze, ${S.n} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
+  <p class="sottotitolo">${PAROLE[S.np]} pizze, ${S.n} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
   <div class="gruppo"><h2>Quanti giocate?</h2>
     <div class="quanti" role="group" aria-label="Numero di partecipanti">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
   </div>
+  <div class="gruppo"><h2>Quante pizze in gara?</h2>
+    <div class="passo" role="group" aria-label="Numero di pizze">
+      <button type="button" data-pizze="-1" aria-label="Una pizza in meno" ${dis || (S.np <= MIN_P ? 'disabled' : '')}>−</button>
+      <output aria-live="polite"><b>${S.np}</b> pizze</output>
+      <button type="button" data-pizze="1" aria-label="Una pizza in più" ${dis || (S.np >= MAX_P ? 'disabled' : '')}>+</button></div>
+  </div>
   <div class="gruppo"><h2>Che pizza assaggiate?</h2>
     <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => `<button type="button" class="tipo" data-tipo="${id}" aria-pressed="${S.tipo === id}" ${dis}>${pizzaSVG(3, { size: 44, cut: false, tipo: id, label: '' })}<span>${TIPI[id].nome}</span></button>`).join('')}</div>
-    ${mod ? '<p class="nota">Per cambiare tipo di pizza o numero di giudici serve una nuova partita.</p>' : ''}
+    ${mod ? '<p class="nota">Per cambiare tipo di pizza, numero di pizze o di giudici serve una nuova partita.</p>' : ''}
   </div>
   <div class="gruppo"><h2>I giudici</h2>
     ${giudici().map((w) => `<label class="campo"><span class="sr" hidden>Partecipante ${w + 1}</span><input data-nome="${w}" value="${esc(S.nomi[w])}" placeholder="Partecipante ${w + 1}" maxlength="24" autocomplete="off" enterkeyhint="next"></label>`).join('')}
   </div>
   <div class="gruppo"><h2>Le pizze in gara</h2>
-    ${Array.from({ length: N_PIZZE }, (_, p) => `<div class="riga-pizza">${pizzaSVG(p + 1, { size: 52, cut: false, tipo: S.tipo })}
-      <label class="campo"><span class="sr" hidden>Pizza ${p + 1}</span><input data-marca="${p}" value="${esc(S.marche[p])}" placeholder="Pizza ${p + 1}: marca e nome" maxlength="40" autocomplete="off" enterkeyhint="${p === N_PIZZE - 1 ? 'done' : 'next'}"></label></div>`).join('')}
+    ${Array.from({ length: S.np }, (_, p) => `<div class="riga-pizza">${pizzaSVG(p + 1, { size: 52, cut: false, tipo: S.tipo })}
+      <label class="campo"><span class="sr" hidden>Pizza ${p + 1}</span><input data-marca="${p}" value="${esc(S.marche[p])}" placeholder="Pizza ${p + 1}: marca e nome" maxlength="40" autocomplete="off" enterkeyhint="${p === S.np - 1 ? 'done' : 'next'}"></label></div>`).join('')}
   </div>
   <div class="azioni"><button class="btn" data-act="${mod ? 'salva-setup' : 'inizia'}">${mod ? 'Salva' : 'Inizia la gara'}</button>
   ${mod ? '<button class="btn tenue" data-act="annulla-setup">Annulla</button>' : '<button class="link" data-act="regole">Leggi il regolamento</button>'}</div>
   </section>`;
 }
 
-const striscia = (cur) => `<div class="striscia">${Array.from({ length: N_PIZZE }, (_, p) => {
+const striscia = (cur) => `<div class="striscia">${Array.from({ length: S.np }, (_, p) => {
   const ok = S.voti[p].filter((x) => x.ok).length;
   return `<div class="pz ${ok === S.n ? 'fatta' : ''} ${cur === p ? 'attuale' : ''}">${pizzaSVG(p + 1, { size: 54, cut: false, tipo: S.tipo })}<span class="pip" aria-label="${ok} di ${S.n} giudici hanno votato">${S.voti[p].map((x) => `<i class="${x.ok ? 'ok' : ''}"></i>`).join('')}</span></div>`;
 }).join('')}</div>`;
@@ -78,7 +84,7 @@ function vPassa() {
   <div class="passa">
     <p class="piccolo-testo">${primo ? 'Si comincia con' : 'Passa il telefono a'}</p>
     <h1 class="nome g${w}">${esc(nomeGiudice(S, w))}</h1>
-    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div><span>Pizza ${p + 1} di ${N_PIZZE}</span><b>${esc(nomePizza(S, p))}</b></div></div>
+    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div><span>Pizza ${p + 1} di ${S.np}</span><b>${esc(nomePizza(S, p))}</b></div></div>
     <p class="riservato">I voti restano nascosti agli altri giudici fino alla rivelazione finale.</p>
   </div>
   <button class="btn gc g${w}" data-act="pronto">${bozza ? 'Riprendo i miei voti' : `Sono ${esc(nomeGiudice(S, w))}, voto`}</button>
@@ -111,14 +117,14 @@ function aggiornaVoto() {
   const b = document.getElementById('conferma');
   const ok = completo(v), man = N_CRITERI - votati(v);
   b.disabled = !ok;
-  const ultimo = p === N_PIZZE - 1 && w === S.n - 1;
+  const ultimo = p === S.np - 1 && w === S.n - 1;
   b.textContent = ok ? (ultimo ? 'Conferma l’ultimo voto' : 'Conferma e passa il telefono') : `Mancano ${man} ${man === 1 ? 'voto' : 'voti'}`;
 }
 
 function vFine() {
   return `<section class="view">${topbar()}
   <div class="fine">
-    <div class="piatto">${Array.from({ length: N_PIZZE }, (_, p) => pizzaSVG(p + 1, { size: 90, cut: true, tipo: S.tipo })).join('')}</div>
+    <div class="piatto">${Array.from({ length: S.np }, (_, p) => pizzaSVG(p + 1, { size: 90, cut: true, tipo: S.tipo })).join('')}</div>
     <h1>Tutti i voti sono dentro.</h1>
     <p>Nessuno ha visto i voti degli altri. Ora si scopre quale pizza vince.</p>
     <button class="btn oro grande" data-act="decreta">DECRETA IL VINCITORE</button>
@@ -129,7 +135,7 @@ function vRisultati() {
   const cl = classifica(S);
   const vin = cl.vincitrice;
   const pr = premi(S), CR = criteri(S.tipo);
-  const nomiP = (arr) => (arr.length === N_PIZZE ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
+  const nomiP = (arr) => (arr.length === S.np ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
   const blocco = vin
     ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
@@ -179,15 +185,15 @@ function chiudiDlg() { if ($dlg.open) $dlg.close(); }
 function regole() {
   const t = TIPI[S.tipo], n = S.n;
   const R = [
-    `La gara prevede 5 pizze surgelate di marche diverse, tutte della categoria ${t.nome.toLowerCase()}.`,
-    'Ogni pizza viene identificata con un numero da 1 a 5. Marca e nome restano visibili a tutti i partecipanti.',
+    `La gara prevede ${S.np} pizze surgelate di marche diverse, tutte della categoria ${t.nome.toLowerCase()}.`,
+    `Ogni pizza viene identificata con un numero da 1 a ${S.np}. Marca e nome restano visibili a tutti i partecipanti.`,
   ];
   if (n === 2) R.push('Ogni pizza viene divisa in 4 quartini.',
     'Per ogni pizza si cuociono soltanto 2 quartini: uno per ciascun partecipante. Gli altri due quartini non vengono assaggiati durante questa degustazione.',
-    'Ogni partecipante assaggia quindi 5 quartini complessivi, uno per ciascuna pizza.');
+    `Ogni partecipante assaggia quindi ${S.np} quartini complessivi, uno per ciascuna pizza.`);
   else R.push(`Ogni pizza viene divisa in tanti spicchi quanti sono i partecipanti (${n}): uno per ciascuno.`,
     'Ogni partecipante assaggia uno spicchio di ogni pizza.',
-    'Ogni partecipante assaggia quindi 5 spicchi complessivi, uno per ciascuna pizza.');
+    `Ogni partecipante assaggia quindi ${S.np} spicchi complessivi, uno per ciascuna pizza.`);
   R.push('Dopo ogni assaggio, ciascun partecipante assegna autonomamente un voto da 1 a 10 a ogni criterio.',
     'Si sommano i 9 voti di ciascun partecipante: ogni pizza può ottenere un massimo di 90 punti per persona.',
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
@@ -211,7 +217,7 @@ function dlgMenu() {
     : '<p style="margin:0">Per installarla: menu ⋮ del browser, poi “Installa app” o “Aggiungi a schermata Home”.</p>'}
   <button class="btn tenue" data-act="modifica">Modifica nomi e pizze</button>
   <button class="btn tenue" data-act="regole">Regolamento e criteri</button>
-  <button class="btn tenue" data-act="nuova">Nuova partita (cambia giudici o pizza)</button>
+  <button class="btn tenue" data-act="nuova">Nuova partita (cambia giudici o pizze)</button>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button></div>`);
 }
 function dlgNuova() {
@@ -222,7 +228,7 @@ function dlgNuova() {
 /* ---------- Finale ---------- */
 function lanciaFinale() {
   avviaFinale({
-    el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, giudici: S.n,
+    el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, giudici: S.n, pizze: S.np,
     onMuto: (m) => { S.muto = m; salva(); },
     onFine: () => { S.fase = 'risultati'; salva(); vai(); },
   });
@@ -242,6 +248,8 @@ $app.addEventListener('click', (e) => {
   if (sc) return votaTap(sc);
   const q = e.target.closest('[data-quanti]');
   if (q) { if (S.fase !== 'setup' || sess.modifica) return; impostaGiudici(S, +q.dataset.quanti); salva(); return render(true); }
+  const np = e.target.closest('[data-pizze]');
+  if (np) { if (S.fase !== 'setup' || sess.modifica) return; impostaPizze(S, S.np + +np.dataset.pizze); salva(); return render(true); }
   const tp = e.target.closest('[data-tipo]');
   if (tp) { if (S.fase !== 'setup' || sess.modifica) return; S.tipo = tp.dataset.tipo; salva(); return render(true); }
   const b = e.target.closest('[data-act]');

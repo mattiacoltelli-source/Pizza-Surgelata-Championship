@@ -1,5 +1,7 @@
 // Logica pura (2-8 giudici, 4 tipi di pizza). Nessun accesso al DOM: testabile in Node.
-export const N_PIZZE = 5;
+export const MIN_P = 2;
+export const MAX_P = 10;
+export const DEFAULT_P = 5;
 export const MIN_G = 2;
 export const MAX_G = 8;
 
@@ -44,19 +46,25 @@ export const N_CRITERI = 9;
 export const IDX_GUSTO = 4;
 export const MAX_TOTALE = N_CRITERI * 10; // 90
 
-const voti0 = (n) => Array.from({ length: N_PIZZE }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
+const voti0 = (n, np) => Array.from({ length: np }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
 
 export function nuovoStato(muto = false) {
   return {
-    v: 2, fase: 'setup', tipo: 'prosciutto', n: 2,
-    nomi: Array(MAX_G).fill(''), marche: Array(N_PIZZE).fill(''),
-    voti: voti0(2), spareggio: null, muto,
+    v: 3, fase: 'setup', tipo: 'prosciutto', n: 2, np: DEFAULT_P,
+    nomi: Array(MAX_G).fill(''), marche: Array(MAX_P).fill(''),
+    voti: voti0(2, DEFAULT_P), spareggio: null, muto,
   };
 }
 // Cambia il numero di giudici: ammesso solo prima dell'inizio (i voti si azzerano).
 export function impostaGiudici(s, n) {
   s.n = Math.min(MAX_G, Math.max(MIN_G, n | 0));
-  s.voti = voti0(s.n);
+  s.voti = voti0(s.n, s.np);
+  s.spareggio = null;
+}
+// Cambia il numero di pizze: ammesso solo prima dell'inizio (i voti si azzerano).
+export function impostaPizze(s, np) {
+  s.np = Math.min(MAX_P, Math.max(MIN_P, np | 0));
+  s.voti = voti0(s.n, s.np);
   s.spareggio = null;
 }
 
@@ -67,13 +75,15 @@ export const votati = (v) => v.filter((x) => x !== null).length;
 
 export function sanifica(raw) {
   try {
-    if (!raw || raw.v !== 2) return null;
+    if (!raw || raw.v !== 3) return null;
     const s = nuovoStato(!!raw.muto);
     s.fase = ['setup', 'gara', 'risultati'].includes(raw.fase) ? raw.fase : 'setup';
     s.tipo = ID_TIPI.includes(raw.tipo) ? raw.tipo : 'prosciutto';
+    s.np = Math.min(MAX_P, Math.max(MIN_P, Number.isInteger(raw.np) ? raw.np : DEFAULT_P));
     impostaGiudici(s, Number.isInteger(raw.n) ? raw.n : 2);
     for (let i = 0; i < MAX_G; i++) s.nomi[i] = String(raw.nomi?.[i] ?? '').slice(0, 24);
-    for (let p = 0; p < N_PIZZE; p++) {
+    for (let p = 0; p < MAX_P; p++) s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
+    for (let p = 0; p < s.np; p++) {
       s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
       for (let w = 0; w < s.n; w++) {
         const r = raw.voti?.[p]?.[w];
@@ -82,7 +92,7 @@ export function sanifica(raw) {
         s.voti[p][w].ok = !!r.ok && completo(r.v);
       }
     }
-    s.spareggio = Number.isInteger(raw.spareggio) && raw.spareggio >= 0 && raw.spareggio < N_PIZZE ? raw.spareggio : null;
+    s.spareggio = Number.isInteger(raw.spareggio) && raw.spareggio >= 0 && raw.spareggio < s.np ? raw.spareggio : null;
     return s;
   } catch { return null; }
 }
@@ -92,7 +102,7 @@ export const nomePizza = (s, p) => s.marche[p].trim() || `Pizza ${p + 1}`;
 
 // Prossimo voto: pizza 1..5, per ciascuna i giudici nell'ordine.
 export function prossimo(s) {
-  for (let p = 0; p < N_PIZZE; p++)
+  for (let p = 0; p < s.np; p++)
     for (let w = 0; w < s.n; w++) if (!s.voti[p][w].ok) return { p, w };
   return null;
 }
@@ -104,7 +114,7 @@ export function prossimo(s) {
  */
 export function classifica(s) {
   const n = s.n, righe = [];
-  for (let p = 0; p < N_PIZZE; p++) {
+  for (let p = 0; p < s.np; p++) {
     const t = s.voti[p].map((x) => totale(x.v));
     const somma = t.reduce((a, x) => a + x, 0);
     const gustoSomma = s.voti[p].reduce((a, x) => a + (x.v[IDX_GUSTO] || 0), 0);
@@ -135,11 +145,11 @@ export function classifica(s) {
 export function premi(s) {
   const cr = criteri(s.tipo), n = s.n, out = [];
   cr.forEach((c, k) => {
-    const somme = Array.from({ length: N_PIZZE }, (_, p) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0));
+    const somme = Array.from({ length: s.np }, (_, p) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0));
     const max = Math.max(...somme);
     out.push({ id: c.id, titolo: c.premio, valore: max / n, pizze: somme.flatMap((x, p) => (x === max ? [p] : [])) });
   });
-  const scarto = Array.from({ length: N_PIZZE }, (_, p) => { const t = s.voti[p].map((x) => totale(x.v)); return Math.max(...t) - Math.min(...t); });
+  const scarto = Array.from({ length: s.np }, (_, p) => { const t = s.voti[p].map((x) => totale(x.v)); return Math.max(...t) - Math.min(...t); });
   const dMax = Math.max(...scarto), dMin = Math.min(...scarto);
   const nota = 'punti di scarto tra il giudice più generoso e il più severo';
   out.push({ id: 'divisa', titolo: 'La pizza che divide', valore: dMax, pizze: scarto.flatMap((x, p) => (x === dMax ? [p] : [])), nota });
@@ -149,5 +159,5 @@ export function premi(s) {
 
 // 61 -> "61", 61.5 -> "61,5", 61.3333 -> "61,33"
 export const fmt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
-export const PAROLE = { 2: 'Due', 3: 'Tre', 4: 'Quattro', 5: 'Cinque', 6: 'Sei', 7: 'Sette', 8: 'Otto' };
+export const PAROLE = { 2: 'Due', 3: 'Tre', 4: 'Quattro', 5: 'Cinque', 6: 'Sei', 7: 'Sette', 8: 'Otto', 9: 'Nove', 10: 'Dieci' };
 export const fraseVittoria = (tipo) => `ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA ${(TIPI[tipo] || TIPI.prosciutto).frase}!`;
