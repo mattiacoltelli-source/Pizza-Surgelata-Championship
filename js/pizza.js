@@ -70,7 +70,7 @@ export function trofeoSVG(size = 120, { lampi = false } = {}) {
 <rect x="30" y="141" width="80" height="3.5" fill="url(#${id}s)"/>
 <rect x="50" y="148" width="40" height="12" rx="2.5" fill="url(#${id}s)"/>
 <text x="70" y="157.2" text-anchor="middle" font-family="Georgia, serif" font-weight="700" font-size="10" fill="#4a2a0a">1°</text>
-<g transform="translate(70 49) scale(1.1)">
+<g transform="translate(70 49) scale(.66)">
 <circle r="30" fill="url(#${id}o)"/><circle r="26.5" fill="#6a3f10"/>
 <circle r="25" fill="url(#${id}c)"/>
 <g clip-path="url(#${id}m)"><circle r="20" fill="url(#${id}p)"/>
