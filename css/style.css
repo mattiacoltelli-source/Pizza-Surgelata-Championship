@@ -279,3 +279,6 @@ dialog[open] { animation: sale .2s ease-out; }
 #upd #updgo { padding: 0 18px; background: var(--pomodoro); color: #fff; }
 #upd #updgo:disabled { opacity: .6; }
 #upd #updno { width: 48px; background: transparent; color: #2b1608; font-size: 1.5rem; }
+
+.btn.condividi { margin-top: 14px; }
+.anteprima { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; background: #000; margin-bottom: 14px; }

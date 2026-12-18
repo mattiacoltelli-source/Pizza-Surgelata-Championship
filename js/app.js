@@ -5,6 +5,7 @@ import {
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaFinale } from './finale.js';
 import './pwa.js';
+import { creaImmagine } from './esporta.js';
 
 const KEY = 'psc.v1';
 const KEY_VECCHIA = 'pscm.v1'; // salvataggio dell'anteprima /multi/: letto solo se manca quello principale
@@ -151,6 +152,7 @@ function vRisultati() {
        <div class="scelte">${cl.pariTesta.map((i) => `<button class="btn oro piccolo" data-act="spareggio" data-i="${i}">Vince ${esc(nomePizza(S, i))}</button>`).join('')}</div></div>`;
   return `<section class="view">${topbar()}
   ${blocco}
+  <button class="btn oro condividi" data-act="condividi">Condividi la classifica</button>
   <div class="sezione"><h2>Classifica finale</h2>
   <ol class="classifica">${cl.righe.map((r) => `<li class="${r.pos === 1 && !cl.spareggio || r.perSpareggio ? 'primo' : ''}">
     <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
@@ -231,6 +233,34 @@ function dlgNuova() {
 }
 
 /* ---------- Finale ---------- */
+/* ---------- Immagine della classifica ---------- */
+let anteprima = null;
+async function condividi() {
+  toast('Preparo l’immagine…');
+  try {
+    const blob = await creaImmagine(S, classifica(S));
+    if (anteprima) URL.revokeObjectURL(anteprima.url);
+    anteprima = { blob, url: URL.createObjectURL(blob), file: new File([blob], 'classifica-pizza-surgelata.png', { type: 'image/png' }) };
+    const puoCondividere = !!(navigator.canShare && navigator.canShare({ files: [anteprima.file] }));
+    $toast.classList.remove('on');
+    dialogo(`<h2>La classifica da condividere</h2><img class="anteprima" src="${anteprima.url}" alt="Anteprima della classifica finale">
+      <div class="menu">${puoCondividere ? '<button class="btn oro" data-act="invia-img">Condividi</button>' : ''}
+      <button class="btn ${puoCondividere ? 'tenue' : 'oro'}" data-act="salva-img">Salva l’immagine</button>
+      <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button></div>`);
+  } catch (e) { console.error(e); toast('Non riesco a creare l’immagine. Riprova.'); }
+}
+async function inviaImmagine() {
+  if (!anteprima) return;
+  try { await navigator.share({ files: [anteprima.file], title: 'Pizza Surgelata Championship' }); }
+  catch (e) { if (e.name !== 'AbortError') toast('Condivisione non riuscita: usa “Salva l’immagine”.'); }
+}
+function salvaImmagine() {
+  if (!anteprima) return;
+  const a = document.createElement('a'); a.href = anteprima.url; a.download = 'classifica-pizza-surgelata.png';
+  document.body.appendChild(a); a.click(); a.remove(); toast('Immagine salvata');
+}
+$dlg.addEventListener('close', () => { if (anteprima) { URL.revokeObjectURL(anteprima.url); anteprima = null; } });
+
 function lanciaFinale() {
   avviaFinale({
     el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, giudici: S.n, pizze: S.np,
@@ -298,6 +328,9 @@ function azione(a, b) {
       break;
     }
     case 'decreta': case 'rivedi': lanciaFinale(); break;
+    case 'condividi': condividi(); break;
+    case 'invia-img': inviaImmagine(); break;
+    case 'salva-img': salvaImmagine(); break;
     case 'spareggio': S.spareggio = +b.dataset.i; salva(); vai(); lanciaFinale(); break;
     case 'annulla-spareggio': S.spareggio = null; salva(); vai(); break;
     case 'nuova': dlgNuova(); break;
