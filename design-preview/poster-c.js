@@ -1,6 +1,6 @@
 // Proposta C — "Figurina da collezione": notte blu, verde acqua + arancio, la pizza vincitrice come carta da gioco.
 // Solo anteprima di design: non fa parte dell'app.
-import { caricaFont, caricaImg, pizzaImg, fmt, adatta, testo, fnt, texture, OSWALD, INTER } from './poster.js';
+import { caricaFont, caricaImg, pizzaImg, fmt, adatta, testo, fnt, texture, BODONI, OSWALD, INTER } from './poster.js';
 
 const K = { notte: '#070d1c', blu: '#0f1c3a', teal: '#19d3c5', tealScuro: '#0c8f9a', arancio: '#ff7a1a', bianco: '#ffffff', argento: '#c9d3df', bronzo: '#d9904f' };
 const W = 1080, H = 1920;
@@ -28,7 +28,7 @@ function titolo(ctx, d) {
   inclinato(ctx, () => {
     ctx.font = fnt(700, 62, OSWALD); ctx.textAlign = 'center'; ctx.letterSpacing = '12px'; ctx.fillStyle = K.bianco; ctx.fillText('PIZZA SURGELATA', 540 + 6, 212); ctx.letterSpacing = '0px';
     const g = ctx.createLinearGradient(100, 0, 980, 0); g.addColorStop(0, K.teal); g.addColorStop(1, '#7affd5');
-    const ch = adatta(ctx, 'CHAMPIONSHIP', 940, 152, 80, 700, OSWALD); ctx.font = fnt(700, ch.px, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillText('CHAMPIONSHIP', 546, 344); ctx.fillStyle = g; ctx.fillText('CHAMPIONSHIP', 540, 338);
+    const ch = adatta(ctx, 'CHAMPIONSHIP', 940, 152, 80, 700, OSWALD); ctx.font = fnt(700, ch.px, OSWALD); ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.45)'; ctx.shadowBlur = 28; const gv = ctx.createLinearGradient(0, 338 - ch.px * .72, 0, 338); gv.addColorStop(0, '#8dffe6'); gv.addColorStop(1, '#19d3c5'); ctx.fillStyle = gv; ctx.fillText('CHAMPIONSHIP', 540, 338); ctx.restore();
   }, 540, 280);
   const pill = `${DATA_IT(d.data).toUpperCase()}  ·  ${elenco(d.giudici).toUpperCase()}`; const pp = adatta(ctx, pill, 860, 28, 20, 600, OSWALD);
   ctx.font = fnt(600, pp.px, OSWALD); ctx.letterSpacing = '3px'; const pw = ctx.measureText(pp.testo).width + 64;
@@ -54,13 +54,14 @@ function carta(ctx, d, im, cor, v, top, parita) {
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 62, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    const gg = ctx.createLinearGradient(0, y + 62, 0, y + 112); [[0, '#fff2c6'], [.5, '#f3cf72'], [1, '#c8922f']].forEach(([o, c]) => gg.addColorStop(o, c));
-    ctx.font = fnt(700, 62, OSWALD); ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText('1° POSTO', x + w - 36 + 3, y + 112 + 4); ctx.fillStyle = gg; ctx.fillText('1° POSTO', x + w - 36, y + 112);
+    const gg = ctx.createLinearGradient(0, y + 36, 0, y + 150); [[0, '#fff2c6'], [.45, '#f3cf72'], [1, '#c8922f']].forEach(([o, c]) => gg.addColorStop(o, c));
+    const bx = x + w - 36 - 70; ctx.textAlign = 'center'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText('1°', bx + 3, y + 112 + 4); ctx.fillStyle = gg; ctx.fillText('1°', bx, y + 112);
+    ctx.font = fnt(700, 30, OSWALD); ctx.letterSpacing = '8px'; ctx.fillText('POSTO', bx + 4, y + 148); ctx.letterSpacing = '0px';
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
-    const fr = adatta(ctx, `La migliore pizza surgelata ${d.tipo.titolo}`, w - 80, 30, 20, 800, INTER);
-    testo(ctx, fr.testo, 540, y + h - 32, { font: fnt(800, fr.px, INTER), fill: K.teal });
+    const fr = adatta(ctx, `La migliore pizza surgelata ${d.tipo.titolo}.`, w - 80, 34, 22, 700, BODONI, 'italic');
+    testo(ctx, fr.testo, 540, y + h - 30, { font: fnt(700, fr.px, BODONI, 'italic'), fill: '#f3cf72' });
   } else {
     [[365, 0], [715, 1]].forEach(([cx, k]) => {
       ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.drawImage(im[k], cx - 160, y + 130, 320, 320); ctx.restore();
@@ -108,12 +109,12 @@ export async function renderPosterC(d) {
   const cor = await caricaImg(new URL('./assets/corona.png', import.meta.url).href);
   const im = parita ? await Promise.all(top.map((r) => pizzaImg(r.i + 1, 400, tipo))) : [await pizzaImg(v.i + 1, 620, tipo)];
   const riga = parita ? d.classifica.slice(top.length, top.length + 2) : d.classifica.slice(1, 3);
-  const imP = await Promise.all(riga.map((r) => pizzaImg(r.i + 1, 240, tipo)));
+  const imP = await Promise.all(riga.map(() => pizzaImg(v.i + 1, 240, tipo)));
   sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, v, top, parita);
   const n = riga.length, WC = n === 1 ? 600 : 474, gap = 24, x0 = 540 - (n * WC + (n - 1) * gap) / 2;
   riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1336, WC, 140));
   tessere(ctx, d, 1496);
-  ctx.font = fnt(700, 28, OSWALD); ctx.letterSpacing = '8px'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center'; ctx.fillText('IL GUSTO NON MENTE', 544, 1862); ctx.letterSpacing = '0px';
+  ctx.font = fnt(700, 32, BODONI); ctx.letterSpacing = '6px'; ctx.fillStyle = '#f3cf72'; ctx.textAlign = 'center'; ctx.fillText('IL GUSTO NON MENTE', 543, 1864); ctx.letterSpacing = '0px';
   texture(ctx, W, H);
   return cv;
 }
