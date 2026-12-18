@@ -32,20 +32,21 @@
   <h1>Anteprima della locandina dei risultati</h1>
   <span class="demo" id="avviso">DATI DEMO</span>
   <p class="nota">Pagina di progetto, isolata dall'app: la grafica è disegnata davvero (canvas), non è un mockup. Tocca un'immagine per vederla a tutto schermo.</p>
-  <div class="barra"><label for="stile">Proposta</label><select id="stile"><option value="a">A · Oro e nero (premium)</option><option value="b">B · Insegna di pizzeria (pop)</option></select><label for="scenario">Esempio di partita</label><select id="scenario"></select></div>
+  <div class="barra"><label for="stile">Proposta</label><select id="stile"><option value="a">A · Oro e nero (premium)</option><option value="b">B · Insegna di pizzeria (pop)</option><option value="c">C · Figurina da collezione (notte)</option></select><label for="scenario">Esempio di partita</label><select id="scenario"></select></div>
 </header>
 <main id="vista" aria-live="polite"></main>
 <dialog id="zoom"><div id="zoom-box"></div></dialog>
 <script type="module">
 import { renderPoster, scarica, FORMATI } from './poster.js';
 import { renderPosterB } from './poster-b.js';
+import { renderPosterC } from './poster-c.js';
 const $ = (s) => document.querySelector(s), vista = $('#vista'), sel = $('#scenario'), zoom = $('#zoom');
 let dati;
 async function disegna() {
   const d = dati.scenari[sel.value]; vista.setAttribute('aria-busy', 'true');
   const figs = [];
   for (const k of ['story']) {
-    const F = FORMATI[k], cv = $('#stile').value === 'b' ? await renderPosterB(d) : await renderPoster(d, k);
+    const F = FORMATI[k], cv = $('#stile').value === 'c' ? await renderPosterC(d) : $('#stile').value === 'b' ? await renderPosterB(d) : await renderPoster(d, k);
     const fig = document.createElement('figure'), cap = document.createElement('figcaption'), b = document.createElement('button');
     cap.innerHTML = `<div><b>${F.nome}</b><br><span>${cv.width} × ${cv.height} px · PNG</span></div>`;
     b.textContent = 'Scarica PNG'; b.onclick = () => scarica(cv, `pizza-surgelata-championship-${k}-DEMO.png`);
