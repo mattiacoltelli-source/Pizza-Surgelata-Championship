@@ -336,3 +336,6 @@ export async function renderPoster(d, formato = 'feed') {
   return cv;
 }
 export const scarica = (cv, nome) => cv.toBlob((b) => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = nome; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); }, 'image/png');
+
+// utilità condivise con le altre proposte grafiche (poster-b.js)
+export { caricaImg, pizzaImg, fmt, adatta, testo, fnt, texture, BODONI, OSWALD, INTER };
