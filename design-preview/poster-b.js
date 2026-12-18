@@ -79,7 +79,7 @@ function scontrino(ctx, d, y, h) {
   ctx.setLineDash([10, 8]); ctx.strokeStyle = K.ink; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.moveTo(x + 30, y + 58); ctx.lineTo(x + w - 30, y + 58); ctx.stroke(); ctx.setLineDash([]);
   voci.forEach(([et, val], i) => {
     const yy = y + 100 + i * 38;
-    ctx.font = fnt(600, 22, INTER); ctx.textAlign = 'left'; ctx.fillStyle = K.ink; const t = et.toUpperCase(); ctx.letterSpacing = '1px'; ctx.fillText(t, x + 34, yy); const we = ctx.measureText(t).width; ctx.letterSpacing = '0px';
+    ctx.font = fnt(800, 31, BODONI, 'italic'); ctx.textAlign = 'left'; ctx.fillStyle = K.ink; const t = et; ctx.fillText(t, x + 34, yy + 1); const we = ctx.measureText(t).width;
     const vv = adatta(ctx, val.toUpperCase(), w - 68 - we - 70, 34, 22, 700, OSWALD); ctx.font = fnt(700, vv.px, OSWALD); const wv = ctx.measureText(vv.testo).width;
     ctx.fillStyle = K.rosso; ctx.textAlign = 'right'; ctx.fillText(vv.testo, x + w - 34, yy + 2);
     ctx.setLineDash([2, 9]); ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(29,18,12,.55)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(x + 34 + we + 14, yy - 6); ctx.lineTo(x + w - 34 - wv - 14, yy - 6); ctx.stroke(); ctx.setLineDash([]);
@@ -95,7 +95,7 @@ function schedaPodio(ctx, r, img, x, y, w, h, rot) {
   const tx = 34 + D + 22, tw = w - tx - 20;
   const nm = adatta(ctx, r.nome.toUpperCase(), tw, 38, 22, 700, OSWALD); testo(ctx, nm.testo, tx, h / 2 - 8, { font: fnt(700, nm.px, OSWALD), fill: K.ink, align: 'left' });
   ctx.font = fnt(700, 62, OSWALD); ctx.fillStyle = K.rosso; ctx.textAlign = 'left'; ctx.fillText(fmt(r.media), tx, h / 2 + 52); const ws = ctx.measureText(fmt(r.media)).width;
-  testo(ctx, r.parita ? 'ex aequo' : '/ 90', tx + ws + 10, h / 2 + 50, { font: fnt(600, 22, INTER), fill: 'rgba(29,18,12,.6)', align: 'left' });
+  testo(ctx, r.parita ? 'ex aequo' : '/ 90', tx + ws + 10, h / 2 + 50, { font: fnt(800, 28, BODONI, 'italic'), fill: 'rgba(29,18,12,.75)', align: 'left' });
   // medaglietta con la posizione
   ctx.fillStyle = K.ink; ctx.beginPath(); ctx.arc(8, 8, 36, 0, 7); ctx.fill(); ctx.fillStyle = r.pos === 3 ? '#c97b3d' : '#c9cdd1'; ctx.beginPath(); ctx.arc(8, 8, 29, 0, 7); ctx.fill();
   testo(ctx, String(r.pos), 8, 26, { font: fnt(700, 44, OSWALD), fill: K.ink });
@@ -120,9 +120,9 @@ export async function renderPosterB(d) {
   titolo(ctx, 'PIZZA SURGELATA', 540, 204, 94, K.crema, K.ink, 7, 5);
   const ch = adatta(ctx, 'CHAMPIONSHIP', 1000, 132, 80, 700, OSWALD); titolo(ctx, 'CHAMPIONSHIP', 540, 332, ch.px, K.senape, K.ink, 8, 4);
   const pill = `${DATA_IT(d.data).toUpperCase()}  ·  ${elenco(d.giudici).toUpperCase()}`;
-  ctx.font = fnt(700, 26, INTER); const pp = adatta(ctx, pill, 880, 26, 18, 700, INTER), pw = ctx.measureText(pp.testo).width + 56;
+  ctx.font = fnt(600, 30, OSWALD); const pp = adatta(ctx, pill, 880, 30, 20, 600, OSWALD), pw = ctx.measureText(pp.testo).width + 56;
   ctx.fillStyle = K.ink; rrect(ctx, 540 - pw / 2, 350, pw, 46, 23); ctx.fill();
-  ctx.font = fnt(700, pp.px, INTER); ctx.fillStyle = K.crema; ctx.textAlign = 'center'; ctx.fillText(pp.testo, 540, 350 + 32);
+  ctx.font = fnt(600, pp.px, OSWALD); ctx.fillStyle = K.crema; ctx.textAlign = 'center'; ctx.letterSpacing = '3px'; ctx.fillText(pp.testo, 540 + 1, 350 + 33); ctx.letterSpacing = '0px';
   ctx.restore();
 
   const v = d.classifica[0];
