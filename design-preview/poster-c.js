@@ -54,8 +54,8 @@ function carta(ctx, d, im, cor, v, top, parita) {
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 40, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    const gg = ctx.createLinearGradient(0, y + 36, 0, y + 146); [[0, '#fff2c6'], [.5, '#f3cf72'], [1, '#c8922f']].forEach(([o, c]) => gg.addColorStop(o, c));
-    ctx.font = fnt(700, 40, OSWALD); ctx.textAlign = 'right'; ctx.fillStyle = gg; ctx.fillText('1° POSTO', x + w - 40, y + 112);
+    const gg = ctx.createLinearGradient(0, y + 40, 0, y + 112); [[0, '#fff2c6'], [.5, '#f3cf72'], [1, '#c8922f']].forEach(([o, c]) => gg.addColorStop(o, c));
+    ctx.font = fnt(700, 92, OSWALD); ctx.textAlign = 'right'; ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText('1° POSTO', x + w - 36 + 4, y + 112 + 5); ctx.fillStyle = gg; ctx.fillText('1° POSTO', x + w - 36, y + 112);
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
