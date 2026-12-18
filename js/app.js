@@ -81,12 +81,18 @@ const striscia = (cur) => `<div class="striscia">${Array.from({ length: S.np }, 
   return `<div class="pz ${ok === S.n ? 'fatta' : ''} ${cur === p ? 'attuale' : ''}">${pizzaSVG(p + 1, { size: 54, cut: false, tipo: S.tipo })}<span class="pip ${S.n > 4 ? 'fitto' : ''}" aria-label="${ok} di ${S.n} giudici hanno votato">${S.voti[p].map((x) => `<i class="${x.ok ? 'ok' : ''}"></i>`).join('')}</span></div>`;
 }).join('')}</div>`;
 
+const avanzamento = () => {
+  const tot = S.np * S.n, fatti = S.voti.reduce((a, r) => a + r.filter((x) => x.ok).length, 0);
+  return `<div class="avanz" role="progressbar" aria-valuemin="0" aria-valuemax="${tot}" aria-valuenow="${fatti}" aria-label="Avanzamento della gara"><span>${fatti} di ${tot} schede completate</span><div class="barra"><i style="transform:scaleX(${fatti / tot})"></i></div></div>`;
+};
+
 function vPassa() {
   const { p, w } = prossimo(S);
   const primo = p === 0 && w === 0 && votati(S.voti[0][0].v) === 0;
   const bozza = votati(S.voti[p][w].v) > 0;
   return `<section class="view">${topbar()}
   ${striscia(p)}
+  ${avanzamento()}
   <div class="passa">
     <p class="piccolo-testo">${primo ? 'Si comincia con' : 'Passa il telefono a'}</p>
     <h1 class="nome g${w}">${esc(nomeGiudice(S, w))}</h1>

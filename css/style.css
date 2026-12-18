@@ -86,6 +86,8 @@ h1, h2, h3, p { margin: 0; }
 .punti small { font: 600 1rem var(--sans); color: var(--salvia); margin-left: 2px; }
 .barra { height: 6px; border-radius: 3px; background: var(--brace); margin-top: 10px; overflow: hidden; }
 .barra i { display: block; height: 100%; width: 100%; background: var(--basilico-chiaro); transform-origin: left; transform: scaleX(0); transition: transform .25s ease-out; }
+.avanz { margin-top: 12px; color: var(--salvia); font-size: .85rem; }
+.avanz .barra { margin-top: 6px; height: 5px; }
 .legenda { margin: 14px 16px 0; color: var(--salvia); font-size: .9rem; }
 .crit { padding: 16px 16px 14px; border-bottom: 1px solid var(--brace); scroll-margin-top: 110px; }
 .crit h3 { font: 700 1.15rem/1.2 var(--serif); display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
