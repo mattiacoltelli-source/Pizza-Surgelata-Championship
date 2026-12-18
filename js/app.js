@@ -61,8 +61,9 @@ function vSetup() {
       <button type="button" data-pizze="1" aria-label="Una pizza in più" ${dis || (S.np >= MAX_P ? 'disabled' : '')}>+</button></div>
   </div>
   <div class="gruppo"><h2>Che pizza assaggiate?</h2>
-    <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => `<button type="button" class="tipo" data-tipo="${id}" aria-pressed="${S.tipo === id}" ${dis}>${pizzaSVG(3, { size: 44, cut: false, tipo: id, label: '' })}<span>${TIPI[id].nome}</span></button>`).join('')}</div>
-    ${S.tipo === 'custom' ? `<label class="campo gusto"><span class="sr" hidden>Cosa c’è sopra</span><input data-gusto value="${esc(S.gusto)}" placeholder="Cosa c’è sopra? Es. prosciutto e funghi" maxlength="${MAX_GUSTO}" autocomplete="off" enterkeyhint="done"></label>` : ''}
+    <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => (id === 'custom' && S.tipo === 'custom')
+      ? `<label class="tipo tipo-custom">${pizzaSVG(3, { size: 26, cut: false, tipo: 'custom', label: '' })}<input data-gusto value="${esc(S.gusto)}" placeholder="Personalizzata: es. prosciutto e funghi" aria-label="Cosa c’è sulla pizza personalizzata" maxlength="${MAX_GUSTO}" autocomplete="off" enterkeyhint="done"></label>`
+      : `<button type="button" class="tipo" data-tipo="${id}" aria-pressed="${S.tipo === id}" ${dis}>${pizzaSVG(3, { size: id === 'custom' ? 26 : 44, cut: false, tipo: id, label: '' })}<span>${TIPI[id].nome}</span></button>`).join('')}</div>
     ${mod ? '<p class="nota">Per cambiare tipo di pizza, numero di pizze o di giudici serve una nuova partita.</p>' : ''}
   </div>
   <div class="gruppo"><h2>I giudici</h2>
@@ -303,7 +304,7 @@ $app.addEventListener('click', (e) => {
   const np = e.target.closest('[data-pizze]');
   if (np) { if (S.fase !== 'setup' || sess.modifica) return; impostaPizze(S, S.np + +np.dataset.pizze); salva(); return render(true); }
   const tp = e.target.closest('[data-tipo]');
-  if (tp) { if (S.fase !== 'setup' || sess.modifica) return; S.tipo = tp.dataset.tipo; salva(); return render(true); }
+  if (tp) { if (S.fase !== 'setup' || sess.modifica) return; S.tipo = tp.dataset.tipo; salva(); render(true); if (S.tipo === 'custom') document.querySelector('[data-gusto]')?.focus(); return; }
   const b = e.target.closest('[data-act]');
   if (b) azione(b.dataset.act, b);
 });

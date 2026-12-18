@@ -294,5 +294,8 @@ dialog[open] { animation: sale .2s ease-out; }
 /* Pizza personalizzata */
 .tipo[data-tipo="custom"] { grid-column: 1 / -1; justify-self: start; flex-direction: row; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--salvia); }
 .tipo[data-tipo="custom"] svg { width: 26px; height: 26px; }
-.tipo[data-tipo="custom"][aria-pressed="true"] { color: var(--crema); }
+.tipo-custom { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; border: 1.5px solid var(--oro); background: #33231a; color: var(--crema); text-align: left; cursor: text; }
+.tipo-custom svg { width: 26px; height: 26px; flex: none; }
+.tipo-custom input { flex: 1; min-width: 0; height: 32px; background: transparent; border: 0; color: var(--crema); font: 600 .9rem var(--sans, inherit); outline: none; }
+.tipo-custom input::placeholder { color: #8a7762; }
 .campo.gusto { margin: 10px 0 0; }
