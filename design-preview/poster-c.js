@@ -41,13 +41,7 @@ function foglia(ctx, x, y, w, h) {    // bordo "foil" della carta
 }
 
 
-function badgeOro(ctx, x, y, s) {   // semplice targhetta d'oro con il "1°"
-  const g = ctx.createLinearGradient(x, y, x + s, y + s); [[0, '#fff2c6'], [.3, '#f3cf72'], [.62, '#c8922f'], [.85, '#f0c766'], [1, '#9a6a1c']].forEach(([o, c]) => g.addColorStop(o, c));
-  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 6; rr(ctx, x, y, s, s, 24); ctx.fillStyle = g; ctx.fill(); ctx.restore();
-  rr(ctx, x, y, s, s, 24); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,245,210,.65)'; ctx.stroke();
-  testo(ctx, '1°', x + s / 2, y + s * .75, { font: fnt(700, s * .72, OSWALD), fill: '#3a2203' });
-}
-function carta(ctx, d, im, cor, bad, v, top, parita) {
+function carta(ctx, d, im, cor, v, top, parita) {
   const x = 190, y = 520, w = 700, h = 780;
   ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.55)'; ctx.shadowBlur = 70; foglia(ctx, x, y, w, h); ctx.restore();
   rr(ctx, x, y, w, h, 44); const bg = ctx.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, '#16284f'); bg.addColorStop(.55, '#0b1630'); bg.addColorStop(1, '#070d1c'); ctx.fillStyle = bg; ctx.fill();
@@ -60,7 +54,8 @@ function carta(ctx, d, im, cor, bad, v, top, parita) {
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 40, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    badgeOro(ctx, x + w - 36 - 104, y + 36, 104);
+    const gg = ctx.createLinearGradient(0, y + 36, 0, y + 146); [[0, '#fff2c6'], [.5, '#f3cf72'], [1, '#c8922f']].forEach(([o, c]) => gg.addColorStop(o, c));
+    ctx.font = fnt(700, 40, OSWALD); ctx.textAlign = 'right'; ctx.fillStyle = gg; ctx.fillText('1° POSTO', x + w - 40, y + 112);
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
@@ -110,11 +105,11 @@ export async function renderPosterC(d) {
   await caricaFont();
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const ctx = cv.getContext('2d');
   const tipo = d.tipo.id, parita = d.spareggio, top = d.classifica.filter((r) => r.pos === 1), v = d.classifica[0];
-  const cor = await caricaImg(new URL('./assets/corona.png', import.meta.url).href), bad = await caricaImg(new URL('./assets/primo-posto.png', import.meta.url).href);
+  const cor = await caricaImg(new URL('./assets/corona.png', import.meta.url).href);
   const im = parita ? await Promise.all(top.map((r) => pizzaImg(r.i + 1, 400, tipo))) : [await pizzaImg(v.i + 1, 620, tipo)];
   const riga = parita ? d.classifica.slice(top.length, top.length + 2) : d.classifica.slice(1, 3);
   const imP = await Promise.all(riga.map((r) => pizzaImg(r.i + 1, 240, tipo)));
-  sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, bad, v, top, parita);
+  sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, v, top, parita);
   const n = riga.length, WC = n === 1 ? 600 : 474, gap = 24, x0 = 540 - (n * WC + (n - 1) * gap) / 2;
   riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1336, WC, 140));
   tessere(ctx, d, 1496);
