@@ -39,6 +39,29 @@ function foglia(ctx, x, y, w, h) {    // bordo "foil" della carta
   const g = ctx.createLinearGradient(x, y, x + w, y + h); [[0, K.teal], [.35, '#9bffe9'], [.55, K.arancio], [.8, K.teal], [1, '#2a7cff']].forEach(([o, c]) => g.addColorStop(o, c));
   rr(ctx, x - 9, y - 9, w + 18, h + 18, 52); ctx.fillStyle = g; ctx.fill();
 }
+
+function medaglia(ctx, cx, cy, R) {   // medaglia d'oro con nastro: il "1°" del vincitore
+  const oro = (y0, y1) => { const g = ctx.createLinearGradient(cx - R, y0, cx + R, y1); [[0, '#fff6d2'], [.25, '#f6d77f'], [.5, '#c8922f'], [.72, '#f0c766'], [1, '#8a5a14']].forEach(([o, c]) => g.addColorStop(o, c)); return g; };
+  // nastro (due code dietro la medaglia)
+  ctx.save(); ctx.translate(cx, cy);
+  [[-1, -.16], [1, .16]].forEach(([s, rot]) => {
+    ctx.save(); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(s * R * .12, R * .5); ctx.lineTo(s * R * .12 + s * R * .62, R * .5); ctx.lineTo(s * R * .12 + s * R * .62, R * 1.72); ctx.lineTo(s * R * .12 + s * R * .31, R * 1.5); ctx.lineTo(s * R * .12, R * 1.72); ctx.closePath();
+    const g = ctx.createLinearGradient(0, R * .5, 0, R * 1.7); g.addColorStop(0, '#19d3c5'); g.addColorStop(1, '#0c8f9a'); ctx.fillStyle = g; ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6; ctx.fill(); ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke(); ctx.restore();
+  });
+  ctx.restore();
+  // bordo dentellato
+  ctx.save(); ctx.shadowColor = 'rgba(255,200,90,.6)'; ctx.shadowBlur = 30; ctx.beginPath();
+  const N = 28; for (let i = 0; i < N * 2; i++) { const a = (i / (N * 2)) * 6.2832, r = i % 2 ? R * .93 : R; ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = oro(cy - R, cy + R); ctx.fill(); ctx.restore();
+  ctx.lineWidth = 2; ctx.strokeStyle = '#6e4a14'; ctx.stroke();
+  // anelli e disco interno
+  ctx.beginPath(); ctx.arc(cx, cy, R * .8, 0, 7); ctx.lineWidth = R * .05; ctx.strokeStyle = '#7a5115'; ctx.stroke();
+  ctx.beginPath(); ctx.arc(cx, cy, R * .74, 0, 7); const gi = ctx.createLinearGradient(cx - R * .6, cy - R * .6, cx + R * .6, cy + R * .6); [[0, '#ffe9a3'], [.5, '#e3b04a'], [1, '#b17a22']].forEach(([o, c]) => gi.addColorStop(o, c)); ctx.fillStyle = gi; ctx.fill();
+  ctx.beginPath(); ctx.arc(cx, cy, R * .66, 0, 7); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(255,248,215,.8)'; ctx.stroke();
+  // tre stelline e numero
+  [[-.3, -.5, .1], [0, -.58, .13], [.3, -.5, .1]].forEach(([dx, dy, s]) => { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -1.5708 + i * .6283, r = (i % 2 ? .45 : 1) * R * s; ctx.lineTo(cx + dx * R + Math.cos(a) * r, cy + dy * R + Math.sin(a) * r); } ctx.closePath(); ctx.fillStyle = '#6e4a14'; ctx.fill(); });
+  ctx.font = fnt(700, R * .98, OSWALD); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,240,190,.7)'; ctx.fillText('1°', cx + 2, cy + R * .4 + 2); ctx.fillStyle = '#4a2c05'; ctx.fillText('1°', cx, cy + R * .4);
+}
 function carta(ctx, d, im, cor, v, top, parita) {
   const x = 190, y = 520, w = 700, h = 780;
   ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.55)'; ctx.shadowBlur = 70; foglia(ctx, x, y, w, h); ctx.restore();
@@ -49,14 +72,10 @@ function carta(ctx, d, im, cor, v, top, parita) {
   if (!parita) {
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20; ctx.drawImage(im[0], 540 - 250, y + 118, 500, 500); ctx.restore();
     // punteggio (stile carta da gioco)
-    ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); ctx.fillStyle = K.bianco; ctx.fillText(fmt(v.media), x + 36, y + 112);
+    ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 40, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    const bx = x + w - 36 - 112, by = y + 36, og = ctx.createLinearGradient(bx, by, bx + 112, by + 112);
-    [[0, '#fff2c6'], [.28, '#f3cf72'], [.6, '#c8922f'], [.85, '#f0c766'], [1, '#9a6a1c']].forEach(([o, c]) => og.addColorStop(o, c));
-    ctx.save(); ctx.shadowColor = 'rgba(255,200,90,.55)'; ctx.shadowBlur = 26; rr(ctx, bx, by, 112, 112, 26); ctx.fillStyle = og; ctx.fill(); ctx.restore();
-    rr(ctx, bx, by, 112, 112, 26); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,245,210,.7)'; ctx.stroke();
-    testo(ctx, '1°', bx + 56, by + 84, { font: fnt(700, 82, OSWALD), fill: '#3a2203' });
+    medaglia(ctx, x + w - 36 - 84, y + 122, 84);
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
