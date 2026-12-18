@@ -292,5 +292,7 @@ dialog[open] { animation: sale .2s ease-out; }
 .anteprima { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; background: #000; margin-bottom: 14px; }
 
 /* Pizza personalizzata */
-.tipo[data-tipo="custom"] { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; min-height: 58px; font-size: .95rem; }
+.tipo[data-tipo="custom"] { grid-column: 1 / -1; justify-self: start; flex-direction: row; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--salvia); }
+.tipo[data-tipo="custom"] svg { width: 26px; height: 26px; }
+.tipo[data-tipo="custom"][aria-pressed="true"] { color: var(--crema); }
 .campo.gusto { margin: 10px 0 0; }
