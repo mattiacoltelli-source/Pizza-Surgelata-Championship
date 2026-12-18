@@ -4,7 +4,7 @@
 # Con --check non scrive nulla: esce con errore se sw.js non è aggiornato (lo usa `npm test`).
 set -euo pipefail
 cd "$(dirname "$0")/.."
-files=$(find index.html manifest.webmanifest css js icons -type f | LC_ALL=C sort)
+files=$(find index.html manifest.webmanifest css js icons fonts -type f | LC_ALL=C sort)
 ver=$(for f in $files; do sha1sum "$f"; done | sha1sum | cut -c1-10)
 list="['./'"; for f in $files; do list="$list,'./$f'"; done; list="$list]"
 python3 - "${1:-}" "$ver" "$list" <<'PY'

@@ -2,9 +2,9 @@
  * Shell (html/css/js/icone): precache, cache-first. Nuova versione => nuovo SW "in attesa" => banner nell'app (AGGIORNA).
  * La versione e l'elenco dei file li scrive tools/bump.sh a ogni modifica (hash del contenuto): non toccarli a mano.
  * Le cache si cancellano SOLO se hanno il prefisso "psc": github.io è condiviso con altri siti, le loro cache non vanno toccate. */
-const VERSION = '01a7394633';   // @version
+const VERSION = '93b5b8306d';   // @version
 const CACHE = 'psc-' + VERSION;
-const FILES = ['./','./css/style.css','./icons/apple-touch-icon.png','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/og.jpg','./icons/pizze/funghi.webp','./icons/pizze/margherita.webp','./icons/pizze/prosciutto.webp','./icons/pizze/salame.webp','./index.html','./js/app.js','./js/esporta.js','./js/finale.js','./js/logic.js','./js/pizza.js','./js/pwa.js','./manifest.webmanifest']; // @files
+const FILES = ['./','./css/style.css','./fonts/bodoni-moda-italic.woff2','./fonts/bodoni-moda.woff2','./fonts/inter.woff2','./fonts/oswald.woff2','./icons/apple-touch-icon.png','./icons/corona.webp','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/og.jpg','./icons/pizze/funghi.webp','./icons/pizze/margherita.webp','./icons/pizze/prosciutto.webp','./icons/pizze/salame.webp','./index.html','./js/app.js','./js/esporta.js','./js/finale.js','./js/logic.js','./js/pizza.js','./js/pwa.js','./manifest.webmanifest']; // @files
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
