@@ -13,3 +13,7 @@ python3 -m http.server 8000   # poi apri http://localhost:8000
 npm test                      # test della logica (Node, nessuna dipendenza)
 ```
 Quando cambi i file in cache, incrementa `CACHE` in `sw.js`.
+
+## Versione 2-8 giudici
+In `multi/`: da 2 a 8 giudici e quattro tipi di pizza (prosciutto cotto, margherita, funghi, salame piccante). È un'app separata (salvataggio `pscm.v1`, cache `pscm-*`, scope `/multi/`): la versione a 2 giudici nella radice non viene toccata.
+`node multi/tests/logic.test.js` esegue i suoi test.

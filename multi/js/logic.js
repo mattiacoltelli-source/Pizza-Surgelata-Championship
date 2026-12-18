@@ -1,0 +1,153 @@
+// Logica pura (2-8 giudici, 4 tipi di pizza). Nessun accesso al DOM: testabile in Node.
+export const N_PIZZE = 5;
+export const MIN_G = 2;
+export const MAX_G = 8;
+
+export const TIPI = {
+  prosciutto: {
+    nome: 'Prosciutto cotto', titolo: 'al prosciutto cotto', frase: 'AL PROSCIUTTO COTTO', abbondanza: 'pomodoro, mozzarella e prosciutto',
+    c4: { id: 'prosciutto', nome: 'Prosciutto cotto', hint: 'Sapore, qualità e gusto del prosciutto.', premio: 'Miglior prosciutto cotto' },
+  },
+  margherita: {
+    nome: 'Margherita', titolo: 'alla margherita', frase: 'ALLA MARGHERITA', abbondanza: 'pomodoro e mozzarella',
+    c4: { id: 'basilico', nome: 'Basilico e condimento', hint: 'Sapore e freschezza del basilico, dell’olio e delle erbe.', premio: 'Miglior basilico e condimento' },
+  },
+  funghi: {
+    nome: 'Funghi', titolo: 'ai funghi', frase: 'AI FUNGHI', abbondanza: 'pomodoro, mozzarella e funghi',
+    c4: { id: 'funghi', nome: 'Funghi', hint: 'Sapore, qualità e consistenza dei funghi.', premio: 'Migliori funghi' },
+  },
+  salame: {
+    nome: 'Salame piccante', titolo: 'al salame piccante', frase: 'AL SALAME PICCANTE', abbondanza: 'pomodoro, mozzarella e salame',
+    c4: { id: 'salame', nome: 'Salame piccante', hint: 'Sapore, qualità e piccantezza del salame.', premio: 'Miglior salame piccante' },
+  },
+};
+export const ID_TIPI = Object.keys(TIPI);
+
+// Nove criteri: gli stessi della scheda ufficiale; cambia solo il quarto (l'ingrediente) in base al tipo di pizza.
+const cache = {};
+export function criteri(tipo) {
+  if (cache[tipo]) return cache[tipo];
+  const t = TIPI[tipo] || TIPI.prosciutto;
+  return (cache[tipo] = [
+    { id: 'impasto', nome: 'Impasto', hint: 'Consistenza, morbidezza e croccantezza.', premio: 'Miglior impasto' },
+    { id: 'pomodoro', nome: 'Pomodoro', hint: 'Sapore, qualità e gusto del pomodoro.', premio: 'Miglior pomodoro' },
+    { id: 'mozzarella', nome: 'Mozzarella', hint: 'Gusto, consistenza e qualità della mozzarella.', premio: 'Miglior mozzarella' },
+    t.c4,
+    { id: 'gusto', nome: 'Gusto complessivo', hint: "Piacere generale all'assaggio e armonia dei sapori.", premio: 'Miglior gusto complessivo' },
+    { id: 'fedelta', nome: 'Fedeltà alla confezione', hint: 'Quanto la pizza reale assomiglia alla fotografia sulla scatola.', premio: 'La più fedele alla confezione' },
+    { id: 'estetica', nome: 'Aspetto estetico', hint: 'Quanto è bella e invitante la pizza una volta cotta.', premio: 'La più bella da vedere' },
+    { id: 'distribuzione', nome: 'Distribuzione degli ingredienti', hint: 'Quanto gli ingredienti sono distribuiti uniformemente sulla pizza.', premio: 'La meglio distribuita' },
+    { id: 'quantita', nome: 'Quantità degli ingredienti', hint: `Quanto sono abbondanti ${t.abbondanza}.`, premio: 'La più generosa negli ingredienti' },
+  ]);
+}
+export const N_CRITERI = 9;
+export const IDX_GUSTO = 4;
+export const MAX_TOTALE = N_CRITERI * 10; // 90
+
+const voti0 = (n) => Array.from({ length: N_PIZZE }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
+
+export function nuovoStato(muto = false) {
+  return {
+    v: 2, fase: 'setup', tipo: 'prosciutto', n: 2,
+    nomi: Array(MAX_G).fill(''), marche: Array(N_PIZZE).fill(''),
+    voti: voti0(2), spareggio: null, muto,
+  };
+}
+// Cambia il numero di giudici: ammesso solo prima dell'inizio (i voti si azzerano).
+export function impostaGiudici(s, n) {
+  s.n = Math.min(MAX_G, Math.max(MIN_G, n | 0));
+  s.voti = voti0(s.n);
+  s.spareggio = null;
+}
+
+const votoValido = (x) => x === null || (Number.isInteger(x) && x >= 1 && x <= 10);
+export const completo = (v) => v.length === N_CRITERI && v.every((x) => Number.isInteger(x) && x >= 1 && x <= 10);
+export const totale = (v) => v.reduce((a, x) => a + (x || 0), 0);
+export const votati = (v) => v.filter((x) => x !== null).length;
+
+export function sanifica(raw) {
+  try {
+    if (!raw || raw.v !== 2) return null;
+    const s = nuovoStato(!!raw.muto);
+    s.fase = ['setup', 'gara', 'risultati'].includes(raw.fase) ? raw.fase : 'setup';
+    s.tipo = ID_TIPI.includes(raw.tipo) ? raw.tipo : 'prosciutto';
+    impostaGiudici(s, Number.isInteger(raw.n) ? raw.n : 2);
+    for (let i = 0; i < MAX_G; i++) s.nomi[i] = String(raw.nomi?.[i] ?? '').slice(0, 24);
+    for (let p = 0; p < N_PIZZE; p++) {
+      s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
+      for (let w = 0; w < s.n; w++) {
+        const r = raw.voti?.[p]?.[w];
+        if (!r || !Array.isArray(r.v) || r.v.length !== N_CRITERI || !r.v.every(votoValido)) continue;
+        s.voti[p][w].v = r.v.slice();
+        s.voti[p][w].ok = !!r.ok && completo(r.v);
+      }
+    }
+    s.spareggio = Number.isInteger(raw.spareggio) && raw.spareggio >= 0 && raw.spareggio < N_PIZZE ? raw.spareggio : null;
+    return s;
+  } catch { return null; }
+}
+
+export const nomeGiudice = (s, w) => s.nomi[w].trim() || `Partecipante ${w + 1}`;
+export const nomePizza = (s, p) => s.marche[p].trim() || `Pizza ${p + 1}`;
+
+// Prossimo voto: pizza 1..5, per ciascuna i giudici nell'ordine.
+export function prossimo(s) {
+  for (let p = 0; p < N_PIZZE; p++)
+    for (let w = 0; w < s.n; w++) if (!s.voti[p][w].ok) return { p, w };
+  return null;
+}
+
+/**
+ * Classifica. Si lavora con interi: somma = T1 + ... + Tn, media = somma / n (il confronto non usa mai la media
+ * arrotondata). Ordine: media desc, poi media del "Gusto complessivo" desc. Se ancora pari -> parità (spareggio col
+ * quartino dal freezer); se s.spareggio indica una pizza del gruppo in testa, vince lei.
+ */
+export function classifica(s) {
+  const n = s.n, righe = [];
+  for (let p = 0; p < N_PIZZE; p++) {
+    const t = s.voti[p].map((x) => totale(x.v));
+    const somma = t.reduce((a, x) => a + x, 0);
+    const gustoSomma = s.voti[p].reduce((a, x) => a + (x.v[IDX_GUSTO] || 0), 0);
+    righe.push({ i: p, nome: nomePizza(s, p), t, somma, media: somma / n, gustoSomma, gusto: gustoSomma / n, pos: 0, parita: false, perSpareggio: false });
+  }
+  righe.sort((x, y) => y.somma - x.somma || y.gustoSomma - x.gustoSomma || x.i - y.i);
+  const stessa = (x, y) => x.somma === y.somma && x.gustoSomma === y.gustoSomma;
+  righe.forEach((r, k) => {
+    if (k > 0 && stessa(r, righe[k - 1])) { r.pos = righe[k - 1].pos; r.parita = righe[k - 1].parita = true; }
+    else r.pos = k + 1;
+  });
+  const testa = righe.filter((r) => r.pos === 1);
+  let spareggio = testa.length > 1;
+  if (spareggio && s.spareggio !== null) {
+    const w = testa.find((r) => r.i === s.spareggio);
+    if (w) {
+      righe.splice(righe.indexOf(w), 1); righe.unshift(w);
+      w.perSpareggio = true; w.parita = false;
+      const resto = testa.filter((r) => r !== w);
+      resto.forEach((r) => { r.pos = 2; r.parita = resto.length > 1; });
+      spareggio = false;
+    }
+  }
+  return { righe, spareggio, pariTesta: spareggio ? testa.map((r) => r.i) : [], vincitrice: spareggio ? null : righe[0] };
+}
+
+// Premi extra: per ogni criterio vince la media più alta (a pari merito, tutte le pizze a pari).
+export function premi(s) {
+  const cr = criteri(s.tipo), n = s.n, out = [];
+  cr.forEach((c, k) => {
+    const somme = Array.from({ length: N_PIZZE }, (_, p) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0));
+    const max = Math.max(...somme);
+    out.push({ id: c.id, titolo: c.premio, valore: max / n, pizze: somme.flatMap((x, p) => (x === max ? [p] : [])) });
+  });
+  const scarto = Array.from({ length: N_PIZZE }, (_, p) => { const t = s.voti[p].map((x) => totale(x.v)); return Math.max(...t) - Math.min(...t); });
+  const dMax = Math.max(...scarto), dMin = Math.min(...scarto);
+  const nota = 'punti di scarto tra il giudice più generoso e il più severo';
+  out.push({ id: 'divisa', titolo: 'La pizza che divide', valore: dMax, pizze: scarto.flatMap((x, p) => (x === dMax ? [p] : [])), nota });
+  out.push({ id: 'unanime', titolo: 'La più unanime', valore: dMin, pizze: scarto.flatMap((x, p) => (x === dMin ? [p] : [])), nota });
+  return out;
+}
+
+// 61 -> "61", 61.5 -> "61,5", 61.3333 -> "61,33"
+export const fmt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
+export const PAROLE = { 2: 'Due', 3: 'Tre', 4: 'Quattro', 5: 'Cinque', 6: 'Sei', 7: 'Sette', 8: 'Otto' };
+export const fraseVittoria = (tipo) => `ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA ${(TIPI[tipo] || TIPI.prosciutto).frase}!`;
