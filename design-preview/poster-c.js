@@ -2,7 +2,7 @@
 // Solo anteprima di design: non fa parte dell'app.
 import { caricaFont, caricaImg, pizzaImg, fmt, adatta, testo, fnt, texture, BODONI, OSWALD, INTER } from './poster.js';
 
-const K = { notte: '#070d1c', blu: '#0f1c3a', teal: '#19d3c5', tealScuro: '#0c8f9a', arancio: '#ff7a1a', bianco: '#ffffff', argento: '#c9d3df', bronzo: '#d9904f' };
+const K = { notte: '#070d1c', blu: '#0f1c3a', teal: '#19d3c5', tealScuro: '#0c8f9a', arancio: '#ff7a1a', bianco: '#ffffff', argento: '#c9d3df', bronzo: '#7ec8ff' };
 const W = 1080, H = 1920;
 const DATA_IT = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('it-IT', { day: 'numeric', month: 'long', year: 'numeric' });
 const elenco = (g) => (g.length <= 3 ? g.slice(0, -1).join(', ') + (g.length > 1 ? ' e ' : '') + g.at(-1) : `${g.length} giudici`);
@@ -11,7 +11,7 @@ const rr = (ctx, x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect(x, y, w, h, 
 function sfondo(ctx) {
   const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0b1733'); g.addColorStop(.55, K.notte); g.addColorStop(1, '#0a0f1f'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   const glow = (x, y, r, c) => { const q = ctx.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, c); q.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = q; ctx.fillRect(0, 0, W, H); };
-  glow(540, 780, 760, 'rgba(25,211,197,.30)'); glow(1020, 1500, 620, 'rgba(255,122,26,.22)'); glow(0, 120, 520, 'rgba(60,110,255,.18)');
+  glow(540, 780, 760, 'rgba(25,211,197,.30)'); glow(1020, 1500, 620, 'rgba(25,211,197,.16)'); glow(0, 120, 520, 'rgba(60,110,255,.18)');
   // strisce di luce diagonali, come un riflettore sportivo
   ctx.save(); ctx.globalAlpha = .05; ctx.fillStyle = '#fff'; ctx.translate(540, 780); ctx.rotate(-.5);
   for (let i = -6; i < 7; i++) ctx.fillRect(i * 150 - 28, -1600, 56, 3200); ctx.restore();
@@ -36,20 +36,20 @@ function titolo(ctx, d) {
   ctx.fillStyle = K.bianco; ctx.textAlign = 'center'; ctx.fillText(pp.testo, 541, 342 + 35); ctx.letterSpacing = '0px';
 }
 function foglia(ctx, x, y, w, h) {    // bordo "foil" della carta
-  const g = ctx.createLinearGradient(x, y, x + w, y + h); [[0, K.teal], [.35, '#9bffe9'], [.55, K.arancio], [.8, K.teal], [1, '#2a7cff']].forEach(([o, c]) => g.addColorStop(o, c));
+  const g = ctx.createLinearGradient(x, y, x + w, y + h); [[0, K.teal], [.35, '#9bffe9'], [.55, '#5fe9dc'], [.8, K.teal], [1, '#0c8f9a']].forEach(([o, c]) => g.addColorStop(o, c));
   rr(ctx, x - 9, y - 9, w + 18, h + 18, 52); ctx.fillStyle = g; ctx.fill();
 }
 
 
 function carta(ctx, d, im, cor, v, top, parita) {
-  const x = 190, y = 520, w = 700, h = 780;
+  const x = 190, y = 530, w = 700, h = 820;
   ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.55)'; ctx.shadowBlur = 70; foglia(ctx, x, y, w, h); ctx.restore();
   rr(ctx, x, y, w, h, 44); const bg = ctx.createLinearGradient(0, y, 0, y + h); bg.addColorStop(0, '#16284f'); bg.addColorStop(.55, '#0b1630'); bg.addColorStop(1, '#070d1c'); ctx.fillStyle = bg; ctx.fill();
   ctx.save(); rr(ctx, x, y, w, h, 44); ctx.clip();
   const gl = ctx.createRadialGradient(540, y + 380, 20, 540, y + 380, 400); gl.addColorStop(0, 'rgba(25,211,197,.38)'); gl.addColorStop(1, 'rgba(25,211,197,0)'); ctx.fillStyle = gl; ctx.fillRect(x, y, w, h);
   ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.moveTo(x + 40, y); ctx.lineTo(x + 330, y); ctx.lineTo(x + 40 + 140, y + h); ctx.lineTo(x - 150, y + h); ctx.closePath(); ctx.fill();
   if (!parita) {
-    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20; ctx.drawImage(im[0], 540 - 250, y + 118, 500, 500); ctx.restore();
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 40; ctx.shadowOffsetY = 20; ctx.drawImage(im[0], 540 - 260, y + 112, 520, 520); ctx.restore();
     // punteggio (stile carta da gioco)
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 62, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
@@ -58,8 +58,8 @@ function carta(ctx, d, im, cor, v, top, parita) {
     const bx = x + w - 36 - 70; ctx.textAlign = 'center'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText('1°', bx + 3, y + 112 + 4); ctx.fillStyle = gg; ctx.fillText('1°', bx, y + 112);
     ctx.font = fnt(700, 30, OSWALD); ctx.letterSpacing = '8px'; ctx.fillText('POSTO', bx + 4, y + 148); ctx.letterSpacing = '0px';
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
-    testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
-    testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
+    testo(ctx, nm.testo, 540 + 3, y + 722 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
+    testo(ctx, nm.testo, 540, y + 722, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
     const fr = adatta(ctx, `La migliore pizza surgelata ${d.tipo.titolo}.`, w - 80, 34, 22, 700, BODONI, 'italic');
     testo(ctx, fr.testo, 540, y + h - 30, { font: fnt(700, fr.px, BODONI, 'italic'), fill: '#f3cf72' });
   } else {
@@ -68,7 +68,7 @@ function carta(ctx, d, im, cor, v, top, parita) {
       const nm = adatta(ctx, top[k].nome.toUpperCase(), 320, 50, 30, 700, OSWALD); testo(ctx, nm.testo, cx, y + 530, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
       testo(ctx, fmt(top[k].media), cx, y + 610, { font: fnt(700, 70, OSWALD), fill: K.teal });
     });
-    rr(ctx, 540 - 250, y + 40, 500, 70, 35); ctx.fillStyle = K.arancio; ctx.fill(); testo(ctx, 'PARITÀ AL VERTICE', 540, y + 90, { font: fnt(700, 44, OSWALD), fill: '#1a0d00' });
+    rr(ctx, 540 - 250, y + 40, 500, 70, 35); ctx.fillStyle = K.teal; ctx.fill(); testo(ctx, 'PARITÀ AL VERTICE', 540, y + 90, { font: fnt(700, 44, OSWALD), fill: '#041218' });
     testo(ctx, 'SI DECIDE COL QUARTINO DAL FREEZER', 540, y + h - 50, { font: fnt(800, 25, INTER), fill: K.teal });
   }
   ctx.restore();
@@ -93,12 +93,12 @@ function tessere(ctx, d, y) {
   if (c.generoso) voci.push(['GIUDICE PIÙ GENEROSO', c.generoso.nome, K.teal]);
   if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.teal]);
-  const w = 474, h = 112, gap = 18;
+  const w = 474, h = 116, gap = 18;
   voci.forEach(([et, val, col], i) => {
     const x = 60 + (i % 2) * (w + gap), yy = y + Math.floor(i / 2) * (h + gap);
     vetro(ctx, x, yy, w, h, 26, { barra: col });
-    ctx.font = fnt(700, 24, OSWALD); ctx.letterSpacing = '1px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 30, yy + 44); ctx.letterSpacing = '0px';
-    const vv = adatta(ctx, val.toUpperCase(), w - 48, 30, 30, 700, OSWALD); testo(ctx, vv.testo, x + 30, yy + 88, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
+    ctx.font = fnt(700, 26, OSWALD); ctx.letterSpacing = '1px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 30, yy + 46); ctx.letterSpacing = '0px';
+    const vv = adatta(ctx, val.toUpperCase(), w - 48, 30, 30, 700, OSWALD); testo(ctx, vv.testo, x + 30, yy + 92, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
   });
 }
 
@@ -112,8 +112,8 @@ export async function renderPosterC(d) {
   const imP = await Promise.all(riga.map(() => pizzaImg(v.i + 1, 240, tipo)));
   sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, v, top, parita);
   const n = riga.length, WC = n === 1 ? 600 : 474, gap = 24, x0 = 540 - (n * WC + (n - 1) * gap) / 2;
-  riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1330, WC, 172));
-  tessere(ctx, d, 1530);
+  riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1384, WC, 176));
+  tessere(ctx, d, 1596);
   texture(ctx, W, H);
   return cv;
 }
