@@ -40,6 +40,24 @@ function foglia(ctx, x, y, w, h) {    // bordo "foil" della carta
   rr(ctx, x - 9, y - 9, w + 18, h + 18, 52); ctx.fillStyle = g; ctx.fill();
 }
 
+
+function sigilloPrimo(ctx, cx, cy, R) {   // sigillo del 1° posto: stesso linguaggio della carta (bordo foil, blu notte, oro)
+  ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.6)'; ctx.shadowBlur = 34;
+  const f = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R); [[0, K.teal], [.35, '#9bffe9'], [.55, K.arancio], [.8, K.teal], [1, '#2a7cff']].forEach(([o, c]) => f.addColorStop(o, c));
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fillStyle = f; ctx.fill(); ctx.restore();
+  const d = ctx.createLinearGradient(0, cy - R, 0, cy + R); d.addColorStop(0, '#16284f'); d.addColorStop(.55, '#0b1630'); d.addColorStop(1, '#070d1c');
+  ctx.beginPath(); ctx.arc(cx, cy, R - 11, 0, 7); ctx.fillStyle = d; ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 11, 0, 7); ctx.clip();
+  const gl = ctx.createRadialGradient(cx, cy, 4, cx, cy, R); gl.addColorStop(0, 'rgba(25,211,197,.35)'); gl.addColorStop(1, 'rgba(25,211,197,0)'); ctx.fillStyle = gl; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+  ctx.fillStyle = 'rgba(255,255,255,.07)'; ctx.beginPath(); ctx.moveTo(cx - R, cy - R * .2); ctx.lineTo(cx - R * .1, cy - R); ctx.lineTo(cx + R * .4, cy - R); ctx.lineTo(cx - R, cy + R * .45); ctx.closePath(); ctx.fill(); ctx.restore();
+  // filo d'oro interno
+  const og = ctx.createLinearGradient(cx - R, cy - R, cx + R, cy + R); [[0, '#fff2c6'], [.4, '#ecc467'], [.7, '#b9822a'], [1, '#f2d48d']].forEach(([o, c]) => og.addColorStop(o, c));
+  ctx.beginPath(); ctx.arc(cx, cy, R - 22, 0, 7); ctx.lineWidth = 4; ctx.strokeStyle = og; ctx.stroke();
+  // numero oro
+  const ng = ctx.createLinearGradient(0, cy - R * .55, 0, cy + R * .4); [[0, '#fff2c6'], [.45, '#f3cf72'], [1, '#b9822a']].forEach(([o, c]) => ng.addColorStop(o, c));
+  ctx.font = fnt(700, R * 1.12, OSWALD); ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillText('1°', cx + 3, cy + R * .3 + 4); ctx.fillStyle = ng; ctx.fillText('1°', cx, cy + R * .3);
+  ctx.font = fnt(700, R * .25, OSWALD); ctx.letterSpacing = '5px'; ctx.fillStyle = K.teal; ctx.fillText('POSTO', cx + 2, cy + R * .62); ctx.letterSpacing = '0px';
+}
 function carta(ctx, d, im, cor, bad, v, top, parita) {
   const x = 190, y = 520, w = 700, h = 780;
   ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.55)'; ctx.shadowBlur = 70; foglia(ctx, x, y, w, h); ctx.restore();
@@ -53,7 +71,7 @@ function carta(ctx, d, im, cor, bad, v, top, parita) {
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); const sg = ctx.createLinearGradient(0, y + 40, 0, y + 112); sg.addColorStop(0, '#9bffe9'); sg.addColorStop(1, K.teal); ctx.fillStyle = sg; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    const BD = 196; ctx.save(); ctx.shadowColor = 'rgba(25,211,197,.55)'; ctx.shadowBlur = 36; ctx.drawImage(bad, x + w - 28 - BD, y + 28, BD, BD); ctx.restore();
+    sigilloPrimo(ctx, x + w - 28 - 100, y + 128, 100);
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
