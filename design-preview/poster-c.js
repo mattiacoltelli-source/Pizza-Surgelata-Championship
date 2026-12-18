@@ -109,8 +109,8 @@ function podio(ctx, r, img, x, y, w, h) {
 function tessere(ctx, d, y) {
   const c = d.curiosita, voci = [];
   if (c.distacco) voci.push(['DISTACCO', c.distacco.punti === 0 ? 'Deciso dal gusto' : `${fmt(c.distacco.punti)} ${Math.abs(c.distacco.punti - 1) < 1e-9 ? 'punto' : 'punti'} dal 2°`, K.teal]);
-  if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.generoso) voci.push(['GIUDICE PIÙ GENEROSO', c.generoso.nome, K.teal]);
+  if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.teal]);
   const w = 474, h = 122, gap = 22;
   voci.forEach(([et, val, col], i) => {
