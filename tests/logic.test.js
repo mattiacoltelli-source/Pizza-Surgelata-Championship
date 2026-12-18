@@ -1,98 +1,112 @@
 import assert from 'node:assert/strict';
-import { nuovoStato, classifica, premi, prossimo, totale, completo, sanifica, fmt, CRITERI, IDX_GUSTO } from '../js/logic.js';
+import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
 
-const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
 const flat = (n) => Array(9).fill(n);
-// 9 voti con un totale desiderato e gusto controllato
-const conGusto = (base, gusto) => { const a = flat(base); a[IDX_GUSTO] = gusto; return a; };
+const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
+const gusto = (base, g) => { const a = flat(base); a[IDX_GUSTO] = g; return a; };
+const riempi = (s, tabella) => tabella.forEach((riga, p) => riga.forEach((x, w) => put(s, p, w, flat(x))));
 
-// 1. Totali e criteri
-assert.equal(CRITERI.length, 9);
-assert.equal(totale(flat(10)), 90);
-assert.equal(totale([1, 2, 3, 4, 5, 6, 7, 8, 9]), 45);
-assert.ok(completo(flat(5)) && !completo([...flat(5).slice(1), null]));
+// 1. Criteri: nove, il quarto dipende dal tipo, gli altri restano quelli della scheda
+for (const t of ['prosciutto', 'margherita', 'funghi', 'salame']) {
+  const c = criteri(t); assert.equal(c.length, 9); assert.equal(c[IDX_GUSTO].id, 'gusto'); assert.equal(c[8].id, 'quantita');
+}
+assert.equal(criteri('prosciutto')[3].nome, 'Prosciutto cotto');
+assert.equal(criteri('prosciutto')[8].hint, 'Quanto sono abbondanti pomodoro, mozzarella e prosciutto.');
+assert.equal(criteri('funghi')[3].nome, 'Funghi');
+assert.equal(fraseVittoria('prosciutto'), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA AL PROSCIUTTO COTTO!');
+assert.equal(fraseVittoria('margherita'), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA ALLA MARGHERITA!');
 
-// 2. Media e ordine: P1 pizza = 9x7=63, P2 = 9x8=72 -> media 67,5
+// 2. Due giudici: stesso risultato della versione originale
 let s = nuovoStato();
-const tot = [[7, 8], [9, 5], [6, 6], [4, 9], [8, 8]]; // voto piatto per giudice
-tot.forEach(([a, b], p) => { put(s, p, 0, flat(a)); put(s, p, 1, flat(b)); });
+riempi(s, [[7, 8], [9, 5], [6, 6], [4, 9], [8, 8]]);
 let c = classifica(s);
-// somme: p0=135 p1=126 p2=108 p3=117 p4=144 -> ordine 4,0,1,3,2
 assert.deepEqual(c.righe.map((r) => r.i), [4, 0, 1, 3, 2]);
-assert.equal(c.righe[0].media, 72);
-assert.equal(c.righe[1].media, 67.5);
-assert.equal(fmt(c.righe[1].media), '67,5');
-assert.equal(c.spareggio, false);
-assert.equal(c.vincitrice.i, 4);
-assert.deepEqual(c.righe.map((r) => r.pos), [1, 2, 3, 4, 5]);
+assert.equal(c.righe[1].media, 67.5); assert.equal(fmt(c.righe[1].media), '67,5');
+assert.equal(c.vincitrice.i, 4); assert.equal(c.spareggio, false);
 
-// 3. Parità sulla media: spareggio sul gusto complessivo
-s = nuovoStato();
-// p0 e p1 stessa somma (T1+T2 = 140); p0 ha gusto medio più alto
-put(s, 0, 0, conGusto(7, 10)); put(s, 0, 1, conGusto(8, 9));
-put(s, 1, 0, conGusto(7, 2)); put(s, 1, 1, conGusto(8, 2));
-const t0 = totale(s.voti[0][0].v) + totale(s.voti[0][1].v);
-// riequilibra p1 alla stessa somma di p0 spostando un voto non-gusto
-const a1 = conGusto(7, 2); a1[0] += t0 - (totale(a1) + totale(s.voti[1][1].v));
-put(s, 1, 0, a1);
-assert.equal(totale(s.voti[1][0].v) + totale(s.voti[1][1].v), t0);
-for (let p = 2; p < 5; p++) { put(s, p, 0, flat(3)); put(s, p, 1, flat(3)); }
+// 3. Tre giudici: media = somma / 3, confronto esatto sugli interi
+s = nuovoStato(); impostaGiudici(s, 3);
+riempi(s, [[7, 8, 9], [10, 5, 9], [6, 6, 6], [4, 9, 8], [1, 1, 1]]);
 c = classifica(s);
-assert.equal(c.spareggio, false, 'il gusto risolve la parità');
-assert.equal(c.righe[0].i, 0);
-assert.equal(c.righe[1].i, 1);
-assert.equal(c.righe[0].pos, 1); assert.equal(c.righe[1].pos, 2);
+// somme: p0=216, p1=216, p2=162, p3=189, p4=27. p0 e p1 pari sulla somma
+assert.equal(c.righe[0].somma, 216); assert.equal(c.righe[1].somma, 216);
+assert.equal(c.righe[0].media, 72); assert.equal(fmt(189 / 3), '63');
+assert.equal(fmt(100 / 3), '33,33');
+assert.equal(c.spareggio, true, 'stessa media e stesso gusto -> spareggio col quartino');
+s.spareggio = 1; c = classifica(s); assert.equal(c.vincitrice.i, 1); assert.equal(c.vincitrice.perSpareggio, true);
 
-// 4. Parità anche sul gusto: spareggio (quartino dal freezer) e risoluzione manuale
-s = nuovoStato();
-put(s, 0, 0, flat(7)); put(s, 0, 1, flat(8));
-put(s, 1, 0, flat(8)); put(s, 1, 1, flat(7));
-for (let p = 2; p < 5; p++) { put(s, p, 0, flat(2)); put(s, p, 1, flat(2)); }
+// 4. Spareggio sul gusto con 4 giudici
+s = nuovoStato(); impostaGiudici(s, 4);
+for (let p = 0; p < 5; p++) for (let w = 0; w < 4; w++) put(s, p, w, flat(2));
+// p0 e p1: totale somma uguale (4*8*7=224); p0 gusto più alto
+for (let w = 0; w < 4; w++) { put(s, 0, w, gusto(7, 9)); }       // totale 8*7+9=65 per giudice
+for (let w = 0; w < 4; w++) { const a = gusto(7, 3); a[0] += 6; put(s, 1, w, a); } // 8*7+3+6=65
+assert.equal(s.voti[0].reduce((x, y) => x + totale(y.v), 0), s.voti[1].reduce((x, y) => x + totale(y.v), 0));
 c = classifica(s);
-assert.equal(c.spareggio, true);
-assert.equal(c.vincitrice, null);
-assert.deepEqual(c.pariTesta.sort(), [0, 1]);
-assert.ok(c.righe[0].parita && c.righe[1].parita);
-s.spareggio = 1;
+assert.equal(c.spareggio, false); assert.equal(c.righe[0].i, 0); assert.equal(c.righe[1].i, 1);
+
+// 5. Otto giudici, limiti e totale massimo
+s = nuovoStato(); impostaGiudici(s, 8);
+assert.equal(s.n, 8); assert.equal(s.voti[0].length, 8);
+for (let p = 0; p < 5; p++) for (let w = 0; w < 8; w++) put(s, p, w, flat(p === 2 ? 10 : 5));
 c = classifica(s);
-assert.equal(c.spareggio, false);
-assert.equal(c.vincitrice.i, 1);
-assert.equal(c.vincitrice.perSpareggio, true);
-assert.equal(c.righe[1].i, 0); assert.equal(c.righe[1].pos, 2);
-// scelta di una pizza fuori dal gruppo in testa: ignorata
-s.spareggio = 3; c = classifica(s); assert.equal(c.spareggio, true);
+assert.equal(c.righe[0].i, 2); assert.equal(c.righe[0].media, 90); assert.equal(c.righe[0].somma, 720);
+assert.equal(prossimo(s), null);
+impostaGiudici(s, 99); assert.equal(s.n, MAX_G);
+impostaGiudici(s, 1); assert.equal(s.n, 2);
 
-// 5. Parità non in testa: nessuno spareggio, ex aequo
-s = nuovoStato();
-const piatti = [10, 6, 6, 2, 1];
-piatti.forEach((v, p) => { put(s, p, 0, flat(v)); put(s, p, 1, flat(v)); });
-c = classifica(s);
-assert.equal(c.spareggio, false);
-assert.deepEqual(c.righe.map((r) => r.pos), [1, 2, 2, 4, 5]);
-
-// 6. Premi
-s = nuovoStato();
-for (let p = 0; p < 5; p++) { put(s, p, 0, flat(5)); put(s, p, 1, flat(5)); }
-const imp = flat(5); imp[0] = 10; put(s, 3, 0, imp); // impasto pizza 4: (10+5)/2 = 7,5
-const pr = premi(s);
-const pi = pr.find((x) => x.id === 'impasto');
-assert.deepEqual(pi.pizze, [3]); assert.equal(pi.valore, 7.5);
-assert.deepEqual(pr.find((x) => x.id === 'pomodoro').pizze, [0, 1, 2, 3, 4]); // tutti pari
-assert.deepEqual(pr.find((x) => x.id === 'divisa').pizze, [3]);
-assert.equal(pr.find((x) => x.id === 'divisa').valore, 5);
-
-// 7. Ordine dei voti e persistenza
-s = nuovoStato();
+// 6. Ordine dei voti con 3 giudici
+s = nuovoStato(); impostaGiudici(s, 3);
 assert.deepEqual(prossimo(s), { p: 0, w: 0 });
-s.voti[0][0].ok = true; assert.deepEqual(prossimo(s), { p: 0, w: 1 });
-s.voti[0][1].ok = true; assert.deepEqual(prossimo(s), { p: 1, w: 0 });
-const rt = sanifica(JSON.parse(JSON.stringify(s)));
-assert.ok(rt);
-// ok senza voti completi viene scartato
-const corrotto = JSON.parse(JSON.stringify(s)); assert.equal(sanifica(corrotto).voti[0][0].ok, false);
-assert.equal(sanifica({ v: 2 }), null);
-assert.equal(sanifica(null), null);
-const sporco = nuovoStato(); sporco.voti[2][1].v[3] = 11;
-assert.equal(sanifica(JSON.parse(JSON.stringify(sporco))).voti[2][1].v[3], null, 'voto fuori scala scartato');
+s.voti[0][0].ok = s.voti[0][1].ok = true; assert.deepEqual(prossimo(s), { p: 0, w: 2 });
+s.voti[0][2].ok = true; assert.deepEqual(prossimo(s), { p: 1, w: 0 });
 
-console.log('logic.test.js: tutti i test passati');
+// 7. Premi
+s = nuovoStato(); impostaGiudici(s, 3);
+for (let p = 0; p < 5; p++) for (let w = 0; w < 3; w++) put(s, p, w, flat(5));
+const imp = flat(5); imp[0] = 10; put(s, 3, 0, imp);
+let pr = premi(s);
+assert.deepEqual(pr.find((x) => x.id === 'impasto').pizze, [3]); assert.equal(pr.find((x) => x.id === 'impasto').valore, 20 / 3);
+assert.deepEqual(pr.find((x) => x.id === 'divisa').pizze, [3]); assert.equal(pr.find((x) => x.id === 'divisa').valore, 5);
+assert.deepEqual(pr.find((x) => x.id === 'pomodoro').pizze, [0, 1, 2, 3, 4]);
+// premio dell'ingrediente: usa l'id del tipo
+s.tipo = 'salame'; assert.ok(premi(s).some((x) => x.id === 'salame'));
+
+// 8. Persistenza
+s = nuovoStato(); s.tipo = 'funghi'; impostaGiudici(s, 5); s.nomi[4] = 'Eva'; put(s, 1, 4, flat(7));
+const rt = sanifica(JSON.parse(JSON.stringify(s)));
+assert.equal(rt.tipo, 'funghi'); assert.equal(rt.n, 5); assert.equal(rt.nomi[4], 'Eva'); assert.ok(completo(rt.voti[1][4].v) && rt.voti[1][4].ok);
+assert.equal(sanifica({ v: 2 }), null); assert.equal(sanifica(null), null);
+const sporco = JSON.parse(JSON.stringify(s)); sporco.voti[2][1].v[3] = 11; sporco.tipo = 'boh'; sporco.n = 50;
+const sp = sanifica(sporco); assert.equal(sp.voti[2][1].v[3], null); assert.equal(sp.tipo, 'prosciutto'); assert.equal(sp.n, 8);
+assert.equal(sanifica({ ...JSON.parse(JSON.stringify(nuovoStato())), voti: [[{ v: Array(9).fill(null), ok: true }]] }).voti[0][0].ok, false);
+
+// 9. Numero di pizze variabile (2-10)
+s = nuovoStato(); impostaPizze(s, 3);
+assert.equal(s.np, 3); assert.equal(s.voti.length, 3);
+riempi(s, [[5, 5], [9, 9], [2, 2]]);
+c = classifica(s); assert.equal(c.righe.length, 3); assert.deepEqual(c.righe.map((r) => r.i), [1, 0, 2]); assert.equal(prossimo(s), null);
+assert.equal(premi(s).find((x) => x.id === 'impasto').pizze.length, 1);
+impostaPizze(s, 99); assert.equal(s.np, MAX_P); assert.equal(s.voti.length, 10);
+impostaPizze(s, 1); assert.equal(s.np, 2);
+impostaPizze(s, 10); impostaGiudici(s, 3); assert.equal(s.voti.length, 10); assert.equal(s.voti[9].length, 3);
+for (let p = 0; p < 10; p++) for (let w = 0; w < 3; w++) put(s, p, w, flat(p === 7 ? 10 : 4));
+c = classifica(s); assert.equal(c.righe.length, 10); assert.equal(c.righe[0].i, 7); assert.equal(c.vincitrice.media, 90);
+assert.deepEqual(prossimo({ ...s, voti: s.voti.map((x, p) => (p === 9 ? x.map((y) => ({ ...y, ok: false })) : x)) }), { p: 9, w: 0 });
+s.spareggio = 15; assert.equal(sanifica(JSON.parse(JSON.stringify(s))).spareggio, null);
+const r2 = sanifica(JSON.parse(JSON.stringify(s))); assert.equal(r2.np, 10); assert.equal(r2.voti.length, 10);
+assert.equal(sanifica({ ...JSON.parse(JSON.stringify(s)), np: 77 }).np, 10);
+
+// 10. Migrazione dal formato della prima versione (2 giudici, 5 pizze, prosciutto cotto)
+const vecchio = { v: 1, fase: 'gara', nomi: ['Anna', 'Luca'], marche: ['A', 'B', 'C', 'D', 'E'], muto: true, spareggio: 2,
+  voti: Array.from({ length: 5 }, (_, p) => [{ v: flat(p + 3), ok: true }, { v: Array(9).fill(null), ok: false }]) };
+const mig = sanifica(JSON.parse(JSON.stringify(vecchio)));
+assert.ok(mig); assert.equal(mig.v, 3); assert.equal(mig.n, 2); assert.equal(mig.np, 5); assert.equal(mig.tipo, 'prosciutto');
+assert.equal(mig.nomi[1], 'Luca'); assert.equal(mig.marche[4], 'E'); assert.equal(mig.fase, 'gara'); assert.equal(mig.muto, true); assert.equal(mig.spareggio, 2);
+assert.ok(mig.voti[3][0].ok && !mig.voti[3][1].ok); assert.deepEqual(prossimo(mig), { p: 0, w: 1 });
+assert.equal(mig.nomi.length, 8);
+
+// 11. A 2 giudici la nota dei premi è quella della scheda originale
+assert.equal(premi(nuovoStato()).find((x) => x.id === 'divisa').nota, 'punti di scarto tra i due giudici');
+
+console.log('tests/logic.test.js: tutti i test passati');

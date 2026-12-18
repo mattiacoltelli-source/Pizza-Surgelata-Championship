@@ -1,7 +1,7 @@
 // Scena finale a schermo intero: suspense, rivelazione dal 5° al 2° posto, vincitore.
 // Audio sintetizzato con WebAudio (nessun file). Animazioni solo transform/opacity.
 import { pizzaSVG, trofeoSVG } from './pizza.js';
-import { fmt, MAX_TOTALE } from './logic.js';
+import { fmt, MAX_TOTALE, PAROLE, fraseVittoria } from './logic.js';
 
 const STOP = Symbol('stop');
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -85,7 +85,7 @@ function creaAudio(muto) {
 /* ---------- Scena ---------- */
 let corrente = null;
 
-export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
+export function avviaFinale({ el, cl, muto, tipo, giudici, pizze, onFine, onMuto }) {
   if (corrente) corrente.stop = true;
   const run = { stop: false, audio: creaAudio(muto), muto };
   corrente = run;
@@ -136,7 +136,7 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
   const posto = (r) => `${r.pos}<small>°</small>`;
   const carta = (r) => mostra(`<div class="f-carta">
       <div class="posto" aria-label="${r.pos}° posto">${posto(r)}</div>
-      ${pizzaSVG(r.i + 1, { size: 190, label: `Pizza ${r.i + 1}` })}
+      ${pizzaSVG(r.i + 1, { size: 190, label: `Pizza ${r.i + 1}`, tipo })}
       <div class="quale">Pizza n. ${r.i + 1}</div>
       <div class="marca">${esc(r.nome)}</div>
       <div class="punteggio">${fmt(r.media)} <small>/ ${MAX_TOTALE}</small></div>
@@ -147,7 +147,7 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
       await wait(800);
       // 1. Suspense
       vibra(30);
-      let n = mostra('<p class="f-testo">Cinque pizze.<br>Due palati.<br>Nessuna pietà.</p>', 'f-in');
+      let n = mostra(`<p class="f-testo">${PAROLE[pizze] || pizze} pizze.<br>${PAROLE[giudici] || giudici} palati.<br>Nessuna pietà.</p>`, 'f-in');
       A?.rullo(3.2, 3, 7, 0.02, 0.06);
       await wait(3400); await esci(n);
       luce.classList.add('on');
@@ -179,7 +179,7 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
         A?.colpo(0.9); A?.whoosh(0.9); vibra([120, 80, 220]);
         luce.classList.add('on');
         mostra(`<div class="f-pari"><h2>Pareggio perfetto</h2>
-          <div class="duo">${cl.pariTesta.map((i) => { const r = cl.righe.find((x) => x.i === i); return `<div>${pizzaSVG(i + 1, { size: 92, label: `Pizza ${i + 1}` })}<span>${esc(r.nome)}</span><span class="punteggio" style="font-size:1.3rem;color:var(--oro)">${fmt(r.media)}</span></div>`; }).join('')}</div>
+          <div class="duo">${cl.pariTesta.map((i) => { const r = cl.righe.find((x) => x.i === i); return `<div>${pizzaSVG(i + 1, { size: 92, label: `Pizza ${i + 1}`, tipo })}<span>${esc(r.nome)}</span><span class="punteggio" style="font-size:1.3rem;color:var(--oro)">${fmt(r.media)}</span></div>`; }).join('')}</div>
           <p>Stessa media e stesso gusto complessivo. Spareggio: un quartino dal freezer.</p></div>`, 'f-in');
         fine.querySelector('button').textContent = 'Vai allo spareggio';
         await wait(1200);
@@ -193,11 +193,11 @@ export function avviaFinale({ el, cl, muto, onFine, onMuto }) {
       vibra([200, 60, 80, 60, 80, 60, 300]);
       coriandoli();
       mostra(`<div class="f-vittoria">
-        ${trofeoSVG(150, { lampi: true })}
+        ${trofeoSVG(150, { lampi: true, tipo })}
         <div class="n">Pizza n. ${alto.i + 1}</div>
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>
-        <p class="frase">ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA AL PROSCIUTTO COTTO!</p></div>`, 'f-in');
+        <p class="frase">${fraseVittoria(tipo)}</p></div>`, 'f-in');
       await wait(2400);
       const fr = scena.querySelector('.frase'); if (fr) fr.classList.add('on');
       vibra([90, 70, 90]);
