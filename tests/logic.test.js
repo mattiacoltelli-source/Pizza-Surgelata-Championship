@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
+import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, curiosita, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
 
 const flat = (n) => Array(9).fill(n);
 const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
@@ -110,3 +110,20 @@ assert.equal(mig.nomi.length, 8);
 assert.equal(premi(nuovoStato()).find((x) => x.id === 'divisa').nota, 'punti di scarto tra i due giudici');
 
 console.log('tests/logic.test.js: tutti i test passati');
+
+// --- curiosità ---
+{
+  const s = nuovoStato(); s.tipo = 'prosciutto';
+  s.voti.forEach((r, p) => r.forEach((x, w) => { x.ok = true; x.v = Array(9).fill(5 + p * 0); }));
+  s.voti[0][0].v = Array(9).fill(9); s.voti[0][1].v = Array(9).fill(8);   // pizza 1: 81 + 72 = 153
+  s.voti[1][0].v = Array(9).fill(7); s.voti[1][1].v = Array(9).fill(7);   // pizza 2: 126
+  s.voti[1][0].v[2] = 3;                                                  // ...ma Mozzarella più bassa
+  const c = curiosita(s);
+  assert.equal(c.distacco.primo, 0); assert.equal(c.distacco.secondo, 1);
+  assert.equal(c.distacco.punti, (153 - (63 + 63 - 4)) / 2);
+  assert.ok(c.decisivo.criteri.length >= 1 && c.decisivo.punti > 0);
+  assert.equal(c.giudici.generoso, 0); assert.equal(c.giudici.severo, 1);
+  // tutto uguale: nessuna voce di giudici/discusso
+  const u = nuovoStato(); u.voti.forEach((r) => r.forEach((x) => { x.ok = true; x.v = Array(9).fill(6); }));
+  const cu = curiosita(u); assert.equal(cu.giudici, undefined); assert.equal(cu.discusso, undefined); assert.equal(cu.distacco, undefined);
+}

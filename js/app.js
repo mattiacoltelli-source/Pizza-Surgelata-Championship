@@ -1,6 +1,6 @@
 import {
   TIPI, ID_TIPI, criteri, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
-  completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, fmt, fraseVittoria, PAROLE,
+  completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria, PAROLE,
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaFinale } from './finale.js';
@@ -156,6 +156,14 @@ function vRisultati() {
     : `<div class="avviso"><h2>Parità al vertice</h2>
        <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: un quartino dal freezer per ciascuna, poi dichiarate chi vince.</p>
        <div class="scelte">${cl.pariTesta.map((i) => `<button class="btn oro piccolo" data-act="spareggio" data-i="${i}">Vince ${esc(nomePizza(S, i))}</button>`).join('')}</div></div>`;
+  const cu = curiosita(S), nc = (a) => a.join(', ');
+  const cur = [
+    cu.distacco && [cu.distacco.punti === 0 ? 'Stessa media' : 'Distacco tra 1ª e 2ª', cu.distacco.punti === 0 ? 'Ha deciso il gusto complessivo' : `${fmt(cu.distacco.punti)} ${cu.distacco.punti === 1 ? 'punto' : 'punti'} di media`, `${esc(nomePizza(S, cu.distacco.primo))} su ${esc(nomePizza(S, cu.distacco.secondo))}`],
+    cu.decisivo && ['Il criterio che ha fatto la differenza', esc(nc(cu.decisivo.criteri)), `+${fmt(cu.decisivo.punti)} di media per la vincitrice sulla seconda`],
+    cu.discusso && ['Il criterio più discusso', esc(nc(cu.discusso.criteri)), `${fmt(cu.discusso.scarto)} ${cu.discusso.scarto === 1 ? 'punto' : 'punti'} di scarto medio tra i giudici`],
+    cu.giudici && ['Il giudice più generoso', esc(nomeGiudice(S, cu.giudici.generoso)), `${fmt(cu.giudici.mediaGeneroso)} di media a pizza`],
+    cu.giudici && ['Il giudice più severo', esc(nomeGiudice(S, cu.giudici.severo)), `${fmt(cu.giudici.mediaSevero)} di media a pizza`],
+  ].filter(Boolean);
   return `<section class="view">${topbar()}
   ${blocco}
   <button class="btn oro condividi" data-act="condividi">Condividi la classifica</button>
@@ -165,6 +173,7 @@ function vRisultati() {
     <div><b>${esc(r.nome)}</b><span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
     <div class="mediafin">${fmt(r.media)}<small>media /${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
   <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${x.titolo}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
+  ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}
   <div class="sezione"><h2>Voti in dettaglio</h2>${cl.righe.map((r) => `<details class="dettaglio"><summary><span>${esc(r.nome)}</span><span class="serif">${S.n === 2 ? `${r.t[0]} + ${r.t[1]}` : `${fmt(r.media)} di media`}</span></summary>
     <div class="scorri"><table class="tabella ${S.n > 4 ? 'fitta' : ''}"><thead><tr><th>Criterio</th>${giudici().map((w) => `<th>${esc(nomeGiudice(S, w))}</th>`).join('')}</tr></thead>
     <tbody>${CR.map((c, k) => `<tr><td>${c.nome}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>

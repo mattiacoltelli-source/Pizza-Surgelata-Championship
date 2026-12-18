@@ -158,6 +158,28 @@ export function premi(s) {
   return out;
 }
 
+/**
+ * Curiosità (solo calcolo, nessuna IA): distacco 1°-2°, criterio decisivo, criterio più discusso,
+ * giudice più generoso / più severo. Le voci che non hanno senso (parità, tutto uguale) restano assenti.
+ */
+export function curiosita(s) {
+  const cl = classifica(s), cr = criteri(s.tipo), n = s.n, r = cl.righe, out = {};
+  const somma = (p, k) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0);
+  if (!cl.spareggio && r.length > 1) {
+    out.distacco = { punti: (r[0].somma - r[1].somma) / n, primo: r[0].i, secondo: r[1].i };
+    const d = cr.map((c, k) => somma(r[0].i, k) - somma(r[1].i, k));
+    const mx = Math.max(...d);
+    if (mx > 0) out.decisivo = { criteri: cr.filter((c, k) => d[k] === mx).map((c) => c.nome), punti: mx / n };
+  }
+  const sc = cr.map((c, k) => s.voti.reduce((a, g) => { const v = g.map((x) => x.v[k] || 0); return a + Math.max(...v) - Math.min(...v); }, 0) / s.np);
+  const smax = Math.max(...sc);
+  if (smax > 0) out.discusso = { criteri: cr.filter((c, k) => sc[k] === smax).map((c) => c.nome), scarto: smax };
+  const tg = Array.from({ length: n }, (_, w) => s.voti.reduce((a, g) => a + totale(g[w].v), 0) / s.np);
+  const gmax = Math.max(...tg), gmin = Math.min(...tg);
+  if (gmax > gmin) out.giudici = { generoso: tg.indexOf(gmax), severo: tg.indexOf(gmin), mediaGeneroso: gmax, mediaSevero: gmin };
+  return out;
+}
+
 // 61 -> "61", 61.5 -> "61,5", 61.3333 -> "61,33"
 export const fmt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 export const PAROLE = { 2: 'Due', 3: 'Tre', 4: 'Quattro', 5: 'Cinque', 6: 'Sei', 7: 'Sette', 8: 'Otto', 9: 'Nove', 10: 'Dieci' };
