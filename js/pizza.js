@@ -9,7 +9,7 @@ const LEAF = 'M0 0c5-9 15-9 20 0c-5 9-15 9-20 0z';
 const FUNGO = 'M-9 3C-9-9 9-9 9 3Z M-3 3h6v7h-6z';
 
 function toppings(tipo, r) {
-  let cheese = '', top = '', basil = '', spots = '';
+  let cheese = '', top = '', top2 = '', basil = '', spots = '';
   const nCheese = tipo === 'margherita' ? 21 : 15;
   for (let k = 0; k < nCheese; k++) {
     const a = r() * 6.283, d = Math.sqrt(r()) * 70, x = Math.cos(a) * d, y = Math.sin(a) * d;
@@ -24,6 +24,16 @@ function toppings(tipo, r) {
     for (let k = 0; k < 11; k++) {
       const a = (k / 11) * 6.283 + r() * 0.5, d = 14 + r() * 52, x = Math.cos(a) * d, y = Math.sin(a) * d;
       top += `<path d="${FUNGO}" transform="translate(${f(x)} ${f(y)}) rotate(${f(r() * 360)}) scale(${f(1.25 + r() * .5)})"/>`;
+    }
+  } else if (tipo === 'custom') {
+    // pizza "mista": pezzi rosa e funghi alternati (il testo scelto non cambia il disegno)
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * 6.283 + r() * 0.6, d = 22 + r() * 44, x = Math.cos(a) * d, y = Math.sin(a) * d, w = 13 + r() * 5;
+      top += `<path d="M${f(x - w)} ${f(y)}q${f(w * .3)} ${f(-w * 1.1)} ${f(w)} ${f(-w * .8)}q${f(w * .9)} ${f(w * .1)} ${f(w)} ${f(w * .9)}q${f(-w * .5)} ${f(w * .9)} ${f(-w)} ${f(w * .8)}q${f(-w * .8)} ${f(-w * .2)} ${f(-w)} ${f(-w * .9)}z" transform="rotate(${f(r() * 360)} ${f(x)} ${f(y)})"/>`;
+    }
+    for (let k = 0; k < 6; k++) {
+      const a = ((k + .5) / 6) * 6.283 + r() * 0.5, d = 14 + r() * 50, x = Math.cos(a) * d, y = Math.sin(a) * d;
+      top2 += `<path d="${FUNGO}" transform="translate(${f(x)} ${f(y)}) rotate(${f(r() * 360)}) scale(${f(1.2 + r() * .4)})"/>`;
     }
   } else if (tipo === 'salame') {
     for (let k = 0; k < 10; k++) {
@@ -41,14 +51,14 @@ function toppings(tipo, r) {
     const a = r() * 6.283, d = tipo === 'margherita' ? 14 + r() * 52 : 18 + r() * 48, x = Math.cos(a) * d, y = Math.sin(a) * d;
     basil += `<path d="${LEAF}" transform="translate(${f(x - 10 * sc)} ${f(y)}) rotate(${f(r() * 360)} ${f(10 * sc)} 0) scale(${sc})"/>`;
   }
-  const stilo = { prosciutto: 'fill="#ec9f9c" stroke="#c9706f" stroke-width="1.6"', funghi: 'fill="#c4a074" stroke="#7d5c38" stroke-width="1.4"', salame: 'fill="#b03a22" stroke="#7e2315" stroke-width="1.6"', margherita: '' }[tipo];
-  return { cheese, top, basil, spots, stilo };
+  const stilo = { prosciutto: 'fill="#ec9f9c" stroke="#c9706f" stroke-width="1.6"', funghi: 'fill="#c4a074" stroke="#7d5c38" stroke-width="1.4"', salame: 'fill="#b03a22" stroke="#7e2315" stroke-width="1.6"', margherita: '', custom: 'fill="#ec9f9c" stroke="#c9706f" stroke-width="1.6"' }[tipo];
+  return { cheese, top, top2, basil, spots, stilo };
 }
 
 export function pizzaSVG(n, { cut = true, size = 96, label = '', tipo = 'prosciutto' } = {}) {
   const id = `pz${++uid}`;
   const r = rng(n + 7);
-  const { cheese, top, basil, spots, stilo } = toppings(tipo, r);
+  const { cheese, top, top2, basil, spots, stilo } = toppings(tipo, r);
   const cuts = cut ? `<path d="M0-95V95M-95 0H95" stroke="#1a0e0a" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round"/>` : '';
   return `<svg class="pizza" viewBox="-100 -100 200 200" width="${size}" height="${size}" role="img" aria-label="${label || `Pizza ${n}`}">
 <defs><radialGradient id="${id}c" cx=".5" cy=".5" r=".5"><stop offset=".86" stop-color="#d79a45"/><stop offset="1" stop-color="#8f5320"/></radialGradient>
@@ -58,7 +68,7 @@ export function pizzaSVG(n, { cut = true, size = 96, label = '', tipo = 'prosciu
 <circle r="96" fill="url(#${id}c)"/>
 <circle r="82" fill="url(#${id}s)"/>
 <g clip-path="url(#${id}k)"><g fill="#f7e5ab">${cheese}</g><g fill="#c98a3a" opacity=".75">${spots}</g>
-<g ${stilo}>${top}</g><g fill="#5f9a43" stroke="#3f6f2b" stroke-width="1">${basil}</g></g>
+<g ${stilo}>${top}</g>${top2 ? `<g fill="#c4a074" stroke="#7d5c38" stroke-width="1.4">${top2}</g>` : ''}<g fill="#5f9a43" stroke="#3f6f2b" stroke-width="1">${basil}</g></g>
 ${cuts}</svg>`;
 }
 
@@ -75,6 +85,10 @@ function medaglione(tipo) {
   if (tipo === 'salame') {
     const d = (x, y) => `<g transform="translate(${x} ${y})"><circle r="5.6"/><circle cx="-1.8" cy="-1.2" r="1.1" fill="#f1c9b8" stroke="none"/><circle cx="1.8" cy="1.6" r="1" fill="#f1c9b8" stroke="none"/></g>`;
     return cheese + `<g fill="#b03a22" stroke="#7e2315" stroke-width="1">${d(-3, -3) + d(9, 5) + d(-12, 5) + d(4, -13) + d(-2, 12)}</g>`;
+  }
+  if (tipo === 'custom') {
+    const m = (x, y, rot) => `<path d="M-5 2C-5-5 5-5 5 2Z M-1.6 2h3.2v4h-3.2z" transform="translate(${x} ${y}) rotate(${rot}) scale(1.2)"/>`;
+    return cheese + '<g fill="#ee9f9c" stroke="#c9706f" stroke-width="1"><circle cx="-4" cy="-4" r="5"/><circle cx="9" cy="7" r="4.6"/><circle cx="-11" cy="6" r="4"/></g>' + `<g fill="#c4a074" stroke="#7d5c38" stroke-width=".9">${m(6, -8, 30) + m(-3, 10, 120) + m(-12, -6, 200)}</g>`;
   }
   return cheese + '<g fill="#ee9f9c" stroke="#c9706f" stroke-width="1"><circle cx="-3" cy="-2" r="5.6"/><circle cx="9" cy="6" r="4.8"/><circle cx="-12" cy="-4" r="4.2"/><circle cx="3" cy="-13" r="4.4"/></g>' + basilGroup(leaf(-10, 11, -30) + leaf(5, -9, 50));
 }

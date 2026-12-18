@@ -1,6 +1,6 @@
 // Esporta la classifica come immagine PNG (canvas, nessuna dipendenza), pensata per essere condivisa su WhatsApp.
 import { pizzaSVG, trofeoSVG } from './pizza.js';
-import { TIPI, MAX_TOTALE, fmt, nomeGiudice, fraseVittoria } from './logic.js';
+import { infoTipo, MAX_TOTALE, fmt, nomeGiudice, fraseVittoria } from './logic.js';
 
 const W = 1080, M = 60;
 const C = { forno: '#1a1210', carbone: '#271b17', brace: '#3b2a23', crema: '#f4e6c3', oro: '#e8b24c', salvia: '#bda98a', rosso: '#c92f1b', rossoChiaro: '#ff6a4d' };
@@ -45,12 +45,12 @@ function tovaglia(ctx, y, h) {
 }
 
 export async function creaImmagine(s, cl) {
-  const tipo = TIPI[s.tipo] || TIPI.prosciutto, vin = cl.vincitrice;
+  const tipo = infoTipo(s.tipo, s.gusto), vin = cl.vincitrice;
   const mis = document.createElement('canvas').getContext('2d');
 
   // --- misure (due passate: prima si calcola l'altezza, poi si disegna) ---
   mis.font = font('800', 38, SANS);
-  const fraseR = vin ? righe(mis, fraseVittoria(s.tipo), W - 2 * M - 120) : [];
+  const fraseR = vin ? righe(mis, fraseVittoria(s.tipo, s.gusto), W - 2 * M - 120) : [];
   mis.font = font('600', 28, SANS);
   const giudiciR = righe(mis, 'Giudici: ' + Array.from({ length: s.n }, (_, w) => nomeGiudice(s, w)).join(', '), W - 2 * M);
   mis.font = font('600', 32, SANS);

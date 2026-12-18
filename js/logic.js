@@ -23,14 +23,31 @@ export const TIPI = {
     c4: { id: 'salame', nome: 'Salame piccante', hint: 'Sapore, qualità e piccantezza del salame.', premio: 'Miglior salame piccante' },
   },
 };
+// Quinta scelta: pizza personalizzata. Il testo scritto dall'utente (s.gusto) finisce in titolo, regolamento,
+// quarto criterio e frase finale; vuoto = versione generica.
+TIPI.custom = {
+  nome: 'Personalizzata', titolo: 'personalizzata', frase: '', abbondanza: 'pomodoro, mozzarella e condimento',
+  c4: { id: 'condimento', nome: 'Condimento', hint: 'Sapore e qualità del condimento.', premio: 'Miglior condimento' },
+};
+export const MAX_GUSTO = 32;
+export const pulisciGusto = (g) => String(g ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_GUSTO);
+export function infoTipo(tipo, gusto = '') {
+  if (tipo !== 'custom') return TIPI[tipo] || TIPI.prosciutto;
+  const g = pulisciGusto(gusto);
+  if (!g) return TIPI.custom;
+  return {
+    nome: g[0].toUpperCase() + g.slice(1), titolo: `con ${g}`, frase: `CON ${g.toUpperCase()}`, abbondanza: `pomodoro, mozzarella e ${g}`,
+    c4: { id: 'condimento', nome: 'Condimento', hint: `Sapore e qualità di ${g}.`, premio: 'Miglior condimento' },
+  };
+}
 export const ID_TIPI = Object.keys(TIPI);
 
 // Nove criteri: gli stessi della scheda ufficiale; cambia solo il quarto (l'ingrediente) in base al tipo di pizza.
 const cache = {};
-export function criteri(tipo) {
-  if (cache[tipo]) return cache[tipo];
-  const t = TIPI[tipo] || TIPI.prosciutto;
-  return (cache[tipo] = [
+export function criteri(tipo, gusto = '') {
+  if (tipo !== 'custom' && cache[tipo]) return cache[tipo];
+  const t = infoTipo(tipo, gusto);
+  const lista = [
     { id: 'impasto', nome: 'Impasto', hint: 'Consistenza, morbidezza e croccantezza.', premio: 'Miglior impasto' },
     { id: 'pomodoro', nome: 'Pomodoro', hint: 'Sapore, qualità e gusto del pomodoro.', premio: 'Miglior pomodoro' },
     { id: 'mozzarella', nome: 'Mozzarella', hint: 'Gusto, consistenza e qualità della mozzarella.', premio: 'Miglior mozzarella' },
@@ -40,7 +57,9 @@ export function criteri(tipo) {
     { id: 'estetica', nome: 'Aspetto estetico', hint: 'Quanto è bella e invitante la pizza una volta cotta.', premio: 'La più bella da vedere' },
     { id: 'distribuzione', nome: 'Distribuzione degli ingredienti', hint: 'Quanto gli ingredienti sono distribuiti uniformemente sulla pizza.', premio: 'La meglio distribuita' },
     { id: 'quantita', nome: 'Quantità degli ingredienti', hint: `Quanto sono abbondanti ${t.abbondanza}.`, premio: 'La più generosa negli ingredienti' },
-  ]);
+  ];
+  if (tipo !== 'custom') cache[tipo] = lista;
+  return lista;
 }
 export const N_CRITERI = 9;
 export const IDX_GUSTO = 4;
@@ -50,7 +69,7 @@ const voti0 = (n, np) => Array.from({ length: np }, () => Array.from({ length: n
 
 export function nuovoStato(muto = false) {
   return {
-    v: 3, fase: 'setup', tipo: 'prosciutto', n: 2, np: DEFAULT_P,
+    v: 3, fase: 'setup', tipo: 'prosciutto', gusto: '', n: 2, np: DEFAULT_P,
     nomi: Array(MAX_G).fill(''), marche: Array(MAX_P).fill(''),
     voti: voti0(2, DEFAULT_P), spareggio: null, muto,
   };
@@ -80,6 +99,7 @@ export function sanifica(raw) {
     const s = nuovoStato(!!raw.muto);
     s.fase = ['setup', 'gara', 'risultati'].includes(raw.fase) ? raw.fase : 'setup';
     s.tipo = ID_TIPI.includes(raw.tipo) ? raw.tipo : 'prosciutto';
+    s.gusto = pulisciGusto(raw.gusto);
     s.np = Math.min(MAX_P, Math.max(MIN_P, Number.isInteger(raw.np) ? raw.np : DEFAULT_P));
     impostaGiudici(s, Number.isInteger(raw.n) ? raw.n : 2);
     for (let i = 0; i < MAX_G; i++) s.nomi[i] = String(raw.nomi?.[i] ?? '').slice(0, 24);
@@ -144,7 +164,7 @@ export function classifica(s) {
 
 // Premi extra: per ogni criterio vince la media più alta (a pari merito, tutte le pizze a pari).
 export function premi(s) {
-  const cr = criteri(s.tipo), n = s.n, out = [];
+  const cr = criteri(s.tipo, s.gusto), n = s.n, out = [];
   cr.forEach((c, k) => {
     const somme = Array.from({ length: s.np }, (_, p) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0));
     const max = Math.max(...somme);
@@ -163,7 +183,7 @@ export function premi(s) {
  * giudice più generoso / più severo. Le voci che non hanno senso (parità, tutto uguale) restano assenti.
  */
 export function curiosita(s) {
-  const cl = classifica(s), cr = criteri(s.tipo), n = s.n, r = cl.righe, out = {};
+  const cl = classifica(s), cr = criteri(s.tipo, s.gusto), n = s.n, r = cl.righe, out = {};
   const somma = (p, k) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0);
   if (!cl.spareggio && r.length > 1) {
     out.distacco = { punti: (r[0].somma - r[1].somma) / n, primo: r[0].i, secondo: r[1].i };
@@ -183,4 +203,4 @@ export function curiosita(s) {
 // 61 -> "61", 61.5 -> "61,5", 61.3333 -> "61,33"
 export const fmt = (n) => String(Math.round(n * 100) / 100).replace('.', ',');
 export const PAROLE = { 2: 'Due', 3: 'Tre', 4: 'Quattro', 5: 'Cinque', 6: 'Sei', 7: 'Sette', 8: 'Otto', 9: 'Nove', 10: 'Dieci' };
-export const fraseVittoria = (tipo) => `ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA ${(TIPI[tipo] || TIPI.prosciutto).frase}!`;
+export const fraseVittoria = (tipo, gusto = '') => { const f = infoTipo(tipo, gusto).frase; return `ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA${f ? ' ' + f : ''}!`; };

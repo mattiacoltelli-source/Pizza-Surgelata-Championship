@@ -1,5 +1,5 @@
 import {
-  TIPI, ID_TIPI, criteri, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
+  TIPI, ID_TIPI, infoTipo, MAX_GUSTO, pulisciGusto, criteri, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
   completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria, PAROLE,
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
@@ -47,9 +47,9 @@ const topbar = () => `<div class="tovaglia" aria-hidden="true"></div>
 <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
 
 function vSetup() {
-  const mod = sess.modifica, dis = mod ? 'disabled' : '', t = TIPI[S.tipo];
+  const mod = sess.modifica, dis = mod ? 'disabled' : '', t = infoTipo(S.tipo, S.gusto);
   return `<section class="view">${topbar()}
-  <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> ${t.titolo}?</h1>
+  <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> <span id="titolo-tipo">${esc(t.titolo)}</span>?</h1>
   <p class="sottotitolo">${PAROLE[S.np]} pizze, ${PAROLE[S.n].toLowerCase()} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
   <div class="gruppo"><h2>Quanti giocate?</h2>
     <div class="quanti" role="group" aria-label="Numero di partecipanti">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
@@ -62,6 +62,7 @@ function vSetup() {
   </div>
   <div class="gruppo"><h2>Che pizza assaggiate?</h2>
     <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => `<button type="button" class="tipo" data-tipo="${id}" aria-pressed="${S.tipo === id}" ${dis}>${pizzaSVG(3, { size: 44, cut: false, tipo: id, label: '' })}<span>${TIPI[id].nome}</span></button>`).join('')}</div>
+    ${S.tipo === 'custom' ? `<label class="campo gusto"><span class="sr" hidden>Cosa c’è sopra</span><input data-gusto value="${esc(S.gusto)}" placeholder="Cosa c’è sopra? Es. prosciutto e funghi" maxlength="${MAX_GUSTO}" autocomplete="off" enterkeyhint="done"></label>` : ''}
     ${mod ? '<p class="nota">Per cambiare tipo di pizza, numero di pizze o di giudici serve una nuova partita.</p>' : ''}
   </div>
   <div class="gruppo"><h2>I giudici</h2>
@@ -105,7 +106,7 @@ function vPassa() {
 
 function vVoto() {
   const { p, w } = prossimo(S);
-  const v = S.voti[p][w].v, CR = criteri(S.tipo);
+  const v = S.voti[p][w].v, CR = criteri(S.tipo, S.gusto);
   return `<section class="view votazione">
   <div class="tovaglia" aria-hidden="true"></div>
   <div class="testa-voto"><div class="riga">
@@ -146,12 +147,12 @@ function vFine() {
 function vRisultati() {
   const cl = classifica(S);
   const vin = cl.vincitrice;
-  const pr = premi(S), CR = criteri(S.tipo);
+  const pr = premi(S), CR = criteri(S.tipo, S.gusto);
   const nomiP = (arr) => (arr.length === S.np ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
   const blocco = vin
     ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
-       <p class="frase">${fraseVittoria(S.tipo)}</p>
+       <p class="frase">${fraseVittoria(S.tipo, S.gusto)}</p>
        ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`
     : `<div class="avviso"><h2>Parità al vertice</h2>
        <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: un quartino dal freezer per ciascuna, poi dichiarate chi vince.</p>
@@ -205,7 +206,7 @@ function vai() { vistaCorrente = ''; render(); }
 function dialogo(html) { $dlg.innerHTML = `<div class="dlg">${html}</div>`; if (!$dlg.open) $dlg.showModal(); }
 function chiudiDlg() { if ($dlg.open) $dlg.close(); }
 function regole() {
-  const t = TIPI[S.tipo], n = S.n;
+  const t = infoTipo(S.tipo, S.gusto), n = S.n;
   const R = [
     `La gara prevede ${S.np} pizze surgelate di marche diverse, tutte della categoria ${t.nome.toLowerCase()}.`,
     `Ogni pizza viene identificata con un numero da 1 a ${S.np}. Marca e nome restano visibili a ${S.n === 2 ? 'entrambi' : 'tutti'} i partecipanti.`,
@@ -225,7 +226,7 @@ function regole() {
 }
 function dlgRegole() {
   dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${r}</li>`).join('')}</ol>
-  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
+  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
   <p>Scala di voto: 1 = pessimo · 5 = sufficiente · 10 = eccezionale. Usate anche i voti intermedi e valutate ogni criterio separatamente.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }
@@ -278,7 +279,7 @@ $dlg.addEventListener('close', () => { if (anteprima) { URL.revokeObjectURL(ante
 
 function lanciaFinale() {
   avviaFinale({
-    el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, giudici: S.n, pizze: S.np,
+    el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, gusto: S.gusto, giudici: S.n, pizze: S.np,
     onMuto: (m) => { S.muto = m; salva(); },
     onFine: () => { S.fase = 'risultati'; salva(); vai(); },
   });
@@ -289,6 +290,7 @@ $app.addEventListener('input', (e) => {
   const i = e.target;
   if (i.dataset.nome !== undefined) S.nomi[+i.dataset.nome] = i.value;
   else if (i.dataset.marca !== undefined) S.marche[+i.dataset.marca] = i.value;
+  else if (i.dataset.gusto !== undefined) { S.gusto = i.value.slice(0, MAX_GUSTO); const h = document.getElementById('titolo-tipo'); if (h) h.textContent = infoTipo(S.tipo, S.gusto).titolo; }
   else return;
   salva();
 });

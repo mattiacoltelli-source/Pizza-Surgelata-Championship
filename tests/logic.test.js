@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, curiosita, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
+import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, curiosita, infoTipo, pulisciGusto, MAX_GUSTO, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
 
 const flat = (n) => Array(9).fill(n);
 const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
@@ -126,4 +126,27 @@ console.log('tests/logic.test.js: tutti i test passati');
   // tutto uguale: nessuna voce di giudici/discusso
   const u = nuovoStato(); u.voti.forEach((r) => r.forEach((x) => { x.ok = true; x.v = Array(9).fill(6); }));
   const cu = curiosita(u); assert.equal(cu.giudici, undefined); assert.equal(cu.discusso, undefined); assert.equal(cu.distacco, undefined);
+}
+
+// --- pizza personalizzata ---
+{
+  const s = nuovoStato(); s.tipo = 'custom'; s.gusto = '  prosciutto   e funghi ';
+  assert.equal(pulisciGusto(s.gusto), 'prosciutto e funghi');
+  const i = infoTipo(s.tipo, s.gusto);
+  assert.equal(i.titolo, 'con prosciutto e funghi'); assert.equal(i.nome, 'Prosciutto e funghi');
+  assert.equal(fraseVittoria('custom', s.gusto), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA CON PROSCIUTTO E FUNGHI!');
+  const cr = criteri('custom', s.gusto);
+  assert.equal(cr.length, 9); assert.equal(cr[3].nome, 'Condimento'); assert.ok(cr[3].hint.includes('prosciutto e funghi'));
+  assert.ok(criteri('custom', 'salame e cipolla')[3].hint.includes('salame e cipolla'));      // niente cache sbagliata
+  assert.equal(criteri('prosciutto')[3].nome, 'Prosciutto cotto');                              // gli altri tipi non cambiano
+  // vuoto: versione generica
+  assert.equal(fraseVittoria('custom', ''), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA!');
+  assert.equal(criteri('custom', '')[3].hint, 'Sapore e qualità del condimento.');
+  // persistenza e limiti
+  s.fase = 'gara';
+  const r = sanifica(JSON.parse(JSON.stringify(s)));
+  assert.equal(r.tipo, 'custom'); assert.equal(r.gusto, 'prosciutto e funghi');
+  assert.equal(sanifica({ ...JSON.parse(JSON.stringify(s)), gusto: 'x'.repeat(200) }).gusto.length, MAX_GUSTO);
+  assert.equal(sanifica({ v: 3, fase: 'setup', tipo: 'margherita', n: 2, np: 5 }).gusto, '');
+  assert.equal(premi(s).find((x) => x.id === 'condimento').titolo, 'Miglior condimento');
 }

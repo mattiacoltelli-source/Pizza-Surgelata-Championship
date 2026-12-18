@@ -290,3 +290,7 @@ dialog[open] { animation: sale .2s ease-out; }
 
 .btn.condividi { margin-top: 14px; }
 .anteprima { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; background: #000; margin-bottom: 14px; }
+
+/* Pizza personalizzata */
+.tipo[data-tipo="custom"] { grid-column: 1 / -1; flex-direction: row; justify-content: center; gap: 12px; min-height: 58px; font-size: .95rem; }
+.campo.gusto { margin: 10px 0 0; }

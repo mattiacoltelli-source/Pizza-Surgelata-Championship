@@ -85,7 +85,7 @@ function creaAudio(muto) {
 /* ---------- Scena ---------- */
 let corrente = null;
 
-export function avviaFinale({ el, cl, muto, tipo, giudici, pizze, onFine, onMuto }) {
+export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, onFine, onMuto }) {
   if (corrente) corrente.stop = true;
   const run = { stop: false, audio: creaAudio(muto), muto };
   corrente = run;
@@ -197,7 +197,7 @@ export function avviaFinale({ el, cl, muto, tipo, giudici, pizze, onFine, onMuto
         <div class="n">Pizza n. ${alto.i + 1}</div>
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>
-        <p class="frase">${fraseVittoria(tipo)}</p></div>`, 'f-in');
+        <p class="frase">${fraseVittoria(tipo, gusto)}</p></div>`, 'f-in');
       await wait(2400);
       const fr = scena.querySelector('.frase'); if (fr) fr.classList.add('on');
       vibra([90, 70, 90]);
