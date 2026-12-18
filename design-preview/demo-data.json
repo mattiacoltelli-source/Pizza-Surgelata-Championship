@@ -1,0 +1,498 @@
+{
+ "DEMO": true,
+ "avviso": "DATI DIMOSTRATIVI: nomi e voti inventati, non provengono da nessuna partita reale.",
+ "scenari": {
+  "Classico: 2 giudici, 5 pizze": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde"
+   ],
+   "np": 5,
+   "tipo": {
+    "id": "prosciutto",
+    "nome": "Prosciutto cotto",
+    "titolo": "al prosciutto cotto"
+   },
+   "spareggio": false,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 4,
+     "nome": "Coop Bontà",
+     "media": 76.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 1,
+     "nome": "Cameo Ristorante",
+     "media": 68.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 3,
+     "i": 0,
+     "nome": "Buitoni Classica",
+     "media": 62.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 4,
+     "i": 3,
+     "nome": "Findus Spadellata",
+     "media": 60.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 5,
+     "i": 2,
+     "nome": "Roncadin",
+     "media": 55.5,
+     "parita": false,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {
+    "distacco": {
+     "punti": 8,
+     "primo": "Coop Bontà",
+     "secondo": "Cameo Ristorante"
+    },
+    "decisivo": {
+     "criteri": [
+      "Fedeltà alla confezione",
+      "Quantità degli ingredienti"
+     ],
+     "punti": 2
+    },
+    "discusso": {
+     "criteri": [
+      "Impasto",
+      "Prosciutto cotto",
+      "Aspetto estetico"
+     ],
+     "scarto": 1
+    },
+    "generoso": {
+     "nome": "Mattia",
+     "media": 66.2
+    },
+    "severo": {
+     "nome": "Matilde",
+     "media": 63.2
+    }
+   }
+  },
+  "Tre pizze, 3 giudici": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde",
+    "Luca"
+   ],
+   "np": 3,
+   "tipo": {
+    "id": "funghi",
+    "nome": "Funghi",
+    "titolo": "ai funghi"
+   },
+   "spareggio": false,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 1,
+     "nome": "Beta Bosco",
+     "media": 56.666666666666664,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 0,
+     "nome": "Alfa Funghi",
+     "media": 49.333333333333336,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 2,
+     "nome": "Gamma",
+     "media": 49.333333333333336,
+     "parita": true,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {
+    "distacco": {
+     "punti": 7.333333333333333,
+     "primo": "Beta Bosco",
+     "secondo": "Alfa Funghi"
+    },
+    "decisivo": {
+     "criteri": [
+      "Impasto"
+     ],
+     "punti": 4.666666666666667
+    },
+    "discusso": {
+     "criteri": [
+      "Pomodoro",
+      "Mozzarella",
+      "Funghi",
+      "Gusto complessivo",
+      "Aspetto estetico",
+      "Distribuzione degli ingredienti",
+      "Quantità degli ingredienti"
+     ],
+     "scarto": 5
+    },
+    "generoso": {
+     "nome": "Mattia",
+     "media": 52.333333333333336
+    },
+    "severo": {
+     "nome": "Matilde",
+     "media": 50.666666666666664
+    }
+   }
+  },
+  "Solo due pizze": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde"
+   ],
+   "np": 2,
+   "tipo": {
+    "id": "margherita",
+    "nome": "Margherita",
+    "titolo": "alla margherita"
+   },
+   "spareggio": false,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 1,
+     "nome": "Classica del Forno",
+     "media": 47.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 0,
+     "nome": "Margherita Dop",
+     "media": 42.5,
+     "parita": false,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {
+    "distacco": {
+     "punti": 5,
+     "primo": "Classica del Forno",
+     "secondo": "Margherita Dop"
+    },
+    "decisivo": {
+     "criteri": [
+      "Impasto",
+      "Mozzarella",
+      "Gusto complessivo",
+      "Aspetto estetico",
+      "Quantità degli ingredienti"
+     ],
+     "punti": 5
+    },
+    "discusso": {
+     "criteri": [
+      "Impasto",
+      "Pomodoro",
+      "Mozzarella",
+      "Basilico e condimento",
+      "Gusto complessivo",
+      "Fedeltà alla confezione",
+      "Aspetto estetico",
+      "Distribuzione degli ingredienti",
+      "Quantità degli ingredienti"
+     ],
+     "scarto": 3
+    },
+    "generoso": {
+     "nome": "Matilde",
+     "media": 58.5
+    },
+    "severo": {
+     "nome": "Mattia",
+     "media": 31.5
+    }
+   }
+  },
+  "Dieci pizze, 8 giudici (nomi lunghi)": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde",
+    "Giovanni",
+    "Francesca",
+    "Tommaso",
+    "Elisabetta",
+    "Dario",
+    "Anna"
+   ],
+   "np": 10,
+   "tipo": {
+    "id": "salame",
+    "nome": "Salame piccante",
+    "titolo": "al salame piccante"
+   },
+   "spareggio": false,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 3,
+     "nome": "Findus",
+     "media": 53.125,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 6,
+     "nome": "Carrefour Bio",
+     "media": 50.25,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 7,
+     "nome": "Lidl Pizzeria",
+     "media": 50.25,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 4,
+     "i": 0,
+     "nome": "Buitoni Piccante Diavola Extra",
+     "media": 49.5,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 4,
+     "i": 5,
+     "nome": "Esselunga Piccante",
+     "media": 49.5,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 4,
+     "i": 8,
+     "nome": "Dr. Oetker Ristorante",
+     "media": 49.5,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 7,
+     "i": 4,
+     "nome": "Coop",
+     "media": 49.25,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 7,
+     "i": 9,
+     "nome": "Alce Nero",
+     "media": 49.25,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 9,
+     "i": 1,
+     "nome": "Cameo",
+     "media": 49,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 9,
+     "i": 2,
+     "nome": "Roncadin Salame",
+     "media": 49,
+     "parita": true,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {
+    "distacco": {
+     "punti": 2.875,
+     "primo": "Findus",
+     "secondo": "Carrefour Bio"
+    },
+    "decisivo": {
+     "criteri": [
+      "Pomodoro"
+     ],
+     "punti": 1.625
+    },
+    "discusso": {
+     "criteri": [
+      "Gusto complessivo",
+      "Aspetto estetico"
+     ],
+     "scarto": 8.7
+    },
+    "generoso": {
+     "nome": "Dario",
+     "media": 50.9
+    },
+    "severo": {
+     "nome": "Mattia",
+     "media": 48.9
+    }
+   }
+  },
+  "Pizza personalizzata": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde"
+   ],
+   "np": 4,
+   "tipo": {
+    "id": "custom",
+    "nome": "Prosciutto e funghi",
+    "titolo": "con prosciutto e funghi"
+   },
+   "spareggio": false,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 1,
+     "nome": "Cameo",
+     "media": 52.5,
+     "parita": false,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 2,
+     "nome": "Buitoni",
+     "media": 49.5,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 2,
+     "i": 3,
+     "nome": "Coop",
+     "media": 49.5,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 4,
+     "i": 0,
+     "nome": "Findus",
+     "media": 48.5,
+     "parita": false,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {
+    "distacco": {
+     "punti": 3,
+     "primo": "Cameo",
+     "secondo": "Buitoni"
+    },
+    "decisivo": {
+     "criteri": [
+      "Impasto",
+      "Pomodoro",
+      "Mozzarella",
+      "Condimento",
+      "Gusto complessivo",
+      "Distribuzione degli ingredienti"
+     ],
+     "punti": 2
+    },
+    "discusso": {
+     "criteri": [
+      "Mozzarella",
+      "Gusto complessivo",
+      "Distribuzione degli ingredienti"
+     ],
+     "scarto": 5
+    },
+    "generoso": {
+     "nome": "Matilde",
+     "media": 50.25
+    },
+    "severo": {
+     "nome": "Mattia",
+     "media": 49.75
+    }
+   }
+  },
+  "Parità al vertice (prima dello spareggio)": {
+   "data": "2026-12-18",
+   "giudici": [
+    "Mattia",
+    "Matilde"
+   ],
+   "np": 4,
+   "tipo": {
+    "id": "prosciutto",
+    "nome": "Prosciutto cotto",
+    "titolo": "al prosciutto cotto"
+   },
+   "spareggio": true,
+   "classifica": [
+    {
+     "pos": 1,
+     "i": 0,
+     "nome": "Findus",
+     "media": 72,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 1,
+     "i": 1,
+     "nome": "Cameo",
+     "media": 72,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 3,
+     "i": 2,
+     "nome": "Buitoni",
+     "media": 54,
+     "parita": true,
+     "perSpareggio": false
+    },
+    {
+     "pos": 3,
+     "i": 3,
+     "nome": "Coop",
+     "media": 54,
+     "parita": true,
+     "perSpareggio": false
+    }
+   ],
+   "curiosita": {}
+  }
+ }
+}
