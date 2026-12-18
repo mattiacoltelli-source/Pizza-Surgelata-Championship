@@ -1,23 +1,44 @@
-// Service worker: l'app funziona offline. Cache-first con aggiornamento in background.
-// Le cache si cancellano SOLO se hanno il prefisso "psc" (le nostre): il dominio github.io è condiviso
-// con altri siti, e le loro cache non vanno mai toccate.
-const CACHE = 'psc-v5';
-const FILES = ['./', 'index.html', 'css/style.css', 'js/app.js', 'js/logic.js', 'js/pizza.js', 'js/finale.js',
-  'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
+/* Pizza Surgelata Championship — service worker.
+ * Shell (html/css/js/icone): precache, cache-first. Nuova versione => nuovo SW "in attesa" => banner nell'app (AGGIORNA).
+ * La versione e l'elenco dei file li scrive tools/bump.sh a ogni modifica (hash del contenuto): non toccarli a mano.
+ * Le cache si cancellano SOLO se hanno il prefisso "psc": github.io è condiviso con altri siti, le loro cache non vanno toccate. */
+const VERSION = '3fccd4efa7';   // @version
+const CACHE = 'psc-' + VERSION;
+const FILES = ['./','./css/style.css','./icons/apple-touch-icon.png','./icons/icon-192.png','./icons/icon-512.png','./icons/icon.svg','./icons/maskable-512.png','./index.html','./js/app.js','./js/finale.js','./js/logic.js','./js/pizza.js','./js/pwa.js','./manifest.webmanifest']; // @files
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    const c = await caches.open(CACHE);
+    // Se anche un solo file manca, il vecchio service worker resta attivo.
+    await Promise.all(FILES.map((u) => c.add(new Request(u, { cache: 'reload' }))));
+  })());
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('psc') && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('psc') && k !== CACHE) await caches.delete(k);
+    await self.clients.claim();
+  })());
 });
+self.addEventListener('message', (e) => { if (e.data === 'SKIP_WAITING') self.skipWaiting(); });
+
 self.addEventListener('fetch', (e) => {
-  const req = e.request;
-  if (req.method !== 'GET' || new URL(req.url).origin !== location.origin) return;
-  e.respondWith(caches.open(CACHE).then(async (c) => {
-    const hit = await c.match(req, { ignoreSearch: true });
-    const rete = fetch(req).then((res) => { if (res.ok) c.put(req, res.clone()); return res; }).catch(() => null);
-    if (hit) { e.waitUntil(rete); return hit; }
-    return (await rete) || (req.mode === 'navigate' ? c.match('index.html') : Response.error());
-  }));
+  const req = e.request; if (req.method !== 'GET') return;
+  const url = new URL(req.url); if (url.origin !== location.origin) return;
+  // La pagina di recupero deve sempre arrivare dalla rete, anche con una versione vecchia in cache.
+  if (url.pathname === new URL('./aggiorna.html', self.location.href).pathname) {
+    e.respondWith(fetch(new Request(req, { cache: 'no-store' }))); return;
+  }
+  e.respondWith((async () => {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req, { ignoreSearch: true });
+    if (hit) return hit;
+    try {
+      const res = await fetch(req);
+      if (res.ok && req.mode !== 'navigate') cache.put(req, res.clone());
+      return res;
+    } catch (err) {
+      if (req.mode === 'navigate') { const shell = await cache.match('./index.html') || await cache.match('./'); if (shell) return shell; }
+      throw err;
+    }
+  })());
 });

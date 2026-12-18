@@ -4,6 +4,7 @@ import {
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaFinale } from './finale.js';
+import './pwa.js';
 
 const KEY = 'psc.v1';
 const KEY_VECCHIA = 'pscm.v1'; // salvataggio dell'anteprima /multi/: letto solo se manca quello principale
@@ -305,6 +306,3 @@ function azione(a, b) {
 }
 
 render();
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
-}

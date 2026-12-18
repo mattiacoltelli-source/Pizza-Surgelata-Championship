@@ -271,3 +271,11 @@ dialog[open] { animation: sale .2s ease-out; }
 .passo output { text-align: center; color: var(--salvia); }
 .passo output b { font: 800 2rem var(--serif); color: var(--crema); margin-right: 2px; }
 .striscia { grid-template-columns: repeat(5, 1fr); row-gap: 4px; }
+
+/* Banner di aggiornamento */
+#upd { position: fixed; z-index: 250; left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); max-width: 456px; margin: 0 auto; display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 18px; background: var(--crema); color: #2b1608; font-weight: 700; box-shadow: 0 8px 24px rgba(0,0,0,.5); animation: sale .22s ease-out; }
+#upd span { flex: 1; }
+#upd button { min-height: 48px; border: 0; border-radius: 14px; font-weight: 800; }
+#upd #updgo { padding: 0 18px; background: var(--pomodoro); color: #fff; }
+#upd #updgo:disabled { opacity: .6; }
+#upd #updno { width: 48px; background: transparent; color: #2b1608; font-size: 1.5rem; }

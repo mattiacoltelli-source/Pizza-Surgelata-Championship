@@ -1,1 +1,9 @@
-{ "name": "pizza-surgelata-championship", "private": true, "type": "module", "scripts": { "test": "node tests/logic.test.js" } }
+{
+  "name": "pizza-surgelata-championship",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/logic.test.js && bash tools/bump.sh --check",
+    "bump": "bash tools/bump.sh"
+  }
+}
