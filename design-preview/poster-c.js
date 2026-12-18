@@ -103,7 +103,7 @@ function podio(ctx, r, img, x, y, w, h) {
   const tx = x + 148, tw = w - 148 - 18;
   ctx.font = fnt(700, 28, OSWALD); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(`${r.pos}° POSTO`, tx, y + 48);
   testo(ctx, fmt(r.media), x + w - 24, y + 56, { font: fnt(700, 54, OSWALD), fill: K.teal, align: 'right' });
-  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 32, 32, 700, OSWALD); testo(ctx, nm.testo, tx, y + 100, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
+  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 34, 34, 700, OSWALD); testo(ctx, nm.testo, tx, y + 100, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
   if (r.parita) testo(ctx, 'EX AEQUO', tx, y + 126, { font: fnt(800, 18, INTER), fill: 'rgba(255,255,255,.6)', align: 'left' });
 }
 function tessere(ctx, d, y) {
@@ -112,12 +112,12 @@ function tessere(ctx, d, y) {
   if (c.generoso) voci.push(['GIUDICE PIÙ GENEROSO', c.generoso.nome, K.teal]);
   if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.teal]);
-  const w = 474, h = 122, gap = 22;
+  const w = 474, h = 140, gap = 20;
   voci.forEach(([et, val, col], i) => {
     const x = 60 + (i % 2) * (w + gap), yy = y + Math.floor(i / 2) * (h + gap);
     vetro(ctx, x, yy, w, h, 26, { barra: col });
-    ctx.font = fnt(800, 22, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 34, yy + 44); ctx.letterSpacing = '0px';
-    const vv = adatta(ctx, val.toUpperCase(), w - 52, 32, 32, 700, OSWALD); testo(ctx, vv.testo, x + 34, yy + 102, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
+    ctx.font = fnt(700, 28, OSWALD); ctx.letterSpacing = '1px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 34, yy + 52); ctx.letterSpacing = '0px';
+    const vv = adatta(ctx, val.toUpperCase(), w - 52, 34, 34, 700, OSWALD); testo(ctx, vv.testo, x + 34, yy + 106, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
   });
 }
 
@@ -132,7 +132,7 @@ export async function renderPosterC(d) {
   sfondo(ctx); titolo(ctx, d); carta(ctx, d, im, cor, v, top, parita);
   const n = riga.length, WC = n === 1 ? 600 : 474, gap = 24, x0 = 540 - (n * WC + (n - 1) * gap) / 2;
   riga.forEach((r, k) => podio(ctx, r, imP[k], x0 + k * (WC + gap), 1336, WC, 140));
-  tessere(ctx, d, 1500);
+  tessere(ctx, d, 1496);
   ctx.font = fnt(700, 28, OSWALD); ctx.letterSpacing = '8px'; ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.textAlign = 'center'; ctx.fillText('IL GUSTO NON MENTE', 544, 1862); ctx.letterSpacing = '0px';
   texture(ctx, W, H);
   return cv;
