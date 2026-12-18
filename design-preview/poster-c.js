@@ -98,12 +98,12 @@ function carta(ctx, d, im, cor, v, top, parita) {
 function podio(ctx, r, img, x, y, w, h) {
   const c = r.pos === 3 ? K.bronzo : K.argento;
   vetro(ctx, x, y, w, h, 28, { barra: c });
-  ctx.save(); ctx.beginPath(); ctx.arc(x + 34 + 56, y + h / 2, 56, 0, 7); ctx.clip(); ctx.drawImage(img, x + 34, y + h / 2 - 56, 112, 112); ctx.restore();
-  ctx.lineWidth = 4; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + 34 + 56, y + h / 2, 56, 0, 7); ctx.stroke();
-  const tx = x + 170, tw = w - 170 - 24;
+  ctx.save(); ctx.beginPath(); ctx.arc(x + 30 + 48, y + h / 2, 48, 0, 7); ctx.clip(); ctx.drawImage(img, x + 30, y + h / 2 - 48, 96, 96); ctx.restore();
+  ctx.lineWidth = 4; ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(x + 30 + 48, y + h / 2, 48, 0, 7); ctx.stroke();
+  const tx = x + 148, tw = w - 148 - 18;
   ctx.font = fnt(700, 28, OSWALD); ctx.fillStyle = c; ctx.textAlign = 'left'; ctx.fillText(`${r.pos}° POSTO`, tx, y + 48);
   testo(ctx, fmt(r.media), x + w - 24, y + 56, { font: fnt(700, 54, OSWALD), fill: K.teal, align: 'right' });
-  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 40, 24, 700, OSWALD); testo(ctx, nm.testo, tx, y + 100, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
+  const nm = adatta(ctx, r.nome.toUpperCase(), tw, 32, 32, 700, OSWALD); testo(ctx, nm.testo, tx, y + 100, { font: fnt(700, nm.px, OSWALD), fill: K.bianco, align: 'left' });
   if (r.parita) testo(ctx, 'EX AEQUO', tx, y + 126, { font: fnt(800, 18, INTER), fill: 'rgba(255,255,255,.6)', align: 'left' });
 }
 function tessere(ctx, d, y) {
@@ -117,7 +117,7 @@ function tessere(ctx, d, y) {
     const x = 60 + (i % 2) * (w + gap), yy = y + Math.floor(i / 2) * (h + gap);
     vetro(ctx, x, yy, w, h, 26, { barra: col });
     ctx.font = fnt(800, 22, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = col; ctx.textAlign = 'left'; ctx.fillText(et, x + 34, yy + 44); ctx.letterSpacing = '0px';
-    const vv = adatta(ctx, val.toUpperCase(), w - 64, 50, 28, 700, OSWALD); testo(ctx, vv.testo, x + 34, yy + 102, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
+    const vv = adatta(ctx, val.toUpperCase(), w - 52, 32, 32, 700, OSWALD); testo(ctx, vv.testo, x + 34, yy + 102, { font: fnt(700, vv.px, OSWALD), fill: K.bianco, align: 'left' });
   });
 }
 
