@@ -52,8 +52,11 @@ function carta(ctx, d, im, cor, v, top, parita) {
     ctx.textAlign = 'left'; ctx.font = fnt(700, 92, OSWALD); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.fillText(fmt(v.media), x + 36 + 4, y + 112 + 5); ctx.fillStyle = K.bianco; ctx.fillText(fmt(v.media), x + 36, y + 112);
     ctx.font = fnt(800, 20, INTER); ctx.letterSpacing = '2px'; ctx.fillStyle = K.teal; ctx.fillText('SU 90 PUNTI', x + 40, y + 142); ctx.letterSpacing = '0px';
     // posizione
-    ctx.fillStyle = K.arancio; rr(ctx, x + w - 36 - 112, y + 36, 112, 112, 26); ctx.fill();
-    testo(ctx, '1°', x + w - 36 - 56, y + 118, { font: fnt(700, 82, OSWALD), fill: '#1a0d00' });
+    const bx = x + w - 36 - 112, by = y + 36, og = ctx.createLinearGradient(bx, by, bx + 112, by + 112);
+    [[0, '#fff2c6'], [.28, '#f3cf72'], [.6, '#c8922f'], [.85, '#f0c766'], [1, '#9a6a1c']].forEach(([o, c]) => og.addColorStop(o, c));
+    ctx.save(); ctx.shadowColor = 'rgba(255,200,90,.55)'; ctx.shadowBlur = 26; rr(ctx, bx, by, 112, 112, 26); ctx.fillStyle = og; ctx.fill(); ctx.restore();
+    rr(ctx, bx, by, 112, 112, 26); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,245,210,.7)'; ctx.stroke();
+    testo(ctx, '1°', bx + 56, by + 84, { font: fnt(700, 82, OSWALD), fill: '#3a2203' });
     const nm = adatta(ctx, v.nome.toUpperCase(), w - 70, 100, 48, 700, OSWALD);
     testo(ctx, nm.testo, 540 + 3, y + 700 + 4, { font: fnt(700, nm.px, OSWALD), fill: 'rgba(0,0,0,.5)' });
     testo(ctx, nm.testo, 540, y + 700, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
@@ -87,9 +90,9 @@ function podio(ctx, r, img, x, y, w, h) {
 function tessere(ctx, d, y) {
   const c = d.curiosita, voci = [];
   if (c.distacco) voci.push(['DISTACCO', c.distacco.punti === 0 ? 'Deciso dal gusto' : `${fmt(c.distacco.punti)} ${Math.abs(c.distacco.punti - 1) < 1e-9 ? 'punto' : 'punti'} dal 2°`, K.teal]);
-  if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.arancio]);
+  if (c.decisivo) voci.push(['CRITERIO DECISIVO', c.decisivo.criteri[0], K.teal]);
   if (c.generoso) voci.push(['GIUDICE PIÙ GENEROSO', c.generoso.nome, K.teal]);
-  if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.arancio]);
+  if (c.severo) voci.push(['GIUDICE PIÙ SEVERO', c.severo.nome, K.teal]);
   const w = 474, h = 122, gap = 22;
   voci.forEach(([et, val, col], i) => {
     const x = 60 + (i % 2) * (w + gap), yy = y + Math.floor(i / 2) * (h + gap);
