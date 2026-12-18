@@ -45,7 +45,7 @@ h1, h2, h3, p { margin: 0; }
 .titolo { font: 800 clamp(2.2rem, 11vw, 3rem)/.98 var(--serif); letter-spacing: -.02em; margin-top: 18px; }
 .titolo em { font-style: italic; color: var(--oro); }
 .sottotitolo { color: var(--salvia); margin-top: 12px; max-width: 34ch; }
-.gruppo { margin-top: 28px; }
+.gruppo { margin-top: 22px; }
 .gruppo > h2 { font: 700 1.25rem var(--serif); margin-bottom: 12px; }
 .campo { display: block; margin-bottom: 10px; }
 .campo input { width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--brace); background: var(--carbone); font-size: 1.05rem; }
@@ -251,11 +251,11 @@ dialog[open] { animation: sale .2s ease-out; }
 .btn.gc { background: var(--gc); color: #1a1210; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 .btn.gc:active { box-shadow: 0 1px 0 rgba(0,0,0,.4); }
 .quanti { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
-.quanti button { min-height: 54px; border-radius: 14px; border: 1.5px solid var(--brace); background: var(--carbone); font: 700 1.25rem var(--serif); transition: transform .1s, background-color .15s; }
+.quanti button { min-height: 50px; border-radius: 14px; border: 1.5px solid var(--brace); background: var(--carbone); font: 700 1.25rem var(--serif); transition: transform .1s, background-color .15s; }
 .quanti button:active:not(:disabled) { transform: scale(.94); }
 .quanti button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #2b1608; }
-.tipi { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.tipo { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 8px 12px 8px 10px; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); text-align: left; font-weight: 700; line-height: 1.15; }
+.tipi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.tipo { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 6px; min-height: 96px; padding: 10px 2px 8px; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); text-align: center; font-weight: 700; font-size: .78rem; line-height: 1.12; }
 .tipo svg { width: 44px; height: 44px; flex: none; }
 .tipo[aria-pressed="true"] { border-color: var(--oro); background: #33231a; }
 .quanti button:disabled, .tipo:disabled { opacity: .45; cursor: not-allowed; }
@@ -266,6 +266,12 @@ dialog[open] { animation: sale .2s ease-out; }
 .tabella.fitta th { max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .classifica .parziali.molti { display: flex; flex-wrap: wrap; gap: 1px 12px; margin-top: 2px; }
 .classifica .parziali.molti span { font-weight: 600; }
+.gruppo.inriga { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gruppo.inriga > h2 { margin: 0; flex: 1; }
+.gruppo.inriga .passo { grid-template-columns: 48px 62px 48px; flex: none; }
+.gruppo.inriga .passo button { min-height: 48px; border-radius: 14px; font-size: 1.5rem; }
+.gruppo.inriga .passo output { font-size: 0; }
+.gruppo.inriga .passo output b { font-size: 1.6rem; margin: 0; }
 .passo { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; }
 .passo button { min-height: 56px; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); font: 700 1.7rem/1 var(--serif); transition: transform .1s; }
 .passo button:active:not(:disabled) { transform: scale(.94); }

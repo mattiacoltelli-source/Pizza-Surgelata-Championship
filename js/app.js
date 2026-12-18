@@ -54,7 +54,7 @@ function vSetup() {
   <div class="gruppo"><h2>Quanti giocate?</h2>
     <div class="quanti" role="group" aria-label="Numero di partecipanti">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
   </div>
-  <div class="gruppo"><h2>Quante pizze in gara?</h2>
+  <div class="gruppo inriga"><h2>Quante pizze?</h2>
     <div class="passo" role="group" aria-label="Numero di pizze">
       <button type="button" data-pizze="-1" aria-label="Una pizza in meno" ${dis || (S.np <= MIN_P ? 'disabled' : '')}>−</button>
       <output aria-live="polite"><b>${S.np}</b> pizze</output>
