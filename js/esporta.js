@@ -9,11 +9,19 @@ const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
 let _icona;
 const caricaIcona = () => (_icona ||= new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { _icona = null; ko(new Error('icona')); }; i.src = 'icons/icon-512.png'; }));
-const svgImg = (svg) => new Promise((ok, ko) => {
-  const i = new Image();
-  i.onload = () => ok(i); i.onerror = () => ko(new Error('immagine non caricata'));
-  i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
-});
+// Le foto delle pizze dentro un SVG usato come immagine non si caricano da URL esterni: vanno incorporate come data URI.
+const _b64 = {};
+const dataUri = (url) => (_b64[url] ||= fetch(url).then((r) => { if (!r.ok) throw new Error('foto pizza'); return r.blob(); })
+  .then((b) => new Promise((ok, ko) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = ko; fr.readAsDataURL(b); }))
+  .catch((e) => { delete _b64[url]; throw e; }));
+const svgImg = async (svg) => {
+  for (const u of new Set(svg.match(/icons\/pizze\/[a-z]+\.webp/g) || [])) svg = svg.split(u).join(await dataUri(u));
+  return new Promise((ok, ko) => {
+    const i = new Image();
+    i.onload = () => ok(i); i.onerror = () => ko(new Error('immagine non caricata'));
+    i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
+  });
+};
 function rr(ctx, x, y, w, h, r) {
   ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
   ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();

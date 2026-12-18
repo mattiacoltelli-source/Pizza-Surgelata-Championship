@@ -1,6 +1,5 @@
 // PIZZA SURGELATA CHAMPIONSHIP: locandina ufficiale dei risultati (anteprima di design, isolata dall'app).
 // renderPoster(dati, 'feed' | 'story' | 'hires') -> canvas PNG-ready. Nessuna dipendenza, solo canvas.
-import { pizzaSVG } from './pizza-art.js';
 
 const C = {
   espresso: '#150d09', espresso2: '#241810', crema: '#f3e7c9', avorio: '#fff7e2', oro: '#d9a441', oroChiaro: '#f1d089', cacio: '#b9792b', pomodoro: '#c8361f',
@@ -34,7 +33,13 @@ export function caricaFont() {
 }
 const caricaImg = (src) => new Promise((ok, ko) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ko(new Error('immagine ' + src)); i.src = src; });
 const svgImg = (svg) => caricaImg('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')));
-const pizzaImg = (n, px, tipo) => svgImg(pizzaSVG(n, { cut: false, size: px, tipo: tipo === 'custom' ? 'custom' : tipo, label: '' }));
+const FOTO = { prosciutto: 'prosciutto', funghi: 'funghi', salame: 'salame', margherita: 'margherita', custom: 'margherita' };
+const pizzaImg = async (n, px, tipo) => { // foto reale della pizza (stesse immagini dell'app), ruotata come nell'app
+  const im = await caricaImg(`../icons/pizze/${FOTO[tipo] || 'margherita'}.webp`), c = document.createElement('canvas');
+  c.width = c.height = Math.round(px); const x = c.getContext('2d');
+  x.translate(c.width / 2, c.height / 2); x.rotate(((n * 67) % 360) * Math.PI / 180); x.drawImage(im, -c.width / 2, -c.height / 2, c.width, c.height);
+  return c;
+};
 
 /* ---------- primitive grafiche ---------- */
 function metallo(ctx, tipo, y0, y1) {
