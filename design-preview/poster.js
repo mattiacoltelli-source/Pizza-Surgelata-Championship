@@ -138,9 +138,9 @@ function texture(ctx, w, h) {
   }
   ctx.save(); ctx.globalCompositeOperation = 'overlay'; ctx.fillStyle = ctx.createPattern(grana, 'repeat'); ctx.fillRect(0, 0, w, h); ctx.restore();
 }
-function sfondo(ctx, W, H, cy) {
+function sfondo(ctx, W, H, cy, forte) {
   ctx.fillStyle = C.espresso; ctx.fillRect(0, 0, W, H);
-  const g = ctx.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .85); g.addColorStop(0, '#4a2c15'); g.addColorStop(.45, '#2a1a0f'); g.addColorStop(1, C.espresso);
+  const g = ctx.createRadialGradient(W / 2, cy, 40, W / 2, cy, W * .85); g.addColorStop(0, forte ? '#6a3f1a' : '#4a2c15'); g.addColorStop(.45, '#2a1a0f'); g.addColorStop(1, C.espresso);
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   // raggi da locandina sportiva, dissolti verso i bordi
   const r = document.createElement('canvas'); r.width = W; r.height = H; const q = r.getContext('2d');
@@ -148,8 +148,22 @@ function sfondo(ctx, W, H, cy) {
   for (let i = 0; i < 28; i++) { const a = (i / 28) * 6.2832; q.beginPath(); q.moveTo(0, 0); q.arc(0, 0, W * 1.4, a, a + .1); q.closePath(); q.fill(); }
   q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'destination-in';
   const m = q.createRadialGradient(W / 2, cy, W * .12, W / 2, cy, W * .72); m.addColorStop(0, 'rgba(0,0,0,.9)'); m.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = m; q.fillRect(0, 0, W, H);
-  ctx.globalAlpha = .075; ctx.drawImage(r, 0, 0); ctx.globalAlpha = 1;
+  ctx.globalAlpha = forte ? .13 : .075; ctx.drawImage(r, 0, 0); ctx.globalAlpha = 1;
   const v = ctx.createRadialGradient(W / 2, H / 2, H * .35, W / 2, H / 2, H * .75); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.5)'); ctx.fillStyle = v; ctx.fillRect(0, 0, W, H);
+}
+
+/* ---------- polvere d'oro: scintille deterministiche attorno alla protagonista ---------- */
+function polvere(ctx, cx, cy, R, n = 70) {
+  let s = 12345; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  ctx.save();
+  for (let i = 0; i < n; i++) {
+    const a = rnd() * 6.2832, d = R * (.62 + rnd() * .95), x = cx + Math.cos(a) * d * 1.05, y = cy + Math.sin(a) * d * .9, big = rnd() > .82, r = big ? 5 + rnd() * 6 : 1.2 + rnd() * 2.4;
+    ctx.globalAlpha = (big ? .9 : .35 + rnd() * .45) * Math.max(0, 1 - (d - R * .6) / (R * 1.1));
+    ctx.fillStyle = rnd() > .3 ? '#ffe3a0' : '#fff6dc';
+    if (big) { ctx.beginPath(); for (let k = 0; k < 8; k++) { const aa = k * .7854, rr = k % 2 ? r * .22 : r * 1.9; ctx.lineTo(x + Math.cos(aa) * rr, y + Math.sin(aa) * rr); } ctx.closePath(); ctx.fill(); }
+    else { ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
 }
 function cornici(ctx, W, H) {
   ctx.lineWidth = 3; ctx.strokeStyle = metallo(ctx, 'oro', 0, H); cornice(ctx, 34, 34, W - 68, H - 68, 30); ctx.stroke();
@@ -180,7 +194,7 @@ function intestazione(ctx, d, im, o) {
 function eroe(ctx, d, im, o) {
   const v = d.classifica[0], cx = 540, D = o.D, cy = o.yPizza + D / 2;
   // alone caldo dietro la protagonista
-  const g = ctx.createRadialGradient(cx, cy, D * .2, cx, cy, D * 1.25); g.addColorStop(0, 'rgba(255,196,90,.30)'); g.addColorStop(1, 'rgba(255,196,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, cy - D * 1.3, 1080, D * 2.6);
+  const g = ctx.createRadialGradient(cx, cy, D * .2, cx, cy, D * 1.25); g.addColorStop(0, `rgba(255,196,90,${o.luce ? .42 : .30})`); g.addColorStop(1, 'rgba(255,196,90,0)'); ctx.fillStyle = g; ctx.fillRect(0, cy - D * 1.3, 1080, D * 2.6);
   // la cifra "1" accanto alla pizza (che fa da zero)
   const px = D * 1.33; ctx.font = fnt(800, px, BODONI, 'italic'); const w1 = ctx.measureText('1').width, gap = D * .06, tot = D + gap + w1, x0 = cx - tot / 2;
   const pcx = x0 + D / 2; pizzaZero(ctx, im.vincitrice, pcx, cy, D);
@@ -289,10 +303,10 @@ const LAYOUT = {
     yPizza: 362, D: 262, yNome: 748, pxNome: 96, yFiletto: 780, yPunti: 850, pxPunti: 72, frase: false,
     yPodio: 888, hPodio: 214, dPodio: 92, pxPodioNome: 44, pxPodioPunti: 56,
     nStat: 2, yStat: 1166, pxStatEt: 23, pxStatVal: 34, resto: 0, yPiede: 1268, pxMotto: 34, filettoPiede: false },
-  story: { emblema: 108, yEmblema: 226, yTitolo: 334, pxTitolo: 36, yChamp: 428, pxChamp: 104, yData: 484, pxData: 32,
-    yPizza: 584, D: 340, yNome: 1066, pxNome: 112, yFiletto: 1100, yPunti: 1192, pxPunti: 88, frase: true, yFrase: 1250, pxFrase: 38,
-    yPodio: 1290, hPodio: 246, dPodio: 100, pxPodioNome: 46, pxPodioPunti: 60,
-    nStat: 4, registro: true, yStat: 1626, passoStat: 54, pxStatEt: 26, pxStatVal: 38, resto: 0, yResto: 1768, pxResto: 28, yPiede: 1862, pxMotto: 34, filettoPiede: false },
+  story: { emblema: 92, yEmblema: 210, yTitolo: 304, pxTitolo: 34, yChamp: 388, pxChamp: 100, yData: 438, pxData: 30,
+    yPizza: 588, D: 472, yNome: 1190, pxNome: 116, yFiletto: 1218, yPunti: 1302, pxPunti: 84, frase: true, yFrase: 1356, pxFrase: 36,
+    yPodio: 1390, hPodio: 212, dPodio: 86, pxPodioNome: 42, pxPodioPunti: 54, luce: true,
+    nStat: 4, registro: true, yStat: 1668, passoStat: 44, pxStatEt: 24, pxStatVal: 34, resto: 0, yResto: 1768, pxResto: 28, yPiede: 1866, pxMotto: 32, filettoPiede: false },
 };
 
 /* ---------- API ---------- */
@@ -309,7 +323,8 @@ export async function renderPoster(d, formato = 'feed') {
   const rigaPodio = parita ? d.classifica.slice(top.length, top.length + 2) : d.classifica.slice(1, 3), rigaResto = d.classifica.slice((parita ? top.length : 1) + rigaPodio.length);
   im.podio = await Promise.all(rigaPodio.map((r) => pizzaImg(r.i + 1, Math.round(o.dPodio * 1.6 * F.k), tipo)));
 
-  sfondo(ctx, W, H, o.yPizza + o.D / 2);
+  sfondo(ctx, W, H, o.yPizza + o.D / 2, o.luce);
+  if (o.luce) polvere(ctx, 540, o.yPizza + o.D / 2, o.D * .75);
   intestazione(ctx, d, im, o);
   if (parita) paritaVertice(ctx, d, im, o); else eroe(ctx, d, im, o);
   podio(ctx, rigaPodio, im, o);
