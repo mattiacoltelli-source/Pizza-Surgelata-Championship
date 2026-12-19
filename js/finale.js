@@ -140,6 +140,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
       <div class="quale">Pizza n. ${r.i + 1}</div>
       <div class="marca">${esc(r.nome)}</div>
       <div class="punteggio">${fmt(r.media)} <small>/ ${MAX_TOTALE}</small></div>
+      <div class="mnota">media dei ${giudici} giudici</div>
       ${r.parita ? '<div class="ex">ex aequo</div>' : ''}</div>`, 'f-in');
 
   (async () => {
@@ -197,6 +198,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
         <div class="n">Pizza n. ${alto.i + 1}</div>
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>
+        <div class="mnota">media dei ${giudici} giudici</div>
         <p class="frase">${fraseVittoria(tipo, gusto)}</p></div>`, 'f-in');
       await wait(2400);
       const fr = scena.querySelector('.frase'); if (fr) fr.classList.add('on');

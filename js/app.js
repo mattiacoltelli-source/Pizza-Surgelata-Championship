@@ -151,6 +151,7 @@ function vRisultati() {
   const blocco = vin
     ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
+       <div class="mnota">media dei ${S.n} giudici</div>
        <p class="frase">${fraseVittoria(S.tipo, S.gusto)}</p>
        ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`
     : `<div class="avviso"><h2>Parità al vertice</h2>
