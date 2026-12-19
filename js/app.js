@@ -41,8 +41,7 @@ const sess = { pronto: null, modifica: false };
 const giudici = () => Array.from({ length: S.n }, (_, w) => w);
 
 /* ---------- Viste ---------- */
-const topbar = () => `<div class="tovaglia" aria-hidden="true"></div>
-<header class="top"><div class="marchio">${logoSVG(30)}<span>Pizza Surgelata<br>Championship</span></div>
+const topbar = () => `<header class="top"><div class="marchio">${logoSVG(30)}<span>Pizza Surgelata<br>Championship</span></div>
 <button class="icona" data-act="menu" aria-label="Menu">
 <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
 
@@ -109,7 +108,6 @@ function vVoto() {
   const { p, w } = prossimo(S);
   const v = S.voti[p][w].v, CR = criteri(S.tipo, S.gusto);
   return `<section class="view votazione">
-  <div class="tovaglia" aria-hidden="true"></div>
   <div class="testa-voto"><div class="riga">
     <div><span class="chip g${w}">${esc(nomeGiudice(S, w))}</span><h2>Pizza ${p + 1} · ${esc(nomePizza(S, p))}</h2></div>
     <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span><small>/${MAX_TOTALE}</small></div></div>
