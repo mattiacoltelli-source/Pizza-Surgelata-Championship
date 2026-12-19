@@ -152,3 +152,12 @@ console.log('tests/logic.test.js: tutti i test passati');
   assert.equal(sanifica({ v: 3, fase: 'setup', tipo: 'margherita', n: 2, np: 5 }).gusto, '');
   assert.equal(premi(s).find((x) => x.id === 'condimento').titolo, 'Miglior prosciutto e funghi');
 }
+
+// --- salvataggio della breve versione a dieci criteri: si scarta "Croccantezza" (seconda voce), i voti restano ---
+{
+  const dieci = { v: 3, fase: 'gara', tipo: 'prosciutto', n: 2, np: 2, nomi: ['A', 'B'], marche: ['X', 'Y'], muto: true, spareggio: null,
+    voti: [[{ v: [7, 9, 6, 5, 4, 3, 2, 1, 8, 9], ok: true }, { v: Array(10).fill(null), ok: false }], [{ v: Array(10).fill(5), ok: true }, { v: Array(10).fill(5), ok: true }]] };
+  const m = sanifica(dieci);
+  assert.deepEqual(m.voti[0][0].v, [7, 6, 5, 4, 3, 2, 1, 8, 9]); assert.equal(m.voti[0][0].ok, true);
+  assert.equal(m.voti[0][1].v.length, 9);
+}

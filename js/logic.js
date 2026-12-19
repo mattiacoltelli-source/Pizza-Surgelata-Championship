@@ -108,9 +108,12 @@ export function sanifica(raw) {
       s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
       for (let w = 0; w < s.n; w++) {
         const r = raw.voti?.[p]?.[w];
-        if (!r || !Array.isArray(r.v) || r.v.length !== N_CRITERI || !r.v.every(votoValido)) continue;
-        s.voti[p][w].v = r.v.slice();
-        s.voti[p][w].ok = !!r.ok && completo(r.v);
+        if (!r || !Array.isArray(r.v) || !r.v.every(votoValido)) continue;
+        // Salvataggi della breve versione a dieci criteri (con "Croccantezza" in seconda posizione): si toglie quella voce.
+        const v = r.v.length === N_CRITERI + 1 ? r.v.filter((_, k) => k !== 1) : r.v.slice();
+        if (v.length !== N_CRITERI) continue;
+        s.voti[p][w].v = v;
+        s.voti[p][w].ok = !!r.ok && completo(v);
       }
     }
     s.spareggio = Number.isInteger(raw.spareggio) && raw.spareggio >= 0 && raw.spareggio < s.np ? raw.spareggio : null;
