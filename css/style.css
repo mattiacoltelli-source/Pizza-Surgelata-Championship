@@ -150,6 +150,7 @@ details.dettaglio[open] summary::after { transform: rotate(-135deg); }
 
 /* Dialog */
 dialog { width: min(440px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); margin: auto auto 12px; padding: 0; border: 1.5px solid var(--brace); border-radius: 24px; background: var(--forno); color: var(--crema); overflow: auto; }
+dialog:focus { outline: none; }
 dialog::backdrop { background: rgba(0,0,0,.72); }
 dialog[open] { animation: sale .2s ease-out; }
 @keyframes sale { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }

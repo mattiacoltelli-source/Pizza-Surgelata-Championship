@@ -50,8 +50,8 @@ function vSetup() {
   return `<section class="view">${topbar()}
   <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> <span id="titolo-tipo">${esc(t.titolo)}</span>?</h1>
   <p class="sottotitolo">${PAROLE[S.np]} pizze, ${PAROLE[S.n].toLowerCase()} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
-  <div class="gruppo"><h2>Quanti giocate?</h2>
-    <div class="quanti" role="group" aria-label="Numero di partecipanti">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
+  <div class="gruppo"><h2>Quanti giudici?</h2>
+    <div class="quanti" role="group" aria-label="Numero di giudici">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
   </div>
   <div class="gruppo inriga"><h2>Quante pizze?</h2>
     <div class="passo" role="group" aria-label="Numero di pizze">
@@ -66,7 +66,7 @@ function vSetup() {
     ${mod ? '<p class="nota">Per cambiare tipo di pizza, numero di pizze o di giudici serve una nuova partita.</p>' : ''}
   </div>
   <div class="gruppo"><h2>I giudici</h2>
-    ${giudici().map((w) => `<label class="campo"><span class="sr" hidden>Partecipante ${w + 1}</span><input data-nome="${w}" value="${esc(S.nomi[w])}" placeholder="Partecipante ${w + 1}" maxlength="24" autocomplete="off" enterkeyhint="next"></label>`).join('')}
+    ${giudici().map((w) => `<label class="campo"><span class="sr" hidden>Giudice ${w + 1}</span><input data-nome="${w}" value="${esc(S.nomi[w])}" placeholder="Giudice ${w + 1}" maxlength="24" autocomplete="off" enterkeyhint="next"></label>`).join('')}
   </div>
   <div class="gruppo"><h2>Le pizze in gara</h2>
     ${Array.from({ length: S.np }, (_, p) => `<div class="riga-pizza">${pizzaSVG(p + 1, { size: 52, cut: false, tipo: S.tipo })}
@@ -97,7 +97,7 @@ function vPassa() {
   <div class="passa">
     <p class="piccolo-testo">${primo ? 'Si comincia con' : 'Passa il telefono a'}</p>
     <h1 class="nome g${w}">${esc(nomeGiudice(S, w))}</h1>
-    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div><span>Pizza ${p + 1} di ${S.np}</span><b>${esc(nomePizza(S, p))}</b></div></div>
+    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div><span>Pizza ${p + 1}</span><b>${esc(nomePizza(S, p))}</b></div></div>
     <p class="riservato">I voti restano nascosti ${S.n === 2 ? 'all’altro giudice' : 'agli altri giudici'} fino alla rivelazione finale.</p>
   </div>
   <button class="btn ${w < 2 ? (w ? 'verde' : 'oro') : `gc g${w}`}" data-act="pronto">${bozza ? 'Riprendo i miei voti' : `Sono ${esc(nomeGiudice(S, w))}, voto`}</button>
@@ -110,11 +110,11 @@ function vVoto() {
   return `<section class="view votazione">
   <div class="testa-voto"><div class="riga">
     <div><span class="chip g${w}">${esc(nomeGiudice(S, w))}</span><h2>Pizza ${p + 1} · ${esc(nomePizza(S, p))}</h2></div>
-    <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span><small>/${MAX_TOTALE}</small></div></div>
+    <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span><small>/ ${MAX_TOTALE}</small></div></div>
     <div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
-  <p class="legenda">1 pessimo, 5 sufficiente, 10 eccezionale. Valuta ogni criterio per conto suo.</p>
+  <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${c.nome}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${c.hint}</p>
-    <div class="scala" role="group" aria-label="Voto per ${c.nome}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 4 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
+    <div class="scala" role="group" aria-label="Voto per ${c.nome}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
   <div class="barra-conferma"><button class="btn" id="conferma" data-act="conferma" disabled></button></div>
   </section>`;
 }
@@ -149,7 +149,7 @@ function vRisultati() {
   const pr = premi(S), CR = criteri(S.tipo, S.gusto);
   const nomiP = (arr) => (arr.length === S.np ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
   const blocco = vin
-    ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">Pizza n. ${vin.i + 1}${vin.perSpareggio ? ' · vince lo spareggio' : ''}</div><div class="marca">${esc(vin.nome)}</div>
+    ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">${[vin.nome === `Pizza ${vin.i + 1}` ? '' : `Pizza ${vin.i + 1}`, vin.perSpareggio ? 'vince lo spareggio' : ''].filter(Boolean).join(' · ')}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
        <div class="mnota">media dei ${S.n} giudici</div>
        <p class="frase">${fraseVittoria(S.tipo, S.gusto)}</p>
@@ -172,7 +172,7 @@ function vRisultati() {
   <ol class="classifica">${cl.righe.map((r) => `<li class="${r.pos === 1 && !cl.spareggio || r.perSpareggio ? 'primo' : ''}">
     <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
     <div><b>${esc(r.nome)}</b><span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
-    <div class="mediafin">${fmt(r.media)}<small>media /${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
+    <div class="mediafin">${fmt(r.media)}<small>media / ${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
   <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${x.titolo}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
   ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}
   <div class="sezione"><h2>Voti in dettaglio</h2>${cl.righe.map((r) => `<details class="dettaglio"><summary><span>${esc(r.nome)}</span><span class="serif">${S.n === 2 ? `${r.t[0]} + ${r.t[1]}` : `${fmt(r.media)} di media`}</span></summary>
@@ -203,22 +203,22 @@ function render(silenzioso = false) {
 function vai() { vistaCorrente = ''; render(); }
 
 /* ---------- Dialog ---------- */
-function dialogo(html) { $dlg.innerHTML = `<div class="dlg">${html}</div>`; if (!$dlg.open) $dlg.showModal(); }
+function dialogo(html) { $dlg.innerHTML = `<div class="dlg">${html}</div>`; if (!$dlg.open) $dlg.showModal(); $dlg.focus({ preventScroll: true }); }
 function chiudiDlg() { if ($dlg.open) $dlg.close(); }
 function regole() {
   const t = infoTipo(S.tipo, S.gusto), n = S.n;
   const R = [
     `La gara prevede ${S.np} pizze surgelate di marche diverse, tutte della categoria ${t.nome.toLowerCase()}.`,
-    `Ogni pizza viene identificata con un numero da 1 a ${S.np}. Marca e nome restano visibili a ${S.n === 2 ? 'entrambi' : 'tutti'} i partecipanti.`,
+    `Ogni pizza viene identificata con un numero da 1 a ${S.np}. Marca e nome restano visibili a ${S.n === 2 ? 'entrambi' : 'tutti'} i giudici.`,
   ];
   if (n === 2) R.push('Ogni pizza viene divisa in 4 quartini.',
-    'Per ogni pizza si cuociono soltanto 2 quartini: uno per ciascun partecipante. Gli altri due quartini non vengono assaggiati durante questa degustazione.',
-    `Ogni partecipante assaggia quindi ${S.np} quartini complessivi, uno per ciascuna pizza.`);
-  else R.push(`Ogni pizza viene divisa in tante fette quanti sono i partecipanti (${n}): una per ciascuno.`,
-    'Ogni partecipante assaggia una fetta di ogni pizza.',
-    `Ogni partecipante assaggia quindi ${S.np} fette complessive, una per ciascuna pizza.`);
-  R.push('Dopo ogni assaggio, ciascun partecipante assegna autonomamente un voto da 1 a 10 a ogni criterio.',
-    'Si sommano i 9 voti di ciascun partecipante: ogni pizza può ottenere un massimo di 90 punti per persona.',
+    'Per ogni pizza si cuociono soltanto 2 quartini: uno per ciascun giudice. Gli altri due quartini non vengono assaggiati durante questa degustazione.',
+    `Ogni giudice assaggia quindi ${S.np} quartini complessivi, uno per ciascuna pizza.`);
+  else R.push(`Ogni pizza viene divisa in tante fette quanti sono i giudici (${n}): una per ciascuno.`,
+    'Ogni giudice assaggia una fetta di ogni pizza.',
+    `Ogni giudice assaggia quindi ${S.np} fette complessive, una per ciascuna pizza.`);
+  R.push('Dopo ogni assaggio, ciascun giudice assegna autonomamente un voto da 1 a 10 a ogni criterio.',
+    'Si sommano i 9 voti di ciascun giudice: ogni pizza può ottenere un massimo di 90 punti per giudice.',
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
       : `Per la classifica si calcola la media ${n === 8 ? 'degli' : 'dei'} ${n} punteggi totali. La media più alta decreta la vincitrice.`,
     'In caso di parità vale la media del criterio “Gusto complessivo”. Se la parità resta, si decide con ' + (n === 2 ? 'un quartino' : 'una fetta') + ' dal freezer.');
@@ -227,7 +227,7 @@ function regole() {
 function dlgRegole() {
   dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${r}</li>`).join('')}</ol>
   <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
-  <p>Scala di voto: 1 = pessimo · 5 = sufficiente · 10 = eccezionale. Usate anche i voti intermedi e valutate ogni criterio separatamente.</p>
+  <p>Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }
 let invitoInstall = null;

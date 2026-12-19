@@ -121,7 +121,7 @@ export function sanifica(raw) {
   } catch { return null; }
 }
 
-export const nomeGiudice = (s, w) => s.nomi[w].trim() || `Partecipante ${w + 1}`;
+export const nomeGiudice = (s, w) => s.nomi[w].trim() || `Giudice ${w + 1}`;
 export const nomePizza = (s, p) => s.marche[p].trim() || `Pizza ${p + 1}`;
 
 // Prossimo voto: pizza 1..5, per ciascuna i giudici nell'ordine.

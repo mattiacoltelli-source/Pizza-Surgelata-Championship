@@ -138,7 +138,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
   const carta = (r) => { legenda.classList.add('on'); return mostra(`<div class="f-carta">
       <div class="posto" aria-label="${r.pos}° posto">${posto(r)}</div>
       ${pizzaSVG(r.i + 1, { size: 190, label: `Pizza ${r.i + 1}`, tipo })}
-      <div class="quale">Pizza n. ${r.i + 1}</div>
+      ${r.nome === `Pizza ${r.i + 1}` ? '' : `<div class="quale">Pizza ${r.i + 1}</div>`}
       <div class="marca">${esc(r.nome)}</div>
       <div class="punteggio">${fmt(r.media)} <small>/ ${MAX_TOTALE}</small></div>
       ${r.parita ? '<div class="ex">ex aequo</div>' : ''}</div>`, 'f-in'); };
@@ -195,7 +195,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
       coriandoli();
       mostra(`<div class="f-vittoria">
         ${trofeoSVG(150, { lampi: true, tipo })}
-        <div class="n">Pizza n. ${alto.i + 1}</div>
+        ${alto.nome === `Pizza ${alto.i + 1}` ? '' : `<div class="n">Pizza ${alto.i + 1}</div>`}
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>
         <p class="frase">${fraseVittoria(tipo, gusto)}</p></div>`, 'f-in');
