@@ -139,14 +139,14 @@ function vFine() {
     <div class="piatto">${Array.from({ length: S.np }, (_, p) => pizzaSVG(p + 1, { size: 90, cut: true, tipo: S.tipo })).join('')}</div>
     <h1>Tutti i voti sono dentro.</h1>
     <p>Nessuno ha visto i voti ${S.n === 2 ? 'dell’altro' : 'degli altri'}. Ora si scopre quale pizza vince.</p>
-    <button class="btn oro grande" data-act="decreta">DECRETA IL VINCITORE</button>
+    <button class="btn oro grande" data-act="decreta">DECRETA LA VINCITRICE</button>
   </div></section>`;
 }
 
 function vRisultati() {
   const cl = classifica(S);
   const vin = cl.vincitrice;
-  const pr = premi(S), CR = criteri(S.tipo, S.gusto);
+  const pr = premi(S).filter((x) => x.pizze.length < S.np), CR = criteri(S.tipo, S.gusto);
   const nomiP = (arr) => (arr.length === S.np ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
   const blocco = vin
     ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">${[vin.nome === `Pizza ${vin.i + 1}` ? '' : `Pizza ${vin.i + 1}`, vin.perSpareggio ? 'vince lo spareggio' : ''].filter(Boolean).join(' · ')}</div><div class="marca">${esc(vin.nome)}</div>
@@ -171,7 +171,7 @@ function vRisultati() {
   <div class="sezione"><h2>Classifica finale</h2>
   <ol class="classifica">${cl.righe.map((r) => `<li class="${r.pos === 1 && !cl.spareggio || r.perSpareggio ? 'primo' : ''}">
     <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
-    <div><b>${esc(r.nome)}</b><span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
+    <div><b>${esc(r.nome)}</b>${S.n > 4 ? '' : `<span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>`}${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
     <div class="mediafin">${fmt(r.media)}<small>media / ${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
   <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${esc(x.titolo)}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
   ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}

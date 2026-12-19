@@ -301,3 +301,8 @@
 
 #finale { position: fixed; inset: 0; z-index: 200; background: #000; overflow: hidden; user-select: none; -webkit-user-select: none; }
 #finale[hidden] { display: none; }
+
+#cer .caricamento{position:absolute;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#d9b45a;font:600 12px/1 Oswald,Arial,sans-serif;letter-spacing:.3em;text-transform:uppercase}
+#cer .caricamento .ring{width:34px;height:34px;border:2px solid rgba(217,180,90,.25);border-top-color:#d9b45a;border-radius:50%;animation:c-gira 1s linear infinite}
+@keyframes c-gira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#cer .caricamento .ring{animation:none}}

@@ -74,6 +74,7 @@ const BASE = new URL('../cerimonia/', import.meta.url).href;
 const IMG = { frame: BASE + 'img/frame.webp', stage: BASE + 'img/stage.webp', trophy: BASE + 'img/trophy.webp', confetti: BASE + 'img/confetti.webp',
   foto: new URL('../' + fotoPizza(s.tipo), import.meta.url).href };
 const ok = {};
+const utile = (p) => p.pizze.length < 3 && p.pizze.length < D.s.np;
 const caricaImg = (k) => new Promise((res) => { const i = new Image(); i.onload = () => { ok[k] = true; res(); }; i.onerror = () => { ok[k] = false; res(); }; i.src = IMG[k]; });
 const caricaFont = () => Promise.race([Promise.all(['italic 700 40px "Bodoni Moda"', '500 40px Oswald', '400 14px Inter'].map((f) => document.fonts.load(f).catch(() => {}))), new Promise((r) => setTimeout(r, 2500))]);
 const pronte = Promise.all([...Object.keys(IMG).map(caricaImg), caricaFont()]);
@@ -142,7 +143,7 @@ function costruisci(s) {
 }
 function gruppiPremi(s) {
   const m = new Map();
-  premi(s).filter((p) => p.pizze.length < 3 && p.pizze.length !== s.np).forEach((p) => p.pizze.forEach((i) => { if (!m.has(i)) m.set(i, []); m.get(i).push(p); }));
+  premi(s).filter(utile).forEach((p) => p.pizze.forEach((i) => { if (!m.has(i)) m.set(i, []); m.get(i).push(p); }));
   const pos = new Map(D.cl.righe.map((r, k) => [r.i, k]));
   return [...m.entries()].map(([i, lista]) => ({ i, lista })).sort((a, b) => b.lista.length - a.lista.length || pos.get(a.i) - pos.get(b.i));
 }
@@ -270,7 +271,7 @@ function mostraFinale() {
   D.fine = true; D.inGate = false; audio.fanfaraGiu(); pulisciUi(); $('corrente').style.opacity = 0; $('corrente').innerHTML = '';
   palco.className = 'palco on luci scrim'; $('cornice').classList.add('on'); tende.className = 'tende'; tende.style.opacity = 1; root.classList.add('apri');
   $('vignetta').classList.remove('on'); fx.attiva(true); fx.luce(.5);
-  const s = D.s, cl = D.cl, r = cl.righe[0], pr = premi(s).filter((p) => p.pizze.length < 3 && p.pizze.length !== s.np), cu = curiosita(s), cr = criteri(s.tipo, s.gusto);
+  const s = D.s, cl = D.cl, r = cl.righe[0], pr = premi(s).filter(utile), cu = curiosita(s), cr = criteri(s.tipo, s.gusto);
   const nomi = (idx) => idx.map((i) => esc(nomeP(i))).join(' e ');
   const testa = cl.spareggio
     ? `<div class="etichetta" style="color:var(--oro)">Parità in testa</div><div class="fin-nome oro">${nomi(cl.pariTesta)}</div><div class="sottile" style="margin-top:8px">${fmt(r.media)} / ${MAX_TOTALE} · decide ${n2(s) ? 'un quartino' : 'una fetta'} dal freezer</div>`
@@ -340,7 +341,12 @@ function reset() {
 }
 async function parti() {
   reset();
+  const cer = host.querySelector('#cer'), lo = document.createElement('div');
+  lo.className = 'caricamento'; lo.setAttribute('role', 'status');
+  lo.innerHTML = '<div class="ring"></div><div class="lt">Si alza il sipario…</div>';
+  cer.appendChild(lo);
   await Promise.race([Promise.all([pronte, audio.pronti]), new Promise((r) => setTimeout(r, 6000))]);
+  lo.remove();
   if (!vivo) return;
   $('sfondo').style.backgroundImage = ok.stage ? `url(${IMG.stage})` : 'radial-gradient(80% 60% at 50% 25%,#3a2a14,#0c0710 70%)';
   $('cornice').style.backgroundImage = ok.frame ? `url(${IMG.frame})` : 'none';
