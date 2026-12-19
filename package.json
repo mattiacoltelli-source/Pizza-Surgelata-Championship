@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/logic.test.js && bash tools/bump.sh --check",
+    "test:ui": "node tests/ui.test.mjs",
     "bump": "bash tools/bump.sh"
   }
 }
