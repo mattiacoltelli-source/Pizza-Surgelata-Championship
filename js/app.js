@@ -28,6 +28,7 @@ function carica() {
   return nuovoStato();
 }
 let S = carica();
+if (S.fase === 'setup') impostaGiudici(S, 2); // a ogni apertura in setup il selettore riparte da 2 giudici
 let avvisato = false;
 function salva() {
   try { localStorage.setItem(KEY, JSON.stringify(S)); }

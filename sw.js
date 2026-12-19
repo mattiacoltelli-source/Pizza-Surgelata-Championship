@@ -2,7 +2,7 @@
  * Shell (html/css/js/icone): precache, cache-first. Nuova versione => nuovo SW "in attesa" => banner nell'app (AGGIORNA).
  * La versione e l'elenco dei file li scrive tools/bump.sh a ogni modifica (hash del contenuto): non toccarli a mano.
  * Le cache si cancellano SOLO se hanno il prefisso "psc": github.io è condiviso con altri siti, le loro cache non vanno toccate. */
-const VERSION = '47e2daa0cd';   // @version
+const VERSION = 'db1a9a39c7';   // @version
 const CACHE = 'psc-' + VERSION;
 const FILES = ['./','./cerimonia/audio/applauso.mp3','./cerimonia/audio/fanfara.mp3','./cerimonia/audio/folla.mp3','./cerimonia/audio/intro.mp3','./cerimonia/audio/rullo.mp3','./cerimonia/img/confetti.webp','./cerimonia/img/frame.webp','./cerimonia/img/stage.webp','./cerimonia/img/trophy.webp','./cerimonia/img/velluto.webp','./css/cerimonia.css','./css/style.css','./fonts/bodoni-moda-italic.woff2','./fonts/bodoni-moda.woff2','./fonts/inter.woff2','./fonts/oswald.woff2','./icons/apple-touch-icon.png','./icons/corona.webp','./icons/icon-192.png','./icons/icon-512.png','./icons/maskable-512.png','./icons/og.jpg','./icons/pizze/funghi.webp','./icons/pizze/margherita.webp','./icons/pizze/prosciutto.webp','./icons/pizze/salame.webp','./index.html','./js/app.js','./js/cerimonia-audio.js','./js/cerimonia-fx.js','./js/cerimonia.js','./js/esporta.js','./js/logic.js','./js/pizza.js','./js/pwa.js','./manifest.webmanifest']; // @files
 
