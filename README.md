@@ -1,6 +1,6 @@
 # Pizza Surgelata Championship
 
-Web app mobile (PWA) per giocare al torneo delle pizze surgelate: da 2 a 8 giudici, da 2 a 10 pizze, dieci criteri, voto 1-10 (massimo 100 punti a pizza). Un solo telefono, ci si passa il dispositivo.
+Web app mobile (PWA) per giocare al torneo delle pizze surgelate: da 2 a 8 giudici, da 2 a 10 pizze, nove criteri, voto 1-10 (massimo 90 punti a pizza). Un solo telefono, ci si passa il dispositivo.
 
 - Tipi di pizza: prosciutto cotto, margherita, funghi, salame piccante (cambia solo il quarto criterio, l'ingrediente).
 - Classifica: media dei totali dei giudici; spareggio sul "Gusto complessivo"; se resta parità, un quartino dal freezer.
