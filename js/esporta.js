@@ -108,11 +108,13 @@ function carta(ctx, d, im, cor, v, top, parita) {
     const fr = adatta(ctx, `La migliore pizza surgelata ${d.tipo.titolo}.`, w - 80, 34, 22, 700, BODONI, 'italic');
     testo(ctx, fr.testo, 540, y + h - 30, { font: fnt(700, fr.px, BODONI, 'italic'), fill: '#f3cf72' });
   } else {
-    [[365, 0], [715, 1]].forEach(([cx, k]) => {
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.drawImage(im[k], cx - 160, y + 130, 320, 320); ctx.restore();
-      const nm = adatta(ctx, top[k].nome.toUpperCase(), 320, 50, 30, 700, OSWALD); testo(ctx, nm.testo, cx, y + 530, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
+    const m = Math.min(top.length, 3), sz = m === 2 ? 320 : 210, py = m === 2 ? 130 : 180;
+    Array.from({ length: m }, (_, k) => [x + (w / m) * (k + .5), k]).forEach(([cx, k]) => {
+      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 14; ctx.drawImage(im[k], cx - sz / 2, y + py, sz, sz); ctx.restore();
+      const nm = adatta(ctx, top[k].nome.toUpperCase(), sz + 20, 50, 24, 700, OSWALD); testo(ctx, nm.testo, cx, y + 530, { font: fnt(700, nm.px, OSWALD), fill: K.bianco });
       testo(ctx, fmt(top[k].media), cx, y + 610, { font: fnt(700, 70, OSWALD), fill: K.teal });
     });
+    if (top.length > 3) testo(ctx, `+ ${top.length - 3} ${top.length - 3 === 1 ? 'altra pizza' : 'altre pizze'} a pari merito`, 540, y + 700, { font: fnt(800, 25, INTER), fill: 'rgba(255,255,255,.7)' });
     rr(ctx, 540 - 250, y + 40, 500, 70, 35); ctx.fillStyle = K.teal; ctx.fill(); testo(ctx, 'PARITÀ AL VERTICE', 540, y + 90, { font: fnt(700, 44, OSWALD), fill: '#041218' });
     testo(ctx, d.giudici.length === 2 ? 'SI DECIDE COL QUARTINO DAL FREEZER' : 'SI DECIDE CON UNA FETTA DAL FREEZER', 540, y + h - 50, { font: fnt(800, 25, INTER), fill: K.teal });
   }

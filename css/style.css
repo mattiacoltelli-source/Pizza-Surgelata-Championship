@@ -180,7 +180,7 @@ dialog[open] { animation: sale .2s ease-out; }
 .g4 { --gc: #d99be0; } .g5 { --gc: #f19a3e; } .g6 { --gc: #62d0b0; } .g7 { --gc: #f08fb0; }
 .btn.gc { background: var(--gc); color: #1a1210; box-shadow: 0 4px 0 rgba(0,0,0,.4); }
 .btn.gc:active { box-shadow: 0 1px 0 rgba(0,0,0,.4); }
-.quanti { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+.quanti { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
 .quanti button { min-height: 50px; border-radius: 14px; border: 1.5px solid var(--brace); background: var(--carbone); font: 700 1.25rem var(--serif); transition: transform .1s, background-color .15s; }
 .quanti button:active:not(:disabled) { transform: scale(.94); }
 .quanti button[aria-pressed="true"] { background: var(--oro); border-color: var(--oro); color: #2b1608; }
@@ -222,10 +222,10 @@ dialog[open] { animation: sale .2s ease-out; }
 .anteprima { display: block; width: 100%; max-height: 52vh; object-fit: contain; border-radius: 14px; background: #000; margin-bottom: 14px; }
 
 /* Pizza personalizzata */
-.tipo[data-tipo="custom"] { grid-column: 1 / -1; justify-self: start; flex-direction: row; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--salvia); }
+.tipo[data-tipo="custom"] { grid-column: 1 / -1; justify-self: start; flex-direction: row; gap: 8px; min-height: 44px; padding: 4px 14px 4px 8px; border-radius: 999px; font-size: .82rem; font-weight: 600; color: var(--salvia); }
 .tipo[data-tipo="custom"] svg { width: 26px; height: 26px; }
-.tipo-custom { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 40px; padding: 4px 14px 4px 8px; border-radius: 999px; border: 1.5px solid var(--oro); background: #33231a; color: var(--crema); text-align: left; cursor: text; }
+.tipo-custom { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; min-height: 44px; padding: 4px 14px 4px 8px; border-radius: 999px; border: 1.5px solid var(--oro); background: #33231a; color: var(--crema); text-align: left; cursor: text; }
 .tipo-custom svg { width: 26px; height: 26px; flex: none; }
-.tipo-custom input { flex: 1; min-width: 0; height: 32px; background: transparent; border: 0; color: var(--crema); font: 600 .9rem var(--sans, inherit); outline: none; }
+.tipo-custom input { flex: 1; min-width: 0; height: 40px; background: transparent; border: 0; color: var(--crema); font: 600 .9rem var(--sans, inherit); outline: none; }
 .tipo-custom input::placeholder { color: #8a7762; }
 .campo.gusto { margin: 10px 0 0; }
