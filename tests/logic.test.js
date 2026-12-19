@@ -136,11 +136,13 @@ console.log('tests/logic.test.js: tutti i test passati');
   assert.equal(i.titolo, 'con prosciutto e funghi'); assert.equal(i.nome, 'Prosciutto e funghi');
   assert.equal(fraseVittoria('custom', s.gusto), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA CON PROSCIUTTO E FUNGHI!');
   const cr = criteri('custom', s.gusto);
-  assert.equal(cr.length, 9); assert.equal(cr[3].nome, 'Condimento'); assert.ok(cr[3].hint.includes('prosciutto e funghi'));
+  assert.equal(cr.length, 9); assert.equal(cr[3].nome, 'Prosciutto e funghi'); assert.ok(cr[3].hint.includes('prosciutto e funghi'));
   assert.ok(criteri('custom', 'salame e cipolla')[3].hint.includes('salame e cipolla'));      // niente cache sbagliata
   assert.equal(criteri('prosciutto')[3].nome, 'Prosciutto cotto');                              // gli altri tipi non cambiano
   // vuoto: versione generica
   assert.equal(fraseVittoria('custom', ''), 'ABBIAMO TROVATO LA MIGLIORE PIZZA SURGELATA!');
+  assert.equal(criteri('custom', '')[3].nome, 'Condimento');                                  // senza testo: voce generica
+  assert.equal(criteri('custom', 'salsiccia')[3].nome, 'Salsiccia');
   assert.equal(criteri('custom', '')[3].hint, 'Sapore e qualità del condimento.');
   // persistenza e limiti
   s.fase = 'gara';
@@ -148,5 +150,5 @@ console.log('tests/logic.test.js: tutti i test passati');
   assert.equal(r.tipo, 'custom'); assert.equal(r.gusto, 'prosciutto e funghi');
   assert.equal(sanifica({ ...JSON.parse(JSON.stringify(s)), gusto: 'x'.repeat(200) }).gusto.length, MAX_GUSTO);
   assert.equal(sanifica({ v: 3, fase: 'setup', tipo: 'margherita', n: 2, np: 5 }).gusto, '');
-  assert.equal(premi(s).find((x) => x.id === 'condimento').titolo, 'Miglior condimento');
+  assert.equal(premi(s).find((x) => x.id === 'condimento').titolo, 'Miglior prosciutto e funghi');
 }

@@ -37,7 +37,7 @@ export function infoTipo(tipo, gusto = '') {
   if (!g) return TIPI.custom;
   return {
     nome: g[0].toUpperCase() + g.slice(1), titolo: `con ${g}`, frase: `CON ${g.toUpperCase()}`, abbondanza: `pomodoro, mozzarella e ${g}`,
-    c4: { id: 'condimento', nome: 'Condimento', hint: `Sapore e qualità di ${g}.`, premio: 'Miglior condimento' },
+    c4: { id: 'condimento', nome: g[0].toUpperCase() + g.slice(1), hint: `Sapore e qualità di ${g}.`, premio: `Miglior ${g}` },
   };
 }
 export const ID_TIPI = Object.keys(TIPI);
