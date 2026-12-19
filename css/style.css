@@ -217,9 +217,10 @@ dialog[open] { animation: sale .2s ease-out; }
 .f-vittoria .n { font: 700 1.3rem var(--serif); color: var(--oro); margin-top: 4px; }
 .f-vittoria .marca { font: 800 clamp(2rem, 10.5vw, 3rem)/1.05 var(--serif); overflow-wrap: anywhere; max-width: 13ch; }
 .f-vittoria .punteggio { font: 800 2.3rem var(--serif); color: var(--oro); margin: 4px 0 8px; }
-.mnota { font: 600 .85rem var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--salvia); }
-.f-carta .mnota { margin-top: -2px; }
-.f-vittoria .mnota { margin: -6px 0 10px; }
+.mnota { font: 600 .7rem var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--salvia); opacity: .75; }
+#finale .f-legenda { align-self: center; max-width: 190px; text-align: center; font: 600 .66rem/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--salvia); opacity: 0; transition: opacity .6s; pointer-events: none; }
+#finale .f-legenda.on { opacity: .6; }
+#finale.vinto .f-legenda.on { opacity: .45; }
 .f-vittoria .punteggio small { font: 600 1rem var(--sans); color: var(--salvia); }
 .f-vittoria .frase { font: 800 clamp(1rem, 5vw, 1.25rem)/1.25 var(--sans); max-width: 22ch; color: var(--crema); opacity: 0; }
 .f-vittoria .frase.on { animation: f-in 1s ease-out both; }

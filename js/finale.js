@@ -96,6 +96,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
   el.innerHTML = `
     <div class="controlli">
       <button type="button" data-f="salta">Salta</button>
+      <span class="f-legenda" aria-hidden="true">punteggi = media dei ${giudici} giudici, su ${MAX_TOTALE}</span>
       <button type="button" data-f="muto" aria-label="${muto ? 'Attiva audio' : 'Silenzia audio'}">${muto ? ICONA_MUTO : ICONA_AUDIO}</button>
     </div>
     <div class="f-luce"><div class="f-alone"></div><div class="f-pool"></div><div class="f-fascio a"></div><div class="f-fascio b"></div></div>
@@ -105,7 +106,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
     <div class="f-flash"></div>
     <div class="f-fine"><button type="button" class="btn oro" data-f="fine">Vedi la classifica completa</button></div>`;
   const $ = (s) => el.querySelector(s);
-  const scena = $('.f-scena'), luce = $('.f-luce'), flash = $('.f-flash'), fine = $('.f-fine'), btnMuto = $('[data-f="muto"]');
+  const legenda = $('.f-legenda'), scena = $('.f-scena'), luce = $('.f-luce'), flash = $('.f-flash'), fine = $('.f-fine'), btnMuto = $('[data-f="muto"]');
 
   const chiudi = () => { run.stop = true; run.audio?.chiudi(); vibra(0); el.hidden = true; el.innerHTML = ''; if (corrente === run) corrente = null; };
   const click = (e) => {
@@ -134,14 +135,13 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
   };
 
   const posto = (r) => `${r.pos}<small>°</small>`;
-  const carta = (r) => mostra(`<div class="f-carta">
+  const carta = (r) => { legenda.classList.add('on'); return mostra(`<div class="f-carta">
       <div class="posto" aria-label="${r.pos}° posto">${posto(r)}</div>
       ${pizzaSVG(r.i + 1, { size: 190, label: `Pizza ${r.i + 1}`, tipo })}
       <div class="quale">Pizza n. ${r.i + 1}</div>
       <div class="marca">${esc(r.nome)}</div>
       <div class="punteggio">${fmt(r.media)} <small>/ ${MAX_TOTALE}</small></div>
-      <div class="mnota">media dei ${giudici} giudici</div>
-      ${r.parita ? '<div class="ex">ex aequo</div>' : ''}</div>`, 'f-in');
+      ${r.parita ? '<div class="ex">ex aequo</div>' : ''}</div>`, 'f-in'); };
 
   (async () => {
     try {
@@ -198,7 +198,6 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
         <div class="n">Pizza n. ${alto.i + 1}</div>
         <div class="marca">${esc(alto.nome)}</div>
         <div class="punteggio">${fmt(alto.media)} <small>/ ${MAX_TOTALE}</small></div>
-        <div class="mnota">media dei ${giudici} giudici</div>
         <p class="frase">${fraseVittoria(tipo, gusto)}</p></div>`, 'f-in');
       await wait(2400);
       const fr = scena.querySelector('.frase'); if (fr) fr.classList.add('on');
