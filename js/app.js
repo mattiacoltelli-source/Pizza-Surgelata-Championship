@@ -155,7 +155,7 @@ function vRisultati() {
        <p class="frase">${fraseVittoria(S.tipo, S.gusto)}</p>
        ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`
     : `<div class="avviso"><h2>Parità al vertice</h2>
-       <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: un quartino dal freezer per ciascuna, poi dichiarate chi vince.</p>
+       <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: ${S.n === 2 ? 'un quartino' : 'una fetta'} dal freezer per ciascuna, poi dichiarate chi vince.</p>
        <div class="scelte">${cl.pariTesta.map((i) => `<button class="btn oro piccolo" data-act="spareggio" data-i="${i}">Vince ${esc(nomePizza(S, i))}</button>`).join('')}</div></div>`;
   const cu = curiosita(S), nc = (a) => a.join(', ');
   const cur = [
@@ -214,14 +214,14 @@ function regole() {
   if (n === 2) R.push('Ogni pizza viene divisa in 4 quartini.',
     'Per ogni pizza si cuociono soltanto 2 quartini: uno per ciascun partecipante. Gli altri due quartini non vengono assaggiati durante questa degustazione.',
     `Ogni partecipante assaggia quindi ${S.np} quartini complessivi, uno per ciascuna pizza.`);
-  else R.push(`Ogni pizza viene divisa in tanti spicchi quanti sono i partecipanti (${n}): uno per ciascuno.`,
-    'Ogni partecipante assaggia uno spicchio di ogni pizza.',
-    `Ogni partecipante assaggia quindi ${S.np} spicchi complessivi, uno per ciascuna pizza.`);
+  else R.push(`Ogni pizza viene divisa in tante fette quanti sono i partecipanti (${n}): una per ciascuno.`,
+    'Ogni partecipante assaggia una fetta di ogni pizza.',
+    `Ogni partecipante assaggia quindi ${S.np} fette complessive, una per ciascuna pizza.`);
   R.push('Dopo ogni assaggio, ciascun partecipante assegna autonomamente un voto da 1 a 10 a ogni criterio.',
     'Si sommano i 9 voti di ciascun partecipante: ogni pizza può ottenere un massimo di 90 punti per persona.',
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
       : `Per la classifica si calcola la media dei ${n} punteggi totali. La media più alta decreta la vincitrice.`,
-    'In caso di parità vale la media del criterio “Gusto complessivo”. Se la parità resta, si decide con un quartino dal freezer.');
+    'In caso di parità vale la media del criterio “Gusto complessivo”. Se la parità resta, si decide con ' + (n === 2 ? 'un quartino' : 'una fetta') + ' dal freezer.');
   return R;
 }
 function dlgRegole() {

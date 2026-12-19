@@ -181,7 +181,7 @@ export function avviaFinale({ el, cl, muto, tipo, gusto = '', giudici, pizze, on
         luce.classList.add('on');
         mostra(`<div class="f-pari"><h2>Pareggio perfetto</h2>
           <div class="duo">${cl.pariTesta.map((i) => { const r = cl.righe.find((x) => x.i === i); return `<div>${pizzaSVG(i + 1, { size: 92, label: `Pizza ${i + 1}`, tipo })}<span>${esc(r.nome)}</span><span class="punteggio" style="font-size:1.3rem;color:var(--oro)">${fmt(r.media)}</span></div>`; }).join('')}</div>
-          <p>Stessa media e stesso gusto complessivo. Spareggio: un quartino dal freezer.</p></div>`, 'f-in');
+          <p>Stessa media e stesso gusto complessivo. Spareggio: ${giudici === 2 ? 'un quartino' : 'una fetta'} dal freezer.</p></div>`, 'f-in');
         fine.querySelector('button').textContent = 'Vai allo spareggio';
         await wait(1200);
         fine.classList.add('on');

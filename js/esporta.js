@@ -114,7 +114,7 @@ function carta(ctx, d, im, cor, v, top, parita) {
       testo(ctx, fmt(top[k].media), cx, y + 610, { font: fnt(700, 70, OSWALD), fill: K.teal });
     });
     rr(ctx, 540 - 250, y + 40, 500, 70, 35); ctx.fillStyle = K.teal; ctx.fill(); testo(ctx, 'PARITÀ AL VERTICE', 540, y + 90, { font: fnt(700, 44, OSWALD), fill: '#041218' });
-    testo(ctx, 'SI DECIDE COL QUARTINO DAL FREEZER', 540, y + h - 50, { font: fnt(800, 25, INTER), fill: K.teal });
+    testo(ctx, d.giudici.length === 2 ? 'SI DECIDE COL QUARTINO DAL FREEZER' : 'SI DECIDE CON UNA FETTA DAL FREEZER', 540, y + h - 50, { font: fnt(800, 25, INTER), fill: K.teal });
   }
   ctx.restore();
   rr(ctx, x, y, w, h, 44); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.stroke();
