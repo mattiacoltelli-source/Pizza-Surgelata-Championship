@@ -5,6 +5,7 @@ import { fotoPizza } from './pizza.js';
 import { creaAudio } from './cerimonia-audio.js';
 import { creaFx } from './cerimonia-fx.js';
 
+const esc = (x) => String(x).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const MODELLO = `
   <div class="palco" id="c-palco">
     <div id="c-par"><div class="sfondo" id="c-sfondo"></div>
@@ -174,7 +175,7 @@ async function rivela(r, tok, extra) {
   const el = scena('s-pos ' + extra, `
     <div class="pos-bloc"><div class="pos-num oro">${ordinale(r.pos)}</div><div class="pos-linea"></div></div>
     <div class="pos-bloc"><div class="medaglione"><div class="foto" style="${fotoStile()}"></div></div>
-    <div class="pos-nome"></div><div class="pos-tipo">${tipoTxt()}</div>
+    <div class="pos-nome"></div><div class="pos-tipo">${esc(tipoTxt())}</div>
     <div class="punti"><b>0</b><span>media / ${MAX_TOTALE}</span></div>
     ${r.parita ? '<div class="pari">a pari merito</div>' : ''}</div>`);
   el.querySelector('.pos-nome').textContent = nomeP(r.i);
@@ -207,7 +208,7 @@ async function vincitrice(tok) {
   const el = scena('s-win ' + corto, `
     <div class="annuncio" id="ann">AND THE WINNER IS…</div>
     <div class="palcotrofeo"><div class="alone"></div><div class="ombra"></div>
-      <div class="trofeo"><div class="giro">${trofeoHtml()}<div class="riflesso" style="${ok.trophy ? `--maschera:url(${new URL(IMG.trophy, location.href).href})` : 'display:none'}"></div></div></div></div>
+      <div class="trofeo"><div class="giro">${trofeoHtml()}<div class="riflesso" style="${ok.trophy ? `--maschera:url(${new URL(IMG.trophy, location.href).href})` : 'display:none'}"><i></i></div></div></div></div>
     <div class="vincitrice"><div class="etichetta">La migliore pizza surgelata</div><div class="nome"></div>
       <div class="riga"><div class="medaglione piccolo" style="opacity:1;transform:none"><div class="foto" style="${fotoStile()}"></div></div>
         <div class="punti"><b>0</b><span>media / ${MAX_TOTALE}</span></div></div>
@@ -253,7 +254,7 @@ async function premioScena(g, primo, tok) {
   const righe = g.lista.map((p) => {
     const v = p.id === 'divisa' || p.id === 'unanime' ? `${fmt(p.valore)} pt` : `${fmt(p.valore)}<small>/10</small>`;
     const ex = p.pizze.length > 1 ? '<small>ex aequo</small>' : '';
-    return `<li><span>${p.titolo}${ex}</span><em>${v}</em></li>`;
+    return `<li><span>${esc(p.titolo)}${ex}</span><em>${v}</em></li>`;
   }).join('');
   const el = scena('s-premio' + (g.lista.length > 5 ? ' fitto' : ''), `<div class="pr-a"><div class="etichetta">${primo ? 'I premi speciali' : 'Premio speciale'}</div>
     <div class="medaglione"><div class="foto" style="${fotoStile()}"></div></div><div class="pr-t"></div></div><div class="pr-b"><ul class="lista-premi">${righe}</ul></div>`);
@@ -270,15 +271,14 @@ function mostraFinale() {
   palco.className = 'palco on luci scrim'; $('cornice').classList.add('on'); tende.className = 'tende'; tende.style.opacity = 1; root.classList.add('apri');
   $('vignetta').classList.remove('on'); fx.attiva(true); fx.luce(.5);
   const s = D.s, cl = D.cl, r = cl.righe[0], pr = premi(s).filter((p) => p.pizze.length < 3 && p.pizze.length !== s.np), cu = curiosita(s), cr = criteri(s.tipo, s.gusto);
-  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const nomi = (idx) => idx.map((i) => esc(nomeP(i))).join(' e ');
   const testa = cl.spareggio
     ? `<div class="etichetta" style="color:var(--oro)">Parità in testa</div><div class="fin-nome oro">${nomi(cl.pariTesta)}</div><div class="sottile" style="margin-top:8px">${fmt(r.media)} / ${MAX_TOTALE} · decide ${n2(s) ? 'un quartino' : 'una fetta'} dal freezer</div>`
-    : `<div class="etichetta" style="color:var(--oro)">La migliore pizza surgelata</div><div class="fin-nome oro">${esc(nomeP(r.i))}</div><div class="sottile" style="margin-top:8px">${tipoTxt()} · <b style="color:var(--oro-c);font:500 18px var(--num)">${fmt(r.media)}</b> / ${MAX_TOTALE}${r.perSpareggio ? ' · vinta allo spareggio' : ''}</div>`;
+    : `<div class="etichetta" style="color:var(--oro)">La migliore pizza surgelata</div><div class="fin-nome oro">${esc(nomeP(r.i))}</div><div class="sottile" style="margin-top:8px">${esc(tipoTxt())} · <b style="color:var(--oro-c);font:500 18px var(--num)">${fmt(r.media)}</b> / ${MAX_TOTALE}${r.perSpareggio ? ' · vinta allo spareggio' : ''}</div>`;
   const classi = cl.righe.map((x) => `<li class="${x.pos === 1 ? 'top' : ''}"><span class="p">${x.pos}°</span><span class="mini" style="${fotoStile()}"></span><span class="n">${esc(nomeP(x.i))}</span><span class="v">${fmt(x.media)}</span></li>`).join('');
   const spec = pr.map((p) => `<div class="sp"><span class="mini" style="${fotoStile()}"></span><div><b>${esc(p.titolo)}</b><span>${nomi(p.pizze)} · ${p.id === 'divisa' || p.id === 'unanime' ? fmt(p.valore) + ' punti di scarto' : fmt(p.valore) + ' / 10'}</span></div></div>`).join('');
   const cur = [];
-  if (cu.decisivo) cur.push(`Ha fatto la differenza: ${cu.decisivo.criteri.join(', ')} (+${fmt(cu.decisivo.punti)} sulla seconda).`);
+  if (cu.decisivo) cur.push(`Ha fatto la differenza: ${esc(cu.decisivo.criteri.join(', '))} (+${fmt(cu.decisivo.punti)} sulla seconda).`);
   if (cu.giudici) cur.push(`Giudice più generoso: ${esc(giud(cu.giudici.generoso))} · più severo: ${esc(giud(cu.giudici.severo))}.`);
   $('finale').innerHTML = `<div class="fin-wrap">
     <div class="etichetta" style="letter-spacing:.5em">THE PIZZA AWARDS</div>

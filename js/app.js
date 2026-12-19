@@ -113,8 +113,8 @@ function vVoto() {
     <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span> <small>/ ${MAX_TOTALE}</small></div></div>
     <div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
-  ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${c.nome}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${c.hint}</p>
-    <div class="scala" role="group" aria-label="Voto per ${c.nome}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
+  ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
+    <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
   <div class="barra-conferma"><button class="btn" id="conferma" data-act="conferma" disabled></button></div>
   </section>`;
 }
@@ -152,7 +152,7 @@ function vRisultati() {
     ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">${[vin.nome === `Pizza ${vin.i + 1}` ? '' : `Pizza ${vin.i + 1}`, vin.perSpareggio ? 'vince lo spareggio' : ''].filter(Boolean).join(' · ')}</div><div class="marca">${esc(vin.nome)}</div>
        <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
        <div class="mnota">media dei ${S.n} giudici</div>
-       <p class="frase">${fraseVittoria(S.tipo, S.gusto)}</p>
+       <p class="frase">${esc(fraseVittoria(S.tipo, S.gusto))}</p>
        ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`
     : `<div class="avviso"><h2>Parità al vertice</h2>
        <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: ${S.n === 2 ? 'un quartino' : 'una fetta'} dal freezer per ciascuna, poi dichiarate chi vince.</p>
@@ -173,11 +173,11 @@ function vRisultati() {
     <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
     <div><b>${esc(r.nome)}</b><span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
     <div class="mediafin">${fmt(r.media)}<small>media / ${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
-  <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${x.titolo}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
+  <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${esc(x.titolo)}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
   ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}
   <div class="sezione"><h2>Voti in dettaglio</h2>${cl.righe.map((r) => `<details class="dettaglio"><summary><span>${esc(r.nome)}</span><span class="serif">${S.n === 2 ? `${r.t[0]} + ${r.t[1]}` : `${fmt(r.media)} di media`}</span></summary>
     <div class="scorri"><table class="tabella ${S.n > 4 ? 'fitta' : ''}"><thead><tr><th>Criterio</th>${giudici().map((w) => `<th>${esc(nomeGiudice(S, w))}</th>`).join('')}</tr></thead>
-    <tbody>${CR.map((c, k) => `<tr><td>${c.nome}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${CR.map((c, k) => `<tr><td>${esc(c.nome)}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><td>Totale</td>${r.t.map((x) => `<td>${x}</td>`).join('')}</tr></tfoot></table></div></details>`).join('')}</div>
   <div class="piede"><button class="btn oro" data-act="rivedi">Rivedi la rivelazione</button><button class="btn tenue" data-act="nuova">Nuova partita</button></div>
   </section>`;
@@ -225,8 +225,8 @@ function regole() {
   return R;
 }
 function dlgRegole() {
-  dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${r}</li>`).join('')}</ol>
-  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
+  dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
+  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${esc(c.nome)}</b><span>${esc(c.hint)}</span></li>`).join('')}</ul>
   <p>Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }

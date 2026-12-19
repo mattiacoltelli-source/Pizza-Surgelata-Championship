@@ -5,7 +5,7 @@ export function creaFx(canvas, { ridotto = false } = {}) {
   const OROS = ['#ffe7a6', '#f1c75c', '#e6b84d', '#c08a24', '#fff6d8', '#d9a73a'];
   const mobile = Math.min(innerWidth, innerHeight) < 600;
   function ridim() {
-    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight;
+    dpr = Math.min(devicePixelRatio || 1, 1.5); W = canvas.clientWidth; H = canvas.clientHeight;
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr); c.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   function nuovaPolvere() { return { x: Math.random() * W, y: Math.random() * H, r: .6 + Math.random() * 1.8, vy: -(4 + Math.random() * 10), vx: (Math.random() - .5) * 6, a: Math.random() * 6.28, f: .4 + Math.random() }; }
