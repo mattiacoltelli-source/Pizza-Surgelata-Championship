@@ -97,7 +97,7 @@ function vPassa() {
   <div class="passa">
     <p class="piccolo-testo">${primo ? 'Si comincia con' : 'Passa il telefono a'}</p>
     <h1 class="nome g${w}">${esc(nomeGiudice(S, w))}</h1>
-    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div><span>Pizza ${p + 1}</span><b>${esc(nomePizza(S, p))}</b></div></div>
+    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div>${S.marche[p].trim() ? `<span>Pizza ${p + 1}</span>` : ''}<b>${esc(nomePizza(S, p))}</b></div></div>
     <p class="riservato">I voti restano nascosti ${S.n === 2 ? 'all’altro giudice' : 'agli altri giudici'} fino alla rivelazione finale.</p>
   </div>
   <button class="btn ${w < 2 ? (w ? 'verde' : 'oro') : `gc g${w}`}" data-act="pronto">${bozza ? 'Riprendo i miei voti' : `Sono ${esc(nomeGiudice(S, w))}, voto`}</button>
@@ -109,8 +109,8 @@ function vVoto() {
   const v = S.voti[p][w].v, CR = criteri(S.tipo, S.gusto);
   return `<section class="view votazione">
   <div class="testa-voto"><div class="riga">
-    <div><span class="chip g${w}">${esc(nomeGiudice(S, w))}</span><h2>Pizza ${p + 1} · ${esc(nomePizza(S, p))}</h2></div>
-    <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span><small>/ ${MAX_TOTALE}</small></div></div>
+    <div><span class="chip g${w}">${esc(nomeGiudice(S, w))}</span><h2>${S.marche[p].trim() ? `Pizza ${p + 1} · ${esc(nomePizza(S, p))}` : esc(nomePizza(S, p))}</h2></div>
+    <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span> <small>/ ${MAX_TOTALE}</small></div></div>
     <div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${c.nome}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${c.hint}</p>
