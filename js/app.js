@@ -209,14 +209,10 @@ function regole() {
   const t = infoTipo(S.tipo, S.gusto), n = S.n;
   const R = [
     `La gara prevede ${S.np} pizze surgelate di marche diverse, tutte della categoria ${t.nome.toLowerCase()}.`,
-    `Ogni pizza viene identificata con un numero da 1 a ${S.np}. Marca e nome restano visibili a ${S.n === 2 ? 'entrambi' : 'tutti'} i giudici.`,
+    'Marca e nome restano visibili a ' + (n === 2 ? 'entrambi' : 'tutti') + ' i giudici.',
   ];
-  if (n === 2) R.push('Ogni pizza viene divisa in 4 quartini.',
-    'Per ogni pizza si cuociono soltanto 2 quartini: uno per ciascun giudice. Gli altri due quartini non vengono assaggiati durante questa degustazione.',
-    `Ogni giudice assaggia quindi ${S.np} quartini complessivi, uno per ciascuna pizza.`);
-  else R.push(`Ogni pizza viene divisa in tante fette quanti sono i giudici (${n}): una per ciascuno.`,
-    'Ogni giudice assaggia una fetta di ogni pizza.',
-    `Ogni giudice assaggia quindi ${S.np} fette complessive, una per ciascuna pizza.`);
+  if (n === 2) R.push(`Ogni pizza viene divisa in 4 quartini, ma se ne cuociono solo 2: uno per ciascun giudice. Ogni giudice assaggia così ${S.np} quartini, uno per pizza.`);
+  else R.push(`Ogni pizza viene divisa in tante fette quanti sono i giudici (${n}): ogni giudice assaggia una fetta di ogni pizza.`);
   R.push('Dopo ogni assaggio, ciascun giudice assegna autonomamente un voto da 1 a 10 a ogni criterio.',
     'Si sommano i 9 voti di ciascun giudice: ogni pizza può ottenere un massimo di 90 punti per giudice.',
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
