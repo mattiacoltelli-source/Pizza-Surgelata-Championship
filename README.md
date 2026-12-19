@@ -4,7 +4,7 @@ Web app mobile (PWA) per giocare al torneo delle pizze surgelate: da 2 a 8 giudi
 
 - Tipi di pizza: prosciutto cotto, margherita, funghi, salame piccante (cambia solo il quarto criterio, l'ingrediente).
 - Classifica: media dei totali dei giudici; spareggio sul "Gusto complessivo"; se resta parità, un quartino dal freezer.
-- Scena finale con audio sintetizzato (WebAudio), vibrazione e coriandoli.
+- Cerimonia finale “The Pizza Awards”: sipario, svelamento dal basso, suspense, trofeo dorato, musica e coriandoli.
 - Vanilla JS (moduli ES), nessuna dipendenza, nessun backend. Salvataggio automatico in `localStorage` (`psc.v1`); le partite salvate dalla prima versione a 2 giudici vengono convertite da sole.
 - Funziona offline (service worker) ed è installabile.
 

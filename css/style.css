@@ -164,85 +164,14 @@ dialog[open] { animation: sale .2s ease-out; }
 .criteri-elenco li { padding: 8px 0; border-top: 1px solid var(--brace); }
 .criteri-elenco b { display: block; }
 .criteri-elenco span { color: var(--salvia); font-size: .9rem; }
-#toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--crema); color: #2b1608; font-weight: 700; padding: 12px 18px; border-radius: 99px; z-index: 300; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; }
+#toast { z-index: 300; position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--crema); color: #2b1608; font-weight: 700; padding: 12px 18px; border-radius: 99px; z-index: 300; transition: opacity .2s, transform .2s; max-width: calc(100vw - 32px); text-align: center; }
 #toast.on { opacity: 1; transform: translate(-50%, 0); }
 
-/* ============ FINALE ============ */
-#finale { position: fixed; inset: 0; z-index: 200; background: #000; color: var(--crema); overflow: hidden; user-select: none; -webkit-user-select: none; }
-#finale .controlli { position: absolute; top: 0; left: 0; right: 0; z-index: 20; display: flex; justify-content: space-between; padding: calc(12px + env(safe-area-inset-top)) 12px 0; }
-#finale .controlli button { min-height: 48px; min-width: 48px; padding: 0 18px; border-radius: 99px; border: 1.5px solid rgba(244,230,195,.35); background: rgba(0,0,0,.45); font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; }
-#finale .controlli svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.f-scena { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; padding: 70px 24px 90px; text-align: center; }
-.f-scena > * { grid-area: 1 / 1; }
-.f-luce { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.6s ease; }
-.f-luce.on { opacity: 1; }
-.f-alone { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(255,226,165,.11), rgba(255,226,165,0) 45%); }
-.f-fascio { position: absolute; top: -4vh; width: 130vw; height: 125vh; transform-origin: 50% 0; will-change: transform;
-  background: conic-gradient(from 0deg at 50% 0, transparent 0 164deg, rgba(255,230,165,.04) 167deg, rgba(255,230,165,.1) 171deg, rgba(255,234,180,.19) 175deg, rgba(255,238,195,.26) 178deg, rgba(255,240,205,.29) 180deg, rgba(255,238,195,.26) 182deg, rgba(255,234,180,.19) 185deg, rgba(255,230,165,.1) 189deg, rgba(255,230,165,.04) 193deg, transparent 196deg 360deg);
-  -webkit-mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.8) 40%, transparent 90%); mask-image: linear-gradient(to bottom, #000 0, rgba(0,0,0,.8) 40%, transparent 90%); }
-.f-fascio.a { left: -70vw; transform: rotate(-27deg); animation: osc-a 8s ease-in-out infinite alternate; }
-.f-fascio.b { left: 40vw; transform: rotate(27deg); animation: osc-b 9.5s ease-in-out infinite alternate; }
-@keyframes osc-a { from { transform: rotate(-31deg); } to { transform: rotate(-22deg); } }
-@keyframes osc-b { from { transform: rotate(23deg); } to { transform: rotate(31deg); } }
-.f-pool { position: absolute; left: 50%; top: 46%; width: 125vmax; height: 125vmax; margin: -62vmax 0 0 -62vmax; opacity: .9;
-  background: radial-gradient(closest-side, rgba(255,222,150,.22), rgba(255,222,150,.09) 38%, rgba(255,222,150,0) 70%); animation: f-respiro 6s ease-in-out infinite alternate; }
-@keyframes f-respiro { from { opacity: .65; } to { opacity: 1; } }
-.f-bagliore { position: absolute; left: 50%; top: 34%; width: 170vmin; height: 170vmin; margin: -85vmin 0 0 -85vmin; opacity: 0; transition: opacity 1.2s ease;
-  background: radial-gradient(closest-side, rgba(255,214,120,.5), rgba(255,190,80,.18) 45%, rgba(255,190,80,0) 72%); }
-#finale.vinto .f-bagliore { opacity: 1; animation: f-bagliore 4.5s ease-in-out 1.2s infinite alternate; }
-@keyframes f-bagliore { from { opacity: .7; transform: scale(.95); } to { opacity: 1; transform: scale(1.05); } }
 .lampo { opacity: 0; transform-box: fill-box; transform-origin: center; animation: lampo 3s ease-in-out infinite; }
 @keyframes lampo { 0%, 70%, 100% { opacity: 0; transform: scale(.2) rotate(0); } 82% { opacity: 1; transform: scale(1) rotate(45deg); } }
-.f-testo { font: italic 700 clamp(1.7rem, 8vw, 2.5rem)/1.15 var(--serif); max-width: 15ch; opacity: 0; }
-.f-testo.grande { font-size: clamp(2.2rem, 11vw, 3.2rem); font-style: normal; font-weight: 800; }
-.f-in { animation: f-in .9s ease-out both; }
-.f-out { animation: f-out .6s ease-in both; }
-@keyframes f-in { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
-@keyframes f-out { from { opacity: 1; } to { opacity: 0; transform: scale(1.04); } }
-.f-pulsa { animation: f-in .9s ease-out both, f-batte 1s ease-in-out .9s infinite; }
-@keyframes f-batte { 50% { transform: scale(1.06); } }
-.f-carta { opacity: 0; display: grid; justify-items: center; gap: 6px; }
-.f-carta .posto { font: 800 clamp(3.4rem, 18vw, 5rem)/1 var(--serif); color: var(--oro); }
-.f-carta .posto small { font-size: .35em; vertical-align: top; position: relative; top: .35em; margin-left: 2px; }
-.f-carta svg { width: min(46vw, 190px); height: auto; margin: 6px 0; }
-.f-carta .quale { font: 700 1.1rem var(--serif); color: var(--salvia); }
-.f-carta .marca { font: 800 clamp(1.8rem, 9vw, 2.6rem)/1.1 var(--serif); overflow-wrap: anywhere; max-width: 14ch; }
-.f-carta .punteggio { font: 800 1.8rem var(--serif); color: var(--oro); font-variant-numeric: tabular-nums; }
-.f-carta .punteggio small { font: 600 1rem var(--sans); color: var(--salvia); }
-.f-carta .ex { color: var(--pomodoro-chiaro); font-weight: 700; }
-.f-flash { position: absolute; inset: 0; background: #fff3c9; opacity: 0; pointer-events: none; z-index: 10; }
-.f-flash.on { animation: f-flash 1.1s ease-out both; }
-@keyframes f-flash { 0% { opacity: 1; } 100% { opacity: 0; } }
-.f-vittoria { opacity: 0; display: grid; justify-items: center; gap: 4px; }
-.f-vittoria .trofeo { filter: drop-shadow(0 6px 18px rgba(0,0,0,.6)); }
-.f-vittoria .n { font: 700 1.3rem var(--serif); color: var(--oro); margin-top: 4px; }
-.f-vittoria .marca { font: 800 clamp(2rem, 10.5vw, 3rem)/1.05 var(--serif); overflow-wrap: anywhere; max-width: 13ch; }
-.f-vittoria .punteggio { font: 800 2.3rem var(--serif); color: var(--oro); margin: 4px 0 8px; }
-.mnota { font: 600 .7rem var(--sans); letter-spacing: .05em; text-transform: uppercase; color: var(--salvia); opacity: .75; }
-#finale .f-legenda { align-self: center; max-width: 190px; text-align: center; font: 600 .66rem/1.3 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--salvia); opacity: 0; transition: opacity .6s; pointer-events: none; }
-#finale .f-legenda.on { opacity: .6; }
-#finale.vinto .f-legenda.on { opacity: .45; }
-.f-vittoria .punteggio small { font: 600 1rem var(--sans); color: var(--salvia); }
-.f-vittoria .frase { font: 800 clamp(1rem, 5vw, 1.25rem)/1.25 var(--sans); max-width: 22ch; color: var(--crema); opacity: 0; }
-.f-vittoria .frase.on { animation: f-in 1s ease-out both; }
-.f-pari { opacity: 0; display: grid; justify-items: center; gap: 12px; }
-.f-pari h2 { font: 800 clamp(2rem, 10vw, 2.8rem)/1.05 var(--serif); }
-.f-pari p { max-width: 24ch; font-size: 1.1rem; }
-.f-pari .duo { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
-.f-pari .duo div { display: grid; justify-items: center; gap: 4px; font: 700 1rem var(--serif); max-width: 120px; overflow-wrap: anywhere; }
-.f-pari .duo svg { width: 92px; height: auto; }
-.f-fine { position: absolute; left: 0; right: 0; bottom: 0; z-index: 15; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; }
-.f-fine.on { opacity: 1; pointer-events: auto; transition: opacity .6s; }
-.f-coriandoli { position: absolute; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
-.f-coriandoli i { position: absolute; top: -4%; width: 9px; height: 15px; border-radius: 2px; opacity: 0; will-change: transform, opacity; animation: coriandolo var(--d) linear var(--r) infinite; }
-@keyframes coriandolo {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) rotate(0); }
-  8% { opacity: 1; }
-  100% { opacity: .95; transform: translate3d(var(--x), 112vh, 0) rotate(var(--rot)); }
-}
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
-  .f-coriandoli, .f-fascio, .lampo { display: none; }
+  .lampo { display: none; }
   .btn.grande { animation: none; }
 }
 

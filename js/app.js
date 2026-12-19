@@ -3,7 +3,7 @@ import {
   completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria, PAROLE,
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
-import { avviaFinale } from './finale.js';
+import { avviaCerimonia } from './cerimonia.js';
 import './pwa.js';
 import { creaImmagine } from './esporta.js';
 
@@ -278,9 +278,10 @@ function salvaImmagine() {
 $dlg.addEventListener('close', () => { if (anteprima) { URL.revokeObjectURL(anteprima.url); anteprima = null; } });
 
 function lanciaFinale() {
-  avviaFinale({
-    el: $finale, cl: classifica(S), muto: S.muto, tipo: S.tipo, gusto: S.gusto, giudici: S.n, pizze: S.np,
+  avviaCerimonia({
+    el: $finale, s: S, muto: S.muto,
     onMuto: (m) => { S.muto = m; salva(); },
+    onCondividi: condividi,
     onFine: () => { S.fase = 'risultati'; salva(); vai(); },
   });
 }
