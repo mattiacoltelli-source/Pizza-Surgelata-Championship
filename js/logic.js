@@ -42,13 +42,14 @@ export function infoTipo(tipo, gusto = '') {
 }
 export const ID_TIPI = Object.keys(TIPI);
 
-// Nove criteri: gli stessi della scheda ufficiale; cambia solo il quarto (l'ingrediente) in base al tipo di pizza.
+// Dieci criteri: gli stessi della scheda ufficiale; cambia solo il quinto (l'ingrediente) in base al tipo di pizza.
 const cache = {};
 export function criteri(tipo, gusto = '') {
   if (tipo !== 'custom' && cache[tipo]) return cache[tipo];
   const t = infoTipo(tipo, gusto);
   const lista = [
-    { id: 'impasto', nome: 'Impasto', hint: 'Consistenza, morbidezza e croccantezza.', premio: 'Miglior impasto' },
+    { id: 'impasto', nome: 'Impasto', hint: 'Consistenza e morbidezza della base.', premio: 'Miglior impasto' },
+    { id: 'croccantezza', nome: 'Croccantezza', hint: 'Quanto è croccante la base e il cornicione.', premio: 'La più croccante' },
     { id: 'pomodoro', nome: 'Pomodoro', hint: 'Sapore, qualità e gusto del pomodoro.', premio: 'Miglior pomodoro' },
     { id: 'mozzarella', nome: 'Mozzarella', hint: 'Gusto, consistenza e qualità della mozzarella.', premio: 'Miglior mozzarella' },
     t.c4,
@@ -61,9 +62,10 @@ export function criteri(tipo, gusto = '') {
   if (tipo !== 'custom') cache[tipo] = lista;
   return lista;
 }
-export const N_CRITERI = 9;
-export const IDX_GUSTO = 4;
-export const MAX_TOTALE = N_CRITERI * 10; // 90
+export const N_CRITERI = 10;
+export const IDX_GUSTO = 5;
+export const MAX_TOTALE = N_CRITERI * 10; // 100
+const N_CRITERI_VECCHI = 9; // salvataggi della versione a nove criteri: la nuova voce (Croccantezza) è la seconda
 
 const voti0 = (n, np) => Array.from({ length: np }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
 
@@ -108,9 +110,11 @@ export function sanifica(raw) {
       s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
       for (let w = 0; w < s.n; w++) {
         const r = raw.voti?.[p]?.[w];
-        if (!r || !Array.isArray(r.v) || r.v.length !== N_CRITERI || !r.v.every(votoValido)) continue;
-        s.voti[p][w].v = r.v.slice();
-        s.voti[p][w].ok = !!r.ok && completo(r.v);
+        if (!r || !Array.isArray(r.v) || !r.v.every(votoValido)) continue;
+        const vecchio = r.v.length === N_CRITERI_VECCHI;
+        if (r.v.length !== N_CRITERI && !vecchio) continue;
+        s.voti[p][w].v = vecchio ? [r.v[0], null, ...r.v.slice(1)] : r.v.slice();
+        s.voti[p][w].ok = !vecchio && !!r.ok && completo(r.v);
       }
     }
     s.spareggio = Number.isInteger(raw.spareggio) && raw.spareggio >= 0 && raw.spareggio < s.np ? raw.spareggio : null;

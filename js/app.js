@@ -49,7 +49,7 @@ function vSetup() {
   const mod = sess.modifica, dis = mod ? 'disabled' : '', t = infoTipo(S.tipo, S.gusto);
   return `<section class="view">${topbar()}
   <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> <span id="titolo-tipo">${esc(t.titolo)}</span>?</h1>
-  <p class="sottotitolo">${PAROLE[S.np]} pizze, ${PAROLE[S.n].toLowerCase()} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
+  <p class="sottotitolo">${PAROLE[S.np]} pizze, ${PAROLE[S.n].toLowerCase()} giudici, ${PAROLE[N_CRITERI].toLowerCase()} criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
   <div class="gruppo"><h2>Quanti giocate?</h2>
     <div class="quanti" role="group" aria-label="Numero di partecipanti">${Array.from({ length: MAX_G - MIN_G + 1 }, (_, i) => MIN_G + i).map((n) => `<button type="button" data-quanti="${n}" aria-pressed="${S.n === n}" ${dis}>${n}</button>`).join('')}</div>
   </div>
@@ -218,7 +218,7 @@ function regole() {
     'Ogni partecipante assaggia una fetta di ogni pizza.',
     `Ogni partecipante assaggia quindi ${S.np} fette complessive, una per ciascuna pizza.`);
   R.push('Dopo ogni assaggio, ciascun partecipante assegna autonomamente un voto da 1 a 10 a ogni criterio.',
-    'Si sommano i 9 voti di ciascun partecipante: ogni pizza può ottenere un massimo di 90 punti per persona.',
+    `Si sommano i ${N_CRITERI} voti di ciascun partecipante: ogni pizza può ottenere un massimo di ${MAX_TOTALE} punti per persona.`,
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
       : `Per la classifica si calcola la media ${n === 8 ? 'degli' : 'dei'} ${n} punteggi totali. La media più alta decreta la vincitrice.`,
     'In caso di parità vale la media del criterio “Gusto complessivo”. Se la parità resta, si decide con ' + (n === 2 ? 'un quartino' : 'una fetta') + ' dal freezer.');
@@ -226,7 +226,7 @@ function regole() {
 }
 function dlgRegole() {
   dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${r}</li>`).join('')}</ol>
-  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
+  <h2>I ${PAROLE[N_CRITERI].toLowerCase()} criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${c.nome}</b><span>${c.hint}</span></li>`).join('')}</ul>
   <p>Scala di voto: 1 = pessimo · 5 = sufficiente · 10 = eccezionale. Usate anche i voti intermedi e valutate ogni criterio separatamente.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }
