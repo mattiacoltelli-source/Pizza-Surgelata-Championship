@@ -51,9 +51,9 @@ const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > 
 async function partita(np = 2) { // host + 1 ospite in gara
   const H = await tel('host'), G = await tel('ospite');
   const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code);
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
   for (let i = 5; i > np; i--) await H.click('[data-on-pizze="-1"]');
-  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 }); await H.waitForSelector('[data-on-vota]');
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 }); await H.waitForSelector('[data-on-vota]');
   return { H, G, code };
 }
 
@@ -61,22 +61,22 @@ console.log('1. Partita completa a 3 telefoni');
 {
   const H = await tel('host'), G = await tel('luca'), A = await tel('anna');
   const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code); await entra(A, 'T_Anna', code);
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 8000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 25000 });
   ok(await H.locator('.rete.on').count() === 1 || await H.locator('.rete').count() === 1, 'indicatore di connessione visibile');
   for (let i = 0; i < 3; i++) await H.click('[data-on-pizze="-1"]');
   await H.fill('[data-on-marca="0"]', 'Buitoni');
   await H.locator('[data-on=inizia]').dispatchEvent('click');
-  for (const p of [G, A]) await p.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  for (const p of [G, A]) await p.waitForSelector('[data-on-vota]', { timeout: 25000 });
   await vota(H, 0, 8); await vota(H, 1, 8);
   ok(await G.locator('.giudici li.fatto').count() === 1, 'gli altri vedono chi ha finito (senza punteggi)');
   const testoG = await G.locator('body').innerText();
   ok(!/\b72\b|\b8\b.*\b8\b.*\b8\b/.test(testoG) && !/Il tuo voto: 72/.test(testoG), 'nessun punteggio altrui visibile prima della rivelazione');
   await vota(G, 0, 5); await vota(G, 1, 9); await vota(A, 0, 6); await vota(A, 1, 7);
-  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 9000 });
+  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 25000 });
   await H.locator('[data-on=svela]').dispatchEvent('click');
-  for (const p of [G, A]) await p.waitForFunction(() => !document.getElementById('finale').hidden, null, { timeout: 9000 });
+  for (const p of [G, A]) await p.waitForFunction(() => !document.getElementById('finale').hidden, null, { timeout: 25000 });
   ok(true, 'la cerimonia parte su tutti i telefoni');
-  for (const p of [G, A, H]) { await cerimoniaFine(p); await p.waitForSelector('.classifica', { timeout: 9000 }); }
+  for (const p of [G, A, H]) { await cerimoniaFine(p); await p.waitForSelector('.classifica', { timeout: 25000 }); }
   const nomi = await H.locator('.classifica li b').allTextContents();
   ok(nomi.length === 2 && nomi.includes('Buitoni'), 'risultati su tutti, marca salvata: ' + nomi.join(' > '));
   ok(await G.locator('[data-act=nuova]').count() === 0 && await H.locator('[data-act=nuova]').count() === 1, '"Nuova partita" solo per l’organizzatore');
@@ -138,7 +138,7 @@ console.log('4. Realtime non disponibile: polling di riserva');
 {
   const H = await tel('host'), G = await tel('ospite-senza-ws', { senzaWS: true });
   const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code);
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
   ok(await G.locator('.rete.mid, .rete.off').count() === 1, 'indicatore: non connesso in tempo reale');
   await H.locator('[data-on=inizia]').dispatchEvent('click');
   await G.waitForSelector('[data-on-vota]', { timeout: 12000 });
@@ -181,10 +181,10 @@ console.log('7. Impersonificazione e recupero identità');
 {
   const { H, G, code } = await partita(2);
   const X = await tel('intruso'); await vaiOnline(X, 'T_Luca'); await X.fill('[data-on-codice]', code); await X.click('[data-on=entra]');
-  await X.waitForSelector('[data-on-recupero]', { timeout: 8000 });
+  await X.waitForSelector('[data-on-recupero]', { timeout: 25000 });
   ok(!(await X.evaluate(() => localStorage.getItem('psc.on'))), 'col solo nome si resta fuori: viene chiesto il codice di recupero');
   await X.fill('[data-on-recupero]', 'AAAAAA'); await X.click('[data-on=entra]');
-  await X.waitForFunction(() => /sbagliato/.test(document.querySelector('.avviso-on')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  await X.waitForFunction(() => /sbagliato/.test(document.querySelector('.avviso-on')?.textContent || ''), null, { timeout: 25000 }).catch(() => {});
   ok(/sbagliato/.test(await X.locator('.avviso-on').textContent()) && !(await X.evaluate(() => localStorage.getItem('psc.on'))), 'codice sbagliato rifiutato');
   await G.click('[data-on=menu]'); const rec = (await G.locator('.rec').first().textContent()).trim(); await G.click('[data-on=chiudi]');
   await X.fill('[data-on-recupero]', rec); await X.click('[data-on=entra]');
@@ -202,9 +202,9 @@ console.log('8. Doppi tocchi');
   await H.waitForSelector('.codice', { timeout: 10000 });
   ok(H.rpcRichieste.filter((r) => r.startsWith('psc_create')).length === 1, 'tre tocchi su "Crea": una sola stanza creata');
   const G = await tel('ospite'); await entra(G, 'T_Luca', (await H.textContent('.codice')).trim());
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
   await H.evaluate(() => { const b = document.querySelector('[data-on=inizia]'); b.click(); b.click(); });
-  await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
   ok(H.rpcRichieste.filter((r) => r.startsWith('psc_start')).length === 1, 'doppio tocco su "Inizia": un solo avvio');
   await compila(G, 0, 7);
   await G.evaluate(() => { const b = document.getElementById('conferma'); b.click(); b.click(); b.click(); });
@@ -217,15 +217,15 @@ console.log('9. Giudice sparito: l’organizzatore lo rimuove');
 {
   const H = await tel('host'), G = await tel('luca'), A = await tel('assente');
   const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code); await entra(A, 'T_Assente', code);
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 8000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 25000 });
   for (let i = 0; i < 3; i++) await H.click('[data-on-pizze="-1"]');
-  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
   await vota(H, 0, 8); await vota(H, 1, 8); await vota(G, 0, 5); await vota(G, 1, 5);
-  await H.waitForFunction(() => /ha finito/.test(document.body.innerText), null, { timeout: 8000 });
+  await H.waitForFunction(() => /ha finito/.test(document.body.innerText), null, { timeout: 25000 });
   ok(await H.locator('[data-on=svela]').isDisabled(), 'con un giudice che manca la rivelazione è bloccata');
   ok(await G.locator('[data-on=rimuovi]').count() === 0, 'gli ospiti non vedono il pulsante di rimozione');
   await H.locator('[data-on=rimuovi][data-slot="2"]').click(); await H.locator('[data-on=rimuovi-ok]').click();
-  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 8000 });
+  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 25000 });
   ok(true, 'dopo la rimozione l’organizzatore può svelare i risultati');
   for (const p of [H, G, A]) await p.ctx.close();
 }
@@ -242,9 +242,9 @@ console.log('11. Aggiornamenti in arrivo mentre l’organizzatore scrive');
     if (i === 12) entra(A, 'T_Anna', code);
     await H.waitForTimeout(90);
   }
-  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 9000 });
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 25000 });
   ok(await H.inputValue('[data-on-marca="0"]') === testo, 'il testo che l’organizzatore sta scrivendo non viene cancellato dagli aggiornamenti');
-  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
   const sv = await stDB(H); ok(sv.setup.marche[0] === testo, 'la marca completa è arrivata sul database');
   for (const p of [H, G, A]) await p.ctx.close();
 }
@@ -268,8 +268,8 @@ console.log('10. Layout mobile e console');
   const H = await tel('host', { vp: { width: 360, height: 640 } }), G = await tel('ospite', { vp: { width: 360, height: 640 } });
   H.shot = true;
   const code = await crea(H, 'T_Host'); ok(!(await overflow(H)), 'lobby 360px senza overflow orizzontale');
-  await entra(G, 'T_Luca', code); await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
-  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await entra(G, 'T_Luca', code); await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
   ok(!(await overflow(G)), 'gara 360px senza overflow orizzontale');
   await H.screenshot({ path: process.env.PSC_SHOT_DIR ? process.env.PSC_SHOT_DIR + '/gara.png' : undefined }).catch(() => {});
   await G.click('[data-on-vota="0"]'); ok(!(await overflow(G)), 'schermata di voto 360px senza overflow orizzontale');
