@@ -19,7 +19,7 @@ const ERR = {
 };
 
 let C = null; // contesto fornito da app.js: { $app, $dlg, $finale, toast, dialogo, chiudiDlg, setModo, topbar }
-const O = { sb: null, ch: null, sess: null, st: null, nome: '', bozza: {}, pizza: null, ceri: false, ceriVista: false, muto: false, caricando: false, offline: false, msg: '', timer: null, pending: null };
+const O = { live: false, sb: null, ch: null, sess: null, st: null, nome: '', bozza: {}, pizza: null, ceri: false, ceriVista: false, muto: false, caricando: false, offline: false, msg: '', timer: null, pending: null };
 let attiva = false;
 
 const leggi = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -46,12 +46,12 @@ async function refresh(forza = false) {
   O.pending = (async () => {
     try {
       const st = await rpc('psc_state', { p_code: O.sess.code, p_token: O.sess.token });
-      O.offline = false;
+      const eraOff = O.offline; O.offline = false; if (eraOff) render();
       if (forza || !O.st || st.rev !== O.st.rev) { const prima = O.st?.fase; O.st = st; dopoStato(prima); render(); }
       else if (O.caricando) { O.caricando = false; render(); }
     } catch (e) {
       if (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente') { C.toast(ERR[e.message]); esciStanza(); }
-      else { O.offline = true; if (!O.st) render(); }
+      else { const eraOn = !O.offline; O.offline = true; if (eraOn || !O.st) render(); }
     } finally { O.pending = null; }
   })();
   return O.pending;
@@ -62,14 +62,15 @@ async function collega() {
   if (!O.sess) return;
   try {
     const sb = await client();
-    O.ch = sb.channel('psc:' + O.sess.code).on('broadcast', { event: 'update' }, () => refresh()).subscribe();
+    O.ch = sb.channel('psc:' + O.sess.code).on('broadcast', { event: 'update' }, () => refresh())
+      .subscribe((stato) => { const v = stato === 'SUBSCRIBED'; if (v !== O.live) { O.live = v; render(); } });
   } catch { /* resta il polling */ }
   O.timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
 }
 function scollega() {
   clearInterval(O.timer); O.timer = null;
   if (O.ch && O.sb) { try { O.sb.removeChannel(O.ch); } catch { /* ok */ } }
-  O.ch = null;
+  O.ch = null; O.live = false;
 }
 
 /* ---------- Stato derivato ---------- */
@@ -99,7 +100,9 @@ const salvaBozza = () => scrivi(KEY_BOZZA, O.sess ? { code: O.sess.code, b: O.bo
 const barraModo = (attivo) => `<div class="modo" role="group" aria-label="Modalità di gioco">
   <button type="button" data-modo="locale" aria-pressed="${attivo === 'locale'}">Un telefono</button>
   <button type="button" data-modo="online" aria-pressed="${attivo === 'online'}">Più telefoni</button></div>`;
+const rete = () => O.offline ? ['off', 'Offline'] : O.live ? ['on', 'Connesso'] : ['mid', 'Connessione…'];
 const top = () => `<header class="top"><div class="marchio">${logoSVG(30)}<span>Pizza Surgelata<br>Championship</span></div>
+${O.sess ? `<span class="rete ${rete()[0]}" role="status">${rete()[1]}</span>` : ''}
 <button class="icona" data-on="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
 const msg = () => (O.msg ? `<p class="avviso-on" role="alert">${esc(O.msg)}</p>` : '') + (O.offline ? '<p class="avviso-on">Connessione assente: riprovo da solo.</p>' : '');
 
@@ -269,12 +272,18 @@ async function entra(code, creando) {
     await collega(); await refresh(true);
   } catch (e) { O.msg = testoErr(e); render(); }
 }
-let tSetup = null;
+let tSetup = null, inVolo = Promise.resolve();
+// Le modifiche a pizze e marche partono dopo 500 ms (si scrive a raffica); chi preme "Inizia" aspetta che l'ultima sia arrivata al server.
 function salvaSetup(immediato = false) {
   clearTimeout(tSetup);
-  const vai = async () => { try { await rpc('psc_set_setup', { p_code: O.sess.code, p_token: O.sess.token, p_setup: O.st.setup }); } catch (e) { O.msg = testoErr(e); render(); } };
-  if (immediato) vai(); else tSetup = setTimeout(vai, 500);
+  const vai = () => {
+    tSetup = null;
+    inVolo = inVolo.then(() => rpc('psc_set_setup', { p_code: O.sess.code, p_token: O.sess.token, p_setup: O.st.setup }));
+    return inVolo.catch((e) => { O.msg = testoErr(e); render(); });
+  };
+  if (immediato) return vai(); tSetup = setTimeout(vai, 500);
 }
+async function svuotaSetup() { if (tSetup) { clearTimeout(tSetup); salvaSetup(true); } await inVolo.catch(() => {}); }
 const setupTocca = (fn) => { if (!O.st || !orga() || O.st.fase !== 'lobby') return; fn(O.st.setup); O.st.setup.marche = Array.from({ length: O.st.setup.np }, (_, i) => O.st.setup.marche[i] || ''); salvaSetup(true); render(); };
 
 async function azione(a, el) {
@@ -292,7 +301,7 @@ async function azione(a, el) {
       try { await navigator.clipboard.writeText(`${testo}\n${link}`); C.toast('Invito copiato'); } catch { C.toast(`Codice: ${O.st.code}`); }
       break;
     }
-    case 'inizia': try { await rpc('psc_start', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
+    case 'inizia': try { await svuotaSetup(); await rpc('psc_start', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
     case 'indietro': O.pizza = null; render(); break;
     case 'conferma': {
       const p = O.pizza, v = O.bozza[p]; if (!completo(v)) return;
