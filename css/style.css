@@ -231,9 +231,10 @@ dialog[open] { animation: sale .2s ease-out; }
 .campo.gusto { margin: 10px 0 0; }
 
 /* Modalità "più telefoni" (js/online.js) */
-.modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 16px; background: var(--carbone); border: 1.5px solid var(--brace); }
-.modo button { min-height: 46px; border-radius: 12px; border: 0; background: transparent; font-weight: 700; color: var(--salvia); }
-.modo button[aria-pressed="true"] { background: var(--oro); color: #2b1608; }
+.modo { display: flex; justify-content: flex-start; gap: 2px; margin-top: 2px; }
+.modo button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: .85rem; color: #8a7762; border-radius: 10px; }
+.modo button + button::before { content: "·"; margin-right: 12px; color: var(--brace); pointer-events: none; }
+.modo button[aria-pressed="true"] { color: var(--salvia); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brace); }
 .stanza { display: grid; justify-items: center; gap: 6px; margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--carbone); border: 1.5px solid var(--brace); }
 .codice { font: 800 clamp(2.4rem, 14vw, 3.4rem)/1 var(--serif); letter-spacing: .18em; padding-left: .18em; color: var(--oro); }
 .codice-in { text-transform: uppercase; letter-spacing: .2em; text-align: center; font-weight: 800; }
