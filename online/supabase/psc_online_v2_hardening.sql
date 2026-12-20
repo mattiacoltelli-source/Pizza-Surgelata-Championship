@@ -105,7 +105,7 @@ begin
   me := psc._me(c, p_token);
   select * into r from psc.rooms where code = c;
   out := jsonb_build_object(
-    'code', c, 'fase', r.fase, 'setup', r.setup, 'spareggio', r.spareggio, 'rev', r.rev, 'me', me,
+    'proto', 2, 'code', c, 'fase', r.fase, 'setup', r.setup, 'spareggio', r.spareggio, 'rev', r.rev, 'me', me,
     'recovery', (select recovery from psc.judges where code = c and slot = me),
     'judges', (select coalesce(jsonb_agg(jsonb_build_object('slot', slot, 'nome', nome) order by slot), '[]') from psc.judges where code = c),
     'done', (select coalesce(jsonb_agg(jsonb_build_object('pizza', pizza, 'slot', slot)), '[]') from psc.votes where code = c),

@@ -87,7 +87,7 @@ async function leggiStato(forza) {
     segnaRete(true);
     if (O.st && st.rev < O.st.rev) return; // risposta più vecchia di quella già mostrata
     if (O.setupSporco && O.st) st.setup = O.st.setup; // modifiche dell'organizzatore non ancora salvate: non si cancellano
-    if (forza || !O.st || st.rev !== O.st.rev) { const prima = O.st?.fase; O.st = st; O.caricando = false; dopoStato(prima); render(); }
+    if (forza || !O.st || st.rev !== O.st.rev || (st.proto > PROTO) !== (O.st.proto > PROTO)) { const prima = O.st?.fase; O.st = st; O.caricando = false; dopoStato(prima); render(); }
     else if (O.caricando) { O.caricando = false; render(); }
   } catch (e) {
     if (e.definitivo && (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente')) { C.toast(ERR.non_autorizzato); esciStanza(); }
@@ -261,6 +261,19 @@ function vRis() {
 }
 
 /* ---------- Render ---------- */
+const PROTO = 2; // versione del protocollo online: se il database ne dichiara una più nuova, questa copia dell'app è vecchia
+function vVecchia() {
+  return `<div class="stanza"><h2>Serve l'aggiornamento</h2>
+  <p class="rete-riga">Questa partita usa una versione più nuova dell'app. Aggiorna per continuare: i voti già dati sono al sicuro.</p>
+  <button class="btn oro" data-on="aggiorna-app">AGGIORNA</button></div>`;
+}
+async function aggiornaApp() {
+  try {
+    const r = await navigator.serviceWorker?.getRegistration();
+    if (r) { await r.update(); (r.waiting || r.installing)?.postMessage?.('SKIP_WAITING'); }
+  } catch { /* si ricarica comunque */ }
+  setTimeout(() => location.reload(), 1500);
+}
 function render() {
   if (!attiva || !C) return;
   if (!C.$finale.hidden) return; // cerimonia in corso
@@ -268,6 +281,7 @@ function render() {
   let nome, html;
   if (!O.sess) { nome = 'home'; html = vHome(); }
   else if (!st) { nome = 'carico'; html = vCarico(); }
+  else if (st.proto > PROTO) { nome = 'vecchia'; html = vVecchia(); }
   else if (st.fase === 'lobby') {
     // l'organizzatore sta scrivendo: non si ridisegna la pagina, si aggiorna solo l'elenco dei giudici
     const a = document.activeElement;
@@ -420,6 +434,7 @@ async function azione(a, el) {
     case 'nuova': C.dialogo(`<h2>Nuova partita?</h2><p>Tutti i voti verranno cancellati e si torna alla stanza. Non si può annullare.</p>
       <div class="menu"><button class="btn" data-on="nuova-ok">Cancella e ricomincia</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
     case 'nuova-ok': C.chiudiDlg(); await lavora(null, async () => { await rpc('psc_reset', SESS()); await refresh(true); }); break;
+    case 'aggiorna-app': aggiornaApp(); break;
     case 'rimuovi': C.dialogo(`<h2>Rimuovere ${esc(el.dataset.nome)}?</h2><p>Esce dalla stanza e i suoi voti vengono cancellati. Per rientrare servirà il suo codice di recupero.</p>
       <div class="menu"><button class="btn" data-on="rimuovi-ok" data-slot="${esc(el.dataset.slot)}">Rimuovi</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
     case 'rimuovi-ok': { const slot = +el.dataset.slot; C.chiudiDlg(); await lavora(null, async () => { await rpc('psc_remove', { ...SESS(), p_slot: slot }); await refresh(true); }); break; }

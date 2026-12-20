@@ -249,6 +249,20 @@ console.log('11. Aggiornamenti in arrivo mentre l’organizzatore scrive');
   for (const p of [H, G, A]) await p.ctx.close();
 }
 
+console.log('9b. App più vecchia del protocollo del database');
+{
+  const { H, G } = await partita(2);
+  await G.route(/rpc\/psc_state/, async (route) => {
+    const r = await route.fetch(); const j = await r.json(); j.proto = 99;
+    await route.fulfill({ response: r, json: j });
+  });
+  await G.evaluate(() => window.dispatchEvent(new Event('online')));
+  await G.waitForSelector('[data-on=aggiorna-app]', { timeout: 15000 });
+  ok(/Serve l'aggiornamento/.test(await G.locator('body').innerText()), 'protocollo più nuovo del client: appare «Serve l\'aggiornamento»');
+  await G.unroute(/rpc\/psc_state/);
+  for (const p of [H, G]) await p.ctx.close();
+}
+
 console.log('10. Layout mobile e console');
 {
   const H = await tel('host', { vp: { width: 360, height: 640 } }), G = await tel('ospite', { vp: { width: 360, height: 640 } });
