@@ -5,7 +5,9 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const { chromium } = createRequire(import.meta.url)('playwright');
+const req = createRequire(import.meta.url);
+const { chromium } = req('playwright');
+let jsQR; try { jsQR = req('jsqr'); } catch { try { jsQR = req(join(process.env.JSQR_DIR || '', 'jsqr')); } catch { console.error('jsqr non trovato: npm i --no-save jsqr'); process.exit(2); } }
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
 const srv = createServer(async (req, res) => {
@@ -274,6 +276,47 @@ console.log('10. Layout mobile e console');
   await H.screenshot({ path: process.env.PSC_SHOT_DIR ? process.env.PSC_SHOT_DIR + '/gara.png' : undefined }).catch(() => {});
   await G.click('[data-on-vota="0"]'); ok(!(await overflow(G)), 'schermata di voto 360px senza overflow orizzontale');
   ok(![H, G].some((p) => p.errs.length), 'nessun errore JavaScript ' + [H, G].flatMap((p) => p.errs).join('|'));
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('12. Invito: link e QR code');
+{
+  const H = await tel('host', { vp: { width: 360, height: 640 } }), G = await tel('ospite', { vp: { width: 360, height: 640 } });
+  await H.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
+  const code = await crea(H, 'T_Host');
+  const bt = async (sel) => (await H.locator(sel).first().textContent()).trim();
+  ok(await bt('[data-on=invita]') === 'Condividi link' && await bt('[data-on=copia-link]') === 'Copia link', 'pulsanti «Condividi link» e «Copia link» presenti');
+  const w = async (sel) => (await H.locator(sel).first().boundingBox());
+  const [bi, bq] = [await w('[data-on=invita]'), await w('[data-on=mostra-qr]')];
+  ok(bi.height > bq.height && bi.height >= 44 && bq.height >= 44, '«Condividi link» è un pulsante pieno, il QR una riga di testo; tocchi ≥ 44px (' + Math.round(bi.height) + ' / ' + Math.round(bq.height) + ')');
+  ok((await bt('[data-on=mostra-qr]')) === 'Oppure mostra QR code', 'azione discreta «Oppure mostra QR code»');
+  ok(!(await overflow(H)), 'lobby 360px senza overflow con i nuovi pulsanti');
+  const link = await H.locator('[data-on=invita]').getAttribute('data-link');
+  await H.locator('[data-on=copia-link]').dispatchEvent('click');
+  const copiato = await H.evaluate(() => navigator.clipboard.readText()).catch(() => null);
+  ok(copiato === null || copiato === link, 'Copia link mette negli appunti esattamente il link');
+  await H.locator('[data-on=mostra-qr]').dispatchEvent('click');
+  await H.waitForSelector('dialog[open] svg.qr');
+  const box = await H.locator('dialog[open] .qr-box').boundingBox();
+  ok(box.width <= 360 && box.width >= 200 && !(await overflow(H)), 'QR visibile e leggibile a 360px senza overflow (' + Math.round(box.width) + 'px)');
+  const img = await H.evaluate(async () => {
+    const svg = document.querySelector('dialog[open] svg.qr'); const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)], { type: 'image/svg+xml' }));
+    const im = new Image(); im.src = url; await im.decode(); const c = document.createElement('canvas'); c.width = c.height = 600;
+    const x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(im, 0, 0, 600, 600); return Array.from(x.getImageData(0, 0, 600, 600).data);
+  });
+  const letto = jsQR(new Uint8ClampedArray(img), 600, 600)?.data;
+  ok(letto === link, 'il QR decodificato è identico al link di invito');
+  ok(new URL(letto).searchParams.get('stanza') === code, 'il QR contiene il codice della stanza corretta');
+  await H.locator('dialog[open] [data-on=chiudi]').dispatchEvent('click');
+  await H.waitForFunction(() => !document.querySelector('dialog[open]'));
+  ok(await H.locator('#lista-giudici').count() === 1 && (await H.locator('.codice').textContent()).trim() === code, 'chiuso il QR si torna alla lobby, stessa stanza');
+  await G.goto(letto); await G.click('[data-modo=online]').catch(() => {});
+  await G.waitForSelector('[data-on-nome]'); ok((await G.inputValue('[data-on-codice]')) === code, 'aprendo l\'URL del QR il codice è già inserito');
+  await G.fill('[data-on-nome]', 'T_Luca'); await G.click('[data-on=entra]'); await G.waitForSelector('.codice');
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
+  ok(true, 'un ospite entra nella stanza dall\'URL del QR');
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
+  ok(true, 'la partita prosegue normalmente dopo aver usato il QR');
   for (const p of [H, G]) await p.ctx.close();
 }
 

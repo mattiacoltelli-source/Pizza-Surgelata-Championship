@@ -182,7 +182,9 @@ function vLobby() {
   const link = `${location.origin}${location.pathname}?stanza=${st.code}`;
   return `<section class="view">${top()}
   <div class="stanza"><span class="piccolo-testo">Codice della stanza</span><b class="codice" aria-label="Codice ${st.code.split('').join(' ')}">${st.code}</b>
-    <button class="btn tenue piccolo" data-on="invita" data-link="${esc(link)}">Invita gli amici</button></div>
+    <div class="invito"><button class="btn oro piccolo" data-on="invita" data-link="${esc(link)}">Condividi link</button>
+      <button class="btn tenue piccolo" data-on="copia-link" data-link="${esc(link)}">Copia link</button></div>
+    <button type="button" class="link-qr" data-on="mostra-qr" data-link="${esc(link)}">Oppure mostra QR code</button></div>
   ${msg()}
   ${st.recovery ? `<p class="nota">Il tuo codice di recupero: <b class="rec">${esc(st.recovery)}</b>. Serve per rientrare da un altro telefono.</p>` : ''}
   <div class="gruppo"><h2>Giudici in stanza (<span id="n-giud">${st.judges.length}</span>)</h2><ul class="giudici" id="lista-giudici">${listaGiudici()}</ul></div>
@@ -393,7 +395,7 @@ async function azione(a, el) {
     case 'esci-stanza': C.chiudiDlg(); esciStanza(); break;
     case 'crea': await lavora(el, () => entra(null, true)); break;
     case 'entra': {
-      const c = O.codiceIn.trim().toUpperCase();
+      const c = (O.codiceIn || C.$app.querySelector('[data-on-codice]')?.value || '').trim().toUpperCase(); // il codice può venire precompilato dal link (?stanza=) senza che nessuno abbia digitato
       if (c.length < 4) { O.msg = 'Scrivi il codice della stanza.'; return render(); }
       await lavora(el, () => entra(c, false)); break;
     }
@@ -401,6 +403,21 @@ async function azione(a, el) {
       const link = el.dataset.link, testo = `Entra nella mia partita di Pizza Surgelata Championship! Codice: ${O.st.code}`;
       try { if (navigator.share) { await navigator.share({ title: 'Pizza Surgelata Championship', text: testo, url: link }); break; } } catch (e) { if (e.name === 'AbortError') break; }
       try { await navigator.clipboard.writeText(`${testo}\n${link}`); C.toast('Invito copiato'); } catch { C.toast(`Codice: ${O.st.code}`); }
+      break;
+    }
+    case 'copia-link': {
+      try { await navigator.clipboard.writeText(el.dataset.link); C.toast('Link copiato'); } catch { C.toast(`Codice: ${O.st.code}`); }
+      break;
+    }
+    case 'mostra-qr': {
+      const link = el.dataset.link, codice = O.st.code;
+      try {
+        const { qrSvg } = await import('./qr.js');
+        C.dialogo(`<h2>QR code della partita</h2><p>Chi lo inquadra con la fotocamera entra nella stanza ${esc(codice)}.</p>
+          <div class="qr-box">${qrSvg(link, { etichetta: 'QR code per entrare nella stanza ' + codice })}</div>
+          <p class="qr-link">${esc(link)}</p>
+          <div class="menu"><button class="btn tenue" data-on="chiudi">Chiudi</button></div>`);
+      } catch { C.toast('QR non disponibile: usa il link'); }
       break;
     }
     case 'inizia': await lavora(el, async () => {
