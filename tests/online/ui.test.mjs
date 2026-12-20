@@ -1,0 +1,270 @@
+// Test browser (Playwright) della modalità "Più telefoni" contro il database vero, con stanze di prova "T_...".
+// Uso: node tests/online/ui.test.mjs   (avvia da solo un server statico locale; serve Playwright installato)
+import { createRequire } from 'node:module';
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { extname, join, normalize, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
+const { chromium } = createRequire(import.meta.url)('playwright');
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp3': 'audio/mpeg', '.woff2': 'font/woff2' };
+const srv = createServer(async (req, res) => {
+  try { let p = normalize(decodeURIComponent(req.url.split('?')[0])); if (p.endsWith('/')) p += 'index.html';
+    const b = await readFile(join(ROOT, p)); res.writeHead(200, { 'content-type': MIME[extname(p)] || 'application/octet-stream' }); res.end(b);
+  } catch { res.writeHead(404); res.end(); }
+}).listen(0);
+const URL0 = `http://localhost:${srv.address().port}/index.html`;
+const SB = 'https://quwkqaovjxczuahjcmmh.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_1FWxC_BAnvblEtpTdUXrEg_iLKZDb6d';
+
+let fail = 0;
+const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fail++; };
+const browser = await chromium.launch();
+const tutti = [];
+const diagnostica = async (e) => {
+  console.error('\nERRORE:', e.message.split('\n')[0]);
+  for (const p of tutti) { try { console.error(` - ${p.nome}: vista=${await p.evaluate(() => document.getElementById('app')?.dataset.on)} msg="${await p.evaluate(() => document.querySelector('.avviso-on')?.textContent || '')}" richieste_fallite=${JSON.stringify(p.fails)}`); } catch { /* pagina chiusa */ } }
+  process.exit(1);
+};
+process.on('uncaughtException', diagnostica); process.on('unhandledRejection', diagnostica);
+async function tel(nome, { vp = { width: 390, height: 844 }, senzaWS = false, storage } = {}) {
+  const ctx = await browser.newContext({ viewport: vp, serviceWorkers: 'block', storageState: storage });
+  const p = await ctx.newPage(); p.errs = []; p.nome = nome; p.ctx = ctx; p.rpcRichieste = []; p.fails = []; p.t0 = Date.now();
+  p.on('pageerror', (e) => p.errs.push(e.message));
+  p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::|Failed to fetch/.test(m.text())) p.errs.push(m.text()); });
+  p.on('request', (r) => { if (r.url().includes('/rpc/psc_')) p.rpcRichieste.push(r.url().split('/rpc/')[1]); });
+  p.on('requestfailed', (r) => { if (r.url().includes('supabase')) p.fails.push(`${((Date.now() - p.t0) / 1000).toFixed(1)}s ${r.url().split('supabase.co')[1].slice(0, 40)} ${r.failure()?.errorText}`); });
+  p.on('response', (r) => { if (r.url().includes('/rpc/psc_') && r.status() >= 500) p.fails.push(`${((Date.now() - p.t0) / 1000).toFixed(1)}s ${r.status()} ${r.url().split('/rpc/')[1]}`); });
+  if (senzaWS) await p.addInitScript(() => { window.WebSocket = class { constructor() { throw new Error('websocket bloccato dal test'); } }; });
+  tutti.push(p); return p;
+}
+const vaiOnline = async (p, nome) => { await p.goto(URL0); await p.click('[data-modo=online]'); await p.waitForSelector('[data-on-nome]'); await p.fill('[data-on-nome]', nome); };
+const crea = async (p, nome) => { await vaiOnline(p, nome); await p.click('[data-on=crea]'); await p.waitForSelector('.codice'); return (await p.textContent('.codice')).trim(); };
+const entra = async (p, nome, code) => { await vaiOnline(p, nome); await p.fill('[data-on-codice]', code); await p.click('[data-on=entra]'); await p.waitForSelector('.codice'); };
+const sess = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('psc.on')));
+const stDB = async (p) => { const s = await sess(p); const r = await fetch(SB + 'psc_state', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ p_code: s.code, p_token: s.token }) }); return r.json(); };
+const nGiud = (p) => p.locator('#lista-giudici li').count();
+const compila = async (p, pizza, val) => { await p.click(`[data-on-vota="${pizza}"]`); for (let k = 0; k < 9; k++) await p.click(`[data-c="${k}"][data-v="${val}"]`); };
+const salva = async (p) => { await p.click('#conferma'); };
+const vota = async (p, pizza, val) => { await compila(p, pizza, val); await salva(p); await p.waitForSelector('[data-on-vota]'); };
+const cerimoniaFine = async (p) => { await p.waitForSelector('#c-b-esci', { timeout: 10000 }); await p.locator('#c-b-esci').dispatchEvent('click'); };
+const overflow = (p) => p.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1);
+async function partita(np = 2) { // host + 1 ospite in gara
+  const H = await tel('host'), G = await tel('ospite');
+  const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  for (let i = 5; i > np; i--) await H.click('[data-on-pizze="-1"]');
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 }); await H.waitForSelector('[data-on-vota]');
+  return { H, G, code };
+}
+
+console.log('1. Partita completa a 3 telefoni');
+{
+  const H = await tel('host'), G = await tel('luca'), A = await tel('anna');
+  const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code); await entra(A, 'T_Anna', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 8000 });
+  ok(await H.locator('.rete.on').count() === 1 || await H.locator('.rete').count() === 1, 'indicatore di connessione visibile');
+  for (let i = 0; i < 3; i++) await H.click('[data-on-pizze="-1"]');
+  await H.fill('[data-on-marca="0"]', 'Buitoni');
+  await H.locator('[data-on=inizia]').dispatchEvent('click');
+  for (const p of [G, A]) await p.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await vota(H, 0, 8); await vota(H, 1, 8);
+  ok(await G.locator('.giudici li.fatto').count() === 1, 'gli altri vedono chi ha finito (senza punteggi)');
+  const testoG = await G.locator('body').innerText();
+  ok(!/\b72\b|\b8\b.*\b8\b.*\b8\b/.test(testoG) && !/Il tuo voto: 72/.test(testoG), 'nessun punteggio altrui visibile prima della rivelazione');
+  await vota(G, 0, 5); await vota(G, 1, 9); await vota(A, 0, 6); await vota(A, 1, 7);
+  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 9000 });
+  await H.locator('[data-on=svela]').dispatchEvent('click');
+  for (const p of [G, A]) await p.waitForFunction(() => !document.getElementById('finale').hidden, null, { timeout: 9000 });
+  ok(true, 'la cerimonia parte su tutti i telefoni');
+  for (const p of [G, A, H]) { await cerimoniaFine(p); await p.waitForSelector('.classifica', { timeout: 9000 }); }
+  const nomi = await H.locator('.classifica li b').allTextContents();
+  ok(nomi.length === 2 && nomi.includes('Buitoni'), 'risultati su tutti, marca salvata: ' + nomi.join(' > '));
+  ok(await G.locator('[data-act=nuova]').count() === 0 && await H.locator('[data-act=nuova]').count() === 1, '"Nuova partita" solo per l’organizzatore');
+  ok(![H, G, A].some((p) => p.errs.length), 'nessun errore in console ' + [H, G, A].flatMap((p) => p.errs).join('|'));
+  for (const p of [H, G, A]) await p.ctx.close();
+}
+
+console.log('2. Rete interrotta durante il salvataggio del voto');
+{
+  const { H, G } = await partita(2);
+  await compila(G, 0, 7);
+  await G.ctx.setOffline(true);
+  await G.locator('#conferma').dispatchEvent('click');
+  await G.waitForSelector('.rete.off', { timeout: 15000 }).catch(() => {});
+  await G.waitForTimeout(2500);
+  const prima = await stDB(G);
+  ok(prima.mine.length === 0, 'offline: il voto NON risulta salvato sul database');
+  ok(await G.locator('#conferma').count() === 1, 'offline: resta la schermata di voto con la bozza (non si avanza)');
+  ok(await G.locator('.scala button[aria-pressed=true]').count() === 9, 'offline: la bozza è intatta');
+  await G.ctx.setOffline(false);
+  await G.waitForTimeout(300);
+  await G.locator('#conferma').dispatchEvent('click');
+  await G.waitForSelector('[data-on-vota]', { timeout: 15000 });
+  const dopo = await stDB(G);
+  ok(dopo.mine.length === 1 && dopo.mine[0].v.every((x) => x === 7), 'tornata la rete: voto salvato una volta sola');
+  ok(await G.locator('.voce-pizza.fatta').count() === 1, 'la schermata mostra "salvato" solo dopo la conferma del database');
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('3. Risposta persa (la richiesta arriva, la risposta no)');
+{
+  const { H, G } = await partita(2);
+  let n = 0;
+  await G.route(/rpc\/psc_vote/, async (route) => { if (n++ === 0) { await route.fetch(); await route.abort('connectionreset'); } else await route.continue(); });
+  await compila(G, 1, 6); await G.locator('#conferma').dispatchEvent('click');
+  await G.waitForSelector('[data-on-vota]', { timeout: 15000 });
+  const s = await stDB(G);
+  ok(s.mine.length === 1 && s.done.filter((d) => d.slot === 1).length === 1, 'risposta persa: il voto è salvato UNA volta, senza duplicati');
+  ok(await G.locator('.voce-pizza.fatta').count() === 1, 'e l’app lo mostra salvato');
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('3b. Errore transitorio del database (timeout di istruzione)');
+{
+  const { H, G } = await partita(2);
+  let n = 0;
+  await G.route(/rpc\/psc_vote/, async (route) => {
+    if (n++ < 2) await route.fulfill({ status: 500, contentType: 'application/json', body: JSON.stringify({ code: '57014', message: 'canceling statement due to statement timeout' }) });
+    else await route.continue();
+  });
+  await compila(G, 0, 7); await G.locator('#conferma').dispatchEvent('click');
+  await G.waitForSelector('[data-on-vota]', { timeout: 20000 });
+  const s = await stDB(G);
+  ok(n >= 3 && s.mine.length === 1, `due timeout del database di fila: l'app ritenta da sola e il voto viene salvato (${n} tentativi)`);
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('4. Realtime non disponibile: polling di riserva');
+{
+  const H = await tel('host'), G = await tel('ospite-senza-ws', { senzaWS: true });
+  const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  ok(await G.locator('.rete.mid, .rete.off').count() === 1, 'indicatore: non connesso in tempo reale');
+  await H.locator('[data-on=inizia]').dispatchEvent('click');
+  await G.waitForSelector('[data-on-vota]', { timeout: 12000 });
+  ok(true, 'senza realtime l’ospite vede comunque l’inizio gara (polling)');
+  ok(!G.errs.length, 'nessun errore in console ' + G.errs.join('|'));
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('5. Refresh, chiusura e riapertura, rientro');
+{
+  const { H, G, code } = await partita(2);
+  await vota(G, 0, 4); await compila(G, 1, 3);
+  await G.reload(); await G.waitForSelector('[data-on-vota]', { timeout: 10000 });
+  ok(await G.locator('.voce-pizza.fatta').count() === 1, 'ricarico la pagina: voto già confermato ancora lì');
+  await G.click('[data-on-vota="1"]'); ok(await G.locator('.scala button[aria-pressed=true]').count() === 9, 'ricarico la pagina: bozza non confermata ripresa');
+  await G.click('[data-on=indietro]');
+  const stato = await G.ctx.storageState(); await G.ctx.close();
+  const G2 = await tel('riaperto', { storage: stato }); await G2.goto(URL0);
+  await G2.waitForSelector('[data-on-vota]', { timeout: 10000 });
+  ok((await sess(G2)).code === code && await G2.locator('.voce-pizza.fatta').count() === 1, 'chiusura e riapertura del browser: stessa stanza, stesso stato');
+  await H.reload(); await H.waitForSelector('[data-on-vota]', { timeout: 10000 });
+  ok(await H.locator('.giudici li').count() === 2, 'rientro dell’organizzatore: stanza e giudici al loro posto');
+  for (const p of [H, G2]) await p.ctx.close();
+}
+
+console.log('6. Telefono sospeso e poi di nuovo online');
+{
+  const { H, G } = await partita(2);
+  await G.ctx.setOffline(true); await G.waitForSelector('.rete.off', { timeout: 6000 }).catch(() => {});
+  await vota(H, 0, 8);
+  await G.ctx.setOffline(false);
+  await G.evaluate(() => window.dispatchEvent(new Event('online')));
+  await G.waitForFunction(() => document.querySelectorAll('.giudici li.g0 small').length > 0 && /1\/2/.test(document.querySelector('.giudici li.g0')?.textContent || ''), null, { timeout: 6000 })
+    .then(() => ok(true, 'al ritorno online lo stato si aggiorna da solo, senza ricaricare'), () => ok(false, 'al ritorno online lo stato si aggiorna da solo'));
+  await G.waitForSelector('.rete.on, .rete.mid', { timeout: 6000 });
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('7. Impersonificazione e recupero identità');
+{
+  const { H, G, code } = await partita(2);
+  const X = await tel('intruso'); await vaiOnline(X, 'T_Luca'); await X.fill('[data-on-codice]', code); await X.click('[data-on=entra]');
+  await X.waitForSelector('[data-on-recupero]', { timeout: 8000 });
+  ok(!(await X.evaluate(() => localStorage.getItem('psc.on'))), 'col solo nome si resta fuori: viene chiesto il codice di recupero');
+  await X.fill('[data-on-recupero]', 'AAAAAA'); await X.click('[data-on=entra]');
+  await X.waitForFunction(() => /sbagliato/.test(document.querySelector('.avviso-on')?.textContent || ''), null, { timeout: 8000 }).catch(() => {});
+  ok(/sbagliato/.test(await X.locator('.avviso-on').textContent()) && !(await X.evaluate(() => localStorage.getItem('psc.on'))), 'codice sbagliato rifiutato');
+  await G.click('[data-on=menu]'); const rec = (await G.locator('.rec').first().textContent()).trim(); await G.click('[data-on=chiudi]');
+  await X.fill('[data-on-recupero]', rec); await X.click('[data-on=entra]');
+  await X.waitForSelector('[data-on-vota]', { timeout: 10000 });
+  ok(true, 'col codice giusto si rientra nel proprio posto, da un altro telefono');
+  await G.waitForFunction(() => !document.querySelector('[data-on-vota]'), null, { timeout: 14000 });
+  ok(true, 'il vecchio telefono perde l’accesso');
+  for (const p of [H, G, X]) await p.ctx.close();
+}
+
+console.log('8. Doppi tocchi');
+{
+  const H = await tel('host'); await vaiOnline(H, 'T_Host');
+  await H.evaluate(() => { const b = document.querySelector('[data-on=crea]'); b.click(); b.click(); b.click(); });
+  await H.waitForSelector('.codice', { timeout: 10000 });
+  ok(H.rpcRichieste.filter((r) => r.startsWith('psc_create')).length === 1, 'tre tocchi su "Crea": una sola stanza creata');
+  const G = await tel('ospite'); await entra(G, 'T_Luca', (await H.textContent('.codice')).trim());
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  await H.evaluate(() => { const b = document.querySelector('[data-on=inizia]'); b.click(); b.click(); });
+  await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  ok(H.rpcRichieste.filter((r) => r.startsWith('psc_start')).length === 1, 'doppio tocco su "Inizia": un solo avvio');
+  await compila(G, 0, 7);
+  await G.evaluate(() => { const b = document.getElementById('conferma'); b.click(); b.click(); b.click(); });
+  await G.waitForSelector('[data-on-vota]', { timeout: 10000 });
+  ok(G.rpcRichieste.filter((r) => r.startsWith('psc_vote')).length === 1, 'doppio tocco su "Conferma": un solo invio');
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('9. Giudice sparito: l’organizzatore lo rimuove');
+{
+  const H = await tel('host'), G = await tel('luca'), A = await tel('assente');
+  const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code); await entra(A, 'T_Assente', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 8000 });
+  for (let i = 0; i < 3; i++) await H.click('[data-on-pizze="-1"]');
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  await vota(H, 0, 8); await vota(H, 1, 8); await vota(G, 0, 5); await vota(G, 1, 5);
+  await H.waitForFunction(() => /ha finito/.test(document.body.innerText), null, { timeout: 8000 });
+  ok(await H.locator('[data-on=svela]').isDisabled(), 'con un giudice che manca la rivelazione è bloccata');
+  ok(await G.locator('[data-on=rimuovi]').count() === 0, 'gli ospiti non vedono il pulsante di rimozione');
+  await H.locator('[data-on=rimuovi][data-slot="2"]').click(); await H.locator('[data-on=rimuovi-ok]').click();
+  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 8000 });
+  ok(true, 'dopo la rimozione l’organizzatore può svelare i risultati');
+  for (const p of [H, G, A]) await p.ctx.close();
+}
+
+console.log('11. Aggiornamenti in arrivo mentre l’organizzatore scrive');
+{
+  const H = await tel('host'), G = await tel('ospite'), A = await tel('ospite2');
+  const code = await crea(H, 'T_Host');
+  await H.focus('[data-on-marca="0"]');
+  const testo = 'Buitoni Gustorotondo';
+  for (let i = 0; i < testo.length; i++) {
+    await H.keyboard.type(testo[i]);
+    if (i === 5) entra(G, 'T_Luca', code); // un ospite entra a metà scrittura: arriva un aggiornamento dal server
+    if (i === 12) entra(A, 'T_Anna', code);
+    await H.waitForTimeout(90);
+  }
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 3, null, { timeout: 9000 });
+  ok(await H.inputValue('[data-on-marca="0"]') === testo, 'il testo che l’organizzatore sta scrivendo non viene cancellato dagli aggiornamenti');
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  const sv = await stDB(H); ok(sv.setup.marche[0] === testo, 'la marca completa è arrivata sul database');
+  for (const p of [H, G, A]) await p.ctx.close();
+}
+
+console.log('10. Layout mobile e console');
+{
+  const H = await tel('host', { vp: { width: 360, height: 640 } }), G = await tel('ospite', { vp: { width: 360, height: 640 } });
+  H.shot = true;
+  const code = await crea(H, 'T_Host'); ok(!(await overflow(H)), 'lobby 360px senza overflow orizzontale');
+  await entra(G, 'T_Luca', code); await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 8000 });
+  await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 9000 });
+  ok(!(await overflow(G)), 'gara 360px senza overflow orizzontale');
+  await H.screenshot({ path: process.env.PSC_SHOT_DIR ? process.env.PSC_SHOT_DIR + '/gara.png' : undefined }).catch(() => {});
+  await G.click('[data-on-vota="0"]'); ok(!(await overflow(G)), 'schermata di voto 360px senza overflow orizzontale');
+  ok(![H, G].some((p) => p.errs.length), 'nessun errore JavaScript ' + [H, G].flatMap((p) => p.errs).join('|'));
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+const errTot = tutti.flatMap((p) => p.errs);
+ok(errTot.length === 0, 'nessun errore JavaScript in tutti i test ' + errTot.slice(0, 3).join('|'));
+await browser.close(); srv.close();
+console.log(fail ? `\n${fail} controlli FALLITI` : '\nTutti i controlli browser passati');
+process.exit(fail ? 1 : 0);

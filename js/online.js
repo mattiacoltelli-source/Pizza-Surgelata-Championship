@@ -13,13 +13,17 @@ const SUPABASE_KEY = 'sb_publishable_1FWxC_BAnvblEtpTdUXrEg_iLKZDb6d'; // chiave
 const KEY_SESS = 'psc.on', KEY_NOME = 'psc.nome', KEY_BOZZA = 'psc.on.bozza';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ERR = {
-  stanza_inesistente: 'Stanza non trovata: controlla il codice.', partita_iniziata: 'La partita è già iniziata. Per rientrare usa lo stesso nome di prima.',
+  stanza_inesistente: 'Stanza non trovata: controlla il codice.', partita_iniziata: 'La partita è già iniziata. Per rientrare usa il tuo nome e il codice di recupero.',
   stanza_piena: 'La stanza è piena (8 giudici).', nome_mancante: 'Scrivi il tuo nome.', servono_due_giudici: 'Servono almeno due giudici.',
-  mancano_voti: 'Mancano ancora dei voti.', non_autorizzato: 'Sessione non più valida: rientra nella stanza.', solo_organizzatore: 'Può farlo solo l’organizzatore.',
+  mancano_voti: 'Mancano ancora dei voti.', non_autorizzato: 'Non sei più in questa stanza (rimosso dall’organizzatore o stanza chiusa).', solo_organizzatore: 'Può farlo solo l’organizzatore.',
+  nome_gia_usato: 'Questo nome è già in stanza. Se sei tu, scrivi il tuo codice di recupero.', recupero_errato: 'Codice di recupero sbagliato.',
+  troppi_tentativi: 'Troppi tentativi: riprova tra 15 minuti.', server_pieno: 'Il servizio è pieno, riprova più tardi.',
+  voto_non_consentito: 'I voti sono chiusi.', partita_non_pronta: 'La partita non è ancora pronta.', partita_non_iniziata: 'La partita non è ancora iniziata.',
+  voti_non_validi: 'Voto non valido.', non_confermato: 'Il voto non risulta ancora salvato: riprova.', setup_non_salvato: 'Non riesco a salvare pizze e marche: controlla la connessione e riprova.', pizza_non_valida: 'Pizza non valida.', slot_non_valido: 'Giudice non valido.', partita_non_modificabile: 'Ora non si può più modificare.',
 };
 
 let C = null; // contesto fornito da app.js: { $app, $dlg, $finale, toast, dialogo, chiudiDlg, setModo, topbar }
-const O = { live: false, sb: null, ch: null, sess: null, st: null, nome: '', bozza: {}, pizza: null, ceri: false, ceriVista: false, muto: false, caricando: false, offline: false, msg: '', timer: null, pending: null };
+const O = { live: false, sb: null, ch: null, sess: null, st: null, nome: '', bozza: {}, pizza: null, ceri: false, ceriVista: false, muto: false, caricando: false, offline: false, msg: '', timer: null, inRefresh: null, again: false, tent: null, chiediRecupero: false, setupSporco: 0, codiceIn: '', recIn: '' };
 let attiva = false;
 
 const leggi = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
@@ -32,45 +36,88 @@ async function client() {
   O.sb = createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
   return O.sb;
 }
-async function rpc(fn, args) {
-  const sb = await client();
-  const { data, error } = await sb.rpc(fn, args);
-  if (error) throw new Error(error.message);
-  return data;
-}
-const testoErr = (e) => ERR[e.message] || (navigator.onLine === false ? 'Sei offline.' : 'Qualcosa non ha funzionato. Riprova.');
-
-async function refresh(forza = false) {
-  if (!O.sess) return;
-  if (O.pending) return O.pending;
-  O.pending = (async () => {
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : ([1e7] + -1e3 + -4e3 + -8e3 + -1e11).replace(/[018]/g, (c) => (c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (c / 4)))).toString(16)));
+// Chiamata al database con timeout e ripetizione. Si ripete SOLO se non è arrivata una risposta del server (rete, timeout):
+// tutte le funzioni psc_* sono ripetibili senza effetti doppi (voto = upsert, create/join usano un token scelto dal client).
+// Una risposta applicativa del database (vedi sotto) è definitiva e non si ripete.
+async function rpc(fn, args, { tentativi = 4, timeout = 10000 } = {}) {
+  let ultimo;
+  for (let i = 0; i < tentativi; i++) {
     try {
-      const st = await rpc('psc_state', { p_code: O.sess.code, p_token: O.sess.token });
-      const eraOff = O.offline; O.offline = false; if (eraOff) render();
-      if (forza || !O.st || st.rev !== O.st.rev) { const prima = O.st?.fase; O.st = st; dopoStato(prima); render(); }
-      else if (O.caricando) { O.caricando = false; render(); }
+      const sb = await client();
+      const ctl = new AbortController(), t = setTimeout(() => ctl.abort(), timeout);
+      let res;
+      try { res = await sb.rpc(fn, args).abortSignal(ctl.signal); } finally { clearTimeout(t); }
+      if (res.error) {
+        const e = new Error(res.error.message); e.code = res.error.code;
+        // Definitivo = risposta applicativa del database (nostre eccezioni P0001, dati non validi 22/23/42). Tutto il resto è
+        // transitorio e si ripete: timeout di istruzione 57014, blocchi 55P03/40P01, connessioni 08/53/57P, errori PGRST, 5xx.
+        e.definitivo = res.error.code === 'P0001' || /^(22|23|42)/.test(res.error.code || '') || !!ERR[res.error.message];
+        throw e;
+      }
+      return res.data;
     } catch (e) {
-      if (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente') { C.toast(ERR[e.message]); esciStanza(); }
-      else { const eraOn = !O.offline; O.offline = true; if (eraOn || !O.st) render(); }
-    } finally { O.pending = null; }
-  })();
-  return O.pending;
+      ultimo = e; if (e.definitivo) throw e;
+      if (i < tentativi - 1) await sleep(500 * 2 ** i);
+    }
+  }
+  const err = new Error('rete'); err.rete = true; err.causa = ultimo; throw err;
 }
+const testoErr = (e) => ERR[e.message] || (e.rete || navigator.onLine === false ? 'Connessione assente: riprova tra poco.' : 'Qualcosa non ha funzionato. Riprova.');
+
+function segnaRete(ok) { if (ok === !O.offline) return; O.offline = !ok; render(); }
+
+// Un solo aggiornamento alla volta; se ne arriva un altro mentre il primo è in corso se ne fa subito un secondo
+// (il primo potrebbe essere partito prima della modifica). Fonte di verità: sempre e solo il database.
+function refresh(forza = false) {
+  if (!O.sess) return Promise.resolve();
+  if (O.inRefresh) { O.again = true; return O.inRefresh; }
+  O.inRefresh = (async () => {
+    try { let f = forza; do { O.again = false; await leggiStato(f); f = false; } while (O.again && O.sess); }
+    finally { O.inRefresh = null; }
+  })();
+  return O.inRefresh;
+}
+async function leggiStato(forza) {
+  const sess = O.sess; if (!sess) return;
+  try {
+    const st = await rpc('psc_state', { p_code: sess.code, p_token: sess.token }, { tentativi: 2, timeout: 8000 });
+    if (O.sess !== sess) return;
+    segnaRete(true);
+    if (O.st && st.rev < O.st.rev) return; // risposta più vecchia di quella già mostrata
+    if (O.setupSporco && O.st) st.setup = O.st.setup; // modifiche dell'organizzatore non ancora salvate: non si cancellano
+    if (forza || !O.st || st.rev !== O.st.rev) { const prima = O.st?.fase; O.st = st; O.caricando = false; dopoStato(prima); render(); }
+    else if (O.caricando) { O.caricando = false; render(); }
+  } catch (e) {
+    if (e.definitivo && (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente')) { C.toast(ERR.non_autorizzato); esciStanza(); }
+    else segnaRete(false);
+  }
+}
+let tRef = null;
+const pianificaRefresh = () => { clearTimeout(tRef); tRef = setTimeout(() => refresh(), 120); };
 
 async function collega() {
   scollega();
   if (!O.sess) return;
   try {
     const sb = await client();
-    O.ch = sb.channel('psc:' + O.sess.code).on('broadcast', { event: 'update' }, () => refresh())
+    O.ch = sb.channel('psc:' + O.sess.code).on('broadcast', { event: 'update' }, pianificaRefresh)
       .subscribe((stato) => { const v = stato === 'SUBSCRIBED'; if (v !== O.live) { O.live = v; render(); } });
-  } catch { /* resta il polling */ }
+  } catch { /* resta il polling di riserva */ }
   O.timer = setInterval(() => { if (!document.hidden) refresh(); }, 5000);
 }
 function scollega() {
   clearInterval(O.timer); O.timer = null;
   if (O.ch && O.sb) { try { O.sb.removeChannel(O.ch); } catch { /* ok */ } }
   O.ch = null; O.live = false;
+}
+// Ritorno in primo piano, rete tornata, telefono risvegliato: ricollega il canale e rilegge lo stato dal database.
+function ripresa() {
+  if (!attiva || !O.sess) return;
+  if (!O.live) collega();
+  if (O.setupSporco && !tSetup && O.st?.me === 0) salvaSetup(true); // modifiche non ancora arrivate al server: si riprova
+  refresh(true);
 }
 
 /* ---------- Stato derivato ---------- */
@@ -82,29 +129,33 @@ function dopoStato(prima) {
 }
 // Stato nello stesso formato della modalità "un telefono", per riusare classifica, risultati e cerimonia.
 function stato() {
-  const st = O.st, np = st.setup.np, n = st.judges.length;
-  const nomi = Array(8).fill(''); st.judges.forEach((j) => { nomi[j.slot] = j.nome; });
+  const st = O.st, np = st.setup.np, gs = st.judges.slice().sort((a, b) => a.slot - b.slot), n = gs.length;
+  const idx = new Map(gs.map((g, k) => [g.slot, k]));
+  const nomi = Array(8).fill(''); gs.forEach((g, k) => { nomi[k] = g.nome; });
   const marche = Array.from({ length: MAX_P }, (_, i) => st.setup.marche[i] || '');
   const voti = Array.from({ length: np }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
-  (st.votes || []).forEach((x) => { if (voti[x.pizza]?.[x.slot]) voti[x.pizza][x.slot] = { v: x.v, ok: true }; });
+  (st.votes || []).forEach((x) => { const k = idx.get(x.slot); if (k !== undefined && voti[x.pizza]) voti[x.pizza][k] = { v: x.v, ok: true }; });
   return { v: 3, fase: 'risultati', tipo: st.setup.tipo, gusto: st.setup.gusto, n, np, nomi, marche, voti, spareggio: st.spareggio, muto: O.muto };
 }
 const sono = () => O.st.me;
 const orga = () => O.st.me === 0;
 const fatto = (p, slot) => O.st.done.some((d) => d.pizza === p && d.slot === slot);
 const mio = (p) => O.st.mine.find((m) => m.pizza === p)?.v || null;
-const tuttiHannoVotato = () => O.st.done.length >= O.st.judges.length * O.st.setup.np;
+const giudiceMe = () => O.st.judges.find((g) => g.slot === O.st.me);
+const votiDi = (slot) => O.st.done.filter((d) => d.slot === slot).length;
+const tuttiHannoVotato = () => O.st.judges.every((g) => votiDi(g.slot) >= O.st.setup.np);
 const salvaBozza = () => scrivi(KEY_BOZZA, O.sess ? { code: O.sess.code, b: O.bozza } : null);
 
 /* ---------- Viste ---------- */
 const barraModo = (attivo) => `<div class="modo" role="group" aria-label="Modalità di gioco">
   <button type="button" data-modo="locale" aria-pressed="${attivo === 'locale'}">Un telefono</button>
   <button type="button" data-modo="online" aria-pressed="${attivo === 'online'}">Più telefoni</button></div>`;
-const rete = () => O.offline ? ['off', 'Offline'] : O.live ? ['on', 'Connesso'] : ['mid', 'Connessione…'];
+const rete = () => (O.offline || navigator.onLine === false) ? ['off', 'Offline'] : O.live ? ['on', 'Connesso'] : ['mid', 'Connessione…'];
+const reteHtml = () => `<span class="rete ${rete()[0]}" role="status">${rete()[1]}</span>`;
 const top = () => `<header class="top"><div class="marchio">${logoSVG(30)}<span>Pizza Surgelata<br>Championship</span></div>
-${O.sess ? `<span class="rete ${rete()[0]}" role="status">${rete()[1]}</span>` : ''}
+${O.sess ? reteHtml() : ''}
 <button class="icona" data-on="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
-const msg = () => (O.msg ? `<p class="avviso-on" role="alert">${esc(O.msg)}</p>` : '') + (O.offline ? '<p class="avviso-on">Connessione assente: riprovo da solo.</p>' : '');
+const msg = () => (O.msg ? `<p class="avviso-on" role="alert">${esc(O.msg)}</p>` : '') + (O.offline ? '<p class="avviso-on">Connessione assente: i voti già confermati sono al sicuro, riprovo da solo.</p>' : '');
 
 function vHome() {
   const url = new URLSearchParams(location.search).get('stanza') || '';
@@ -115,8 +166,10 @@ function vHome() {
   ${msg()}
   <div class="gruppo"><h2>Il tuo nome</h2><label class="campo"><span class="sr" hidden>Il tuo nome</span><input data-on-nome value="${esc(O.nome)}" placeholder="Come ti chiami?" maxlength="24" autocomplete="given-name" enterkeyhint="done"></label></div>
   <div class="azioni"><button class="btn oro" data-on="crea">Crea una partita</button></div>
-  <div class="gruppo"><h2>Oppure entra con un codice</h2><label class="campo"><span class="sr" hidden>Codice della stanza</span><input class="codice-in" data-on-codice value="${esc(url.toUpperCase())}" placeholder="CODICE" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
-  <button class="btn tenue" data-on="entra">Entra nella stanza</button></div></section>`;
+  <div class="gruppo"><h2>Oppure entra con un codice</h2><label class="campo"><span class="sr" hidden>Codice della stanza</span><input class="codice-in" data-on-codice value="${esc((O.codiceIn || url).toUpperCase())}" placeholder="CODICE" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
+  ${O.chiediRecupero ? `<label class="campo"><span class="sr" hidden>Codice di recupero</span><input class="codice-in" data-on-recupero value="${esc(O.recIn)}" placeholder="CODICE DI RECUPERO" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
+  <p class="nota">Il codice di recupero lo trovi nel menu ☰ del telefono con cui eri entrato.</p>` : ''}
+  <button class="btn tenue" data-on="entra">${O.chiediRecupero ? 'Rientra nella stanza' : 'Entra nella stanza'}</button></div></section>`;
 }
 
 function vCarico() {
@@ -131,6 +184,7 @@ function vLobby() {
   <div class="stanza"><span class="piccolo-testo">Codice della stanza</span><b class="codice" aria-label="Codice ${st.code.split('').join(' ')}">${st.code}</b>
     <button class="btn tenue piccolo" data-on="invita" data-link="${esc(link)}">Invita gli amici</button></div>
   ${msg()}
+  ${st.recovery ? `<p class="nota">Il tuo codice di recupero: <b class="rec">${esc(st.recovery)}</b>. Serve per rientrare da un altro telefono.</p>` : ''}
   <div class="gruppo"><h2>Giudici in stanza (<span id="n-giud">${st.judges.length}</span>)</h2><ul class="giudici" id="lista-giudici">${listaGiudici()}</ul></div>
   <div class="gruppo"><h2>Che pizza assaggiate?</h2>
     <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => (id === 'custom' && su.tipo === 'custom')
@@ -148,7 +202,9 @@ function vLobby() {
     : '<p class="nota">Aspetta che l’organizzatore avvii la gara. Tipo e pizze li decide lui.</p>'}</div>
   <p class="piccolo-testo" style="margin-top:14px">Tipo di pizza: ${esc(t.nome)}</p></section>`;
 }
-const listaGiudici = () => O.st.judges.map((j) => `<li class="g${j.slot}"><span class="pallino"></span>${esc(j.nome)}${j.slot === 0 ? ' <small>organizzatore</small>' : ''}${j.slot === O.st.me ? ' <small>tu</small>' : ''}</li>`).join('');
+const btnRimuovi = (j) => (orga() && j.slot !== 0 ? `<button type="button" class="x" data-on="rimuovi" data-slot="${j.slot}" data-nome="${esc(j.nome)}" aria-label="Rimuovi ${esc(j.nome)}">✕</button>` : '');
+const listaGiudici = () => O.st.judges.map((j) => `<li class="g${j.slot}"><span class="pallino"></span>${esc(j.nome)}${j.slot === 0 ? ' <small>organizzatore</small>' : ''}${j.slot === O.st.me ? ' <small>tu</small>' : ''}${btnRimuovi(j)}</li>`).join('');
+const giudiciGara = () => O.st.judges.map((j) => { const n = votiDi(j.slot), ok = n >= O.st.setup.np; return `<li class="g${j.slot} ${ok ? 'fatto' : ''}"><span class="pallino"></span>${esc(j.nome)}${j.slot === O.st.me ? ' <small>tu</small>' : ''}<small>${ok ? 'ha finito ✓' : `${n}/${O.st.setup.np}`}</small>${btnRimuovi(j)}</li>`; }).join('');
 
 function vGara() {
   const st = O.st, su = st.setup, me = sono(), np = su.np, nj = st.judges.length;
@@ -164,6 +220,7 @@ function vGara() {
   ${msg()}
   <div class="gruppo"><h2>${finito ? 'Hai votato tutto' : 'Assaggia e vota'}</h2>
   ${Array.from({ length: np }, (_, p) => `<button class="voce-pizza ${miei[p] ? 'fatta' : ''}" data-on-vota="${p}">${pizzaSVG(p + 1, { size: 46, cut: false, tipo: su.tipo })}<span><b>${esc(nomePizza(stato0(), p))}</b><small>${miei[p] ? `Il tuo voto: ${totale(mio(p))} / ${MAX_TOTALE} · tocca per modificare` : 'Da votare'}</small></span></button>`).join('')}</div>
+  <div class="gruppo"><h2>I giudici</h2><ul class="giudici">${giudiciGara()}</ul></div>
   ${finito ? `<p class="nota">${tuttiHannoVotato() ? 'Hanno votato tutti.' : `Aspettiamo ${attesa.join(', ')}.`}</p>` : ''}
   <div class="azioni">${orga()
     ? `<button class="btn oro grande" data-on="svela" ${tuttiHannoVotato() ? '' : 'disabled'}>${tuttiHannoVotato() ? 'SVELA I RISULTATI' : 'Aspetto i voti degli altri'}</button>`
@@ -174,8 +231,10 @@ const stato0 = () => ({ marche: Array.from({ length: MAX_P }, (_, i) => O.st.set
 function vVoto() {
   const p = O.pizza, su = O.st.setup, v = O.bozza[p], CR = criteri(su.tipo, su.gusto), me = sono();
   return `<section class="view votazione">
-  <div class="testa-voto"><div class="riga"><div><span class="chip g${me}">${esc(O.st.judges[me].nome)}</span><h2>${su.marche[p] ? `Pizza ${p + 1} · ${esc(su.marche[p])}` : `Pizza ${p + 1}`}</h2></div>
+  <div class="testa-voto"><div class="riga"><div><span class="chip g${me}">${esc(giudiceMe().nome)}</span><h2>${su.marche[p] ? `Pizza ${p + 1} · ${esc(su.marche[p])}` : `Pizza ${p + 1}`}</h2></div>
     <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span> <small>/ ${MAX_TOTALE}</small></div></div><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
+  <p class="rete-riga">${reteHtml()}</p>
+  ${msg()}
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Il tuo voto resta segreto fino alla rivelazione.</p>
   ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
     <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
@@ -256,75 +315,114 @@ async function condividi() {
 
 /* ---------- Azioni ---------- */
 function esciStanza() {
-  scollega(); O.sess = null; O.st = null; O.bozza = {}; O.pizza = null; O.ceriVista = false; O.msg = '';
+  scollega(); clearTimeout(tSetup); tSetup = null; O.setupSporco = 0; O.sess = null; O.st = null; O.bozza = {}; O.pizza = null; O.ceriVista = false; O.msg = ''; O.tent = null;
   scrivi(KEY_SESS, null); salvaBozza(); render();
 }
+let occupato = false;
+// Protezione dai doppi tocchi: finché un'operazione è in corso le altre vengono ignorate.
+async function lavora(el, fn) {
+  if (occupato) return; occupato = true;
+  if (el) { el.disabled = true; el.setAttribute('aria-busy', 'true'); }
+  document.body.classList.add('on-busy');
+  try { await fn(); }
+  catch (e) { O.msg = testoErr(e); if (O.st || !O.sess) C.toast(O.msg); }
+  finally { occupato = false; document.body.classList.remove('on-busy'); render(); }
+}
+
 async function entra(code, creando) {
   const nome = O.nome.trim();
   if (!nome) { O.msg = ERR.nome_mancante; return render(); }
   O.msg = ''; scrivi(KEY_NOME, nome);
+  // Il token lo sceglie questo telefono e resta lo stesso se la richiesta viene ripetuta: nessuna stanza o giudice doppi.
+  const chiave = (creando ? 'new' : code) + '|' + nome.toLowerCase();
+  if (O.tent?.chiave !== chiave) O.tent = { chiave, tok: uuid() };
   try {
     const r = creando
-      ? await rpc('psc_create', { p_setup: { tipo: 'prosciutto', np: 5, marche: [] }, p_nome: nome })
-      : await rpc('psc_join', { p_code: code, p_nome: nome, p_token: null });
+      ? await rpc('psc_create', { p_setup: { tipo: 'prosciutto', np: 5, marche: [] }, p_nome: nome, p_token: O.tent.tok })
+      : await rpc('psc_join', { p_code: code, p_nome: nome, p_token: O.tent.tok, p_recovery: O.recIn.trim() || null });
+    if (r.error) { O.tent = null; O.chiediRecupero = r.error !== 'troppi_tentativi'; O.msg = ERR[r.error] || ERR.recupero_errato; return; }
+    O.tent = null; O.chiediRecupero = false; O.recIn = '';
     O.sess = { code: r.code, token: r.token, nome }; scrivi(KEY_SESS, O.sess);
-    O.st = null; O.caricando = true; history.replaceState(null, '', location.pathname);
+    O.st = null; O.caricando = true; O.codiceIn = ''; history.replaceState(null, '', location.pathname);
     await collega(); await refresh(true);
-  } catch (e) { O.msg = testoErr(e); render(); }
+  } catch (e) { if (!e.rete) O.tent = null; throw e; }
 }
+
 let tSetup = null, inVolo = Promise.resolve();
-// Le modifiche a pizze e marche partono dopo 500 ms (si scrive a raffica); chi preme "Inizia" aspetta che l'ultima sia arrivata al server.
+// Le modifiche a pizze e marche partono dopo 500 ms (si scrive a raffica) e in ordine. Finché non sono confermate dal
+// server restano "sporche": un aggiornamento in arrivo non le cancella e "Inizia" le aspetta.
 function salvaSetup(immediato = false) {
-  clearTimeout(tSetup);
+  O.setupSporco++; clearTimeout(tSetup);
   const vai = () => {
-    tSetup = null;
-    inVolo = inVolo.then(() => rpc('psc_set_setup', { p_code: O.sess.code, p_token: O.sess.token, p_setup: O.st.setup }));
-    return inVolo.catch((e) => { O.msg = testoErr(e); render(); });
+    tSetup = null; const gen = O.setupSporco;
+    const pr = inVolo.then(() => rpc('psc_set_setup', { p_code: O.sess.code, p_token: O.sess.token, p_setup: O.st.setup })).then(() => { if (O.setupSporco === gen) O.setupSporco = 0; });
+    inVolo = pr.catch(() => {});
+    return pr.catch((e) => { O.msg = testoErr(e); render(); });
   };
   if (immediato) return vai(); tSetup = setTimeout(vai, 500);
 }
-async function svuotaSetup() { if (tSetup) { clearTimeout(tSetup); salvaSetup(true); } await inVolo.catch(() => {}); }
+async function svuotaSetup() {
+  if (tSetup) { clearTimeout(tSetup); await salvaSetup(true); } else if (O.setupSporco) await salvaSetup(true);
+  await inVolo;
+  return O.setupSporco === 0;
+}
 const setupTocca = (fn) => { if (!O.st || !orga() || O.st.fase !== 'lobby') return; fn(O.st.setup); O.st.setup.marche = Array.from({ length: O.st.setup.np }, (_, i) => O.st.setup.marche[i] || ''); salvaSetup(true); render(); };
+const SESS = () => ({ p_code: O.sess.code, p_token: O.sess.token });
 
 async function azione(a, el) {
   switch (a) {
     case 'menu': C.dialogo(`<h2>Menu</h2><div class="menu">
+      ${O.st?.recovery ? `<p class="nota">Codice di recupero (serve per rientrare da un altro telefono): <b class="rec">${esc(O.st.recovery)}</b></p>` : ''}
       ${O.sess ? '<button class="btn tenue" data-on="esci-stanza">Esci dalla stanza</button>' : ''}
       <button class="btn tenue" data-modo="locale">Passa a “Un telefono”</button><button class="btn tenue" data-on="chiudi">Chiudi</button></div>`); break;
     case 'chiudi': C.chiudiDlg(); break;
     case 'esci-stanza': C.chiudiDlg(); esciStanza(); break;
-    case 'crea': entra(null, true); break;
-    case 'entra': { const c = (C.$app.querySelector('[data-on-codice]')?.value || '').trim().toUpperCase(); if (c.length < 4) { O.msg = 'Scrivi il codice della stanza.'; return render(); } entra(c, false); break; }
+    case 'crea': await lavora(el, () => entra(null, true)); break;
+    case 'entra': {
+      const c = O.codiceIn.trim().toUpperCase();
+      if (c.length < 4) { O.msg = 'Scrivi il codice della stanza.'; return render(); }
+      await lavora(el, () => entra(c, false)); break;
+    }
     case 'invita': {
       const link = el.dataset.link, testo = `Entra nella mia partita di Pizza Surgelata Championship! Codice: ${O.st.code}`;
       try { if (navigator.share) { await navigator.share({ title: 'Pizza Surgelata Championship', text: testo, url: link }); break; } } catch (e) { if (e.name === 'AbortError') break; }
       try { await navigator.clipboard.writeText(`${testo}\n${link}`); C.toast('Invito copiato'); } catch { C.toast(`Codice: ${O.st.code}`); }
       break;
     }
-    case 'inizia': try { await svuotaSetup(); await rpc('psc_start', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
+    case 'inizia': await lavora(el, async () => {
+      if (!(await svuotaSetup())) throw new Error('setup_non_salvato');
+      await rpc('psc_start', SESS()); await refresh(true);
+    }); break;
     case 'indietro': O.pizza = null; render(); break;
     case 'conferma': {
-      const p = O.pizza, v = O.bozza[p]; if (!completo(v)) return;
-      O.pending2 = true; aggiornaVoto();
-      try {
-        await rpc('psc_vote', { p_code: O.sess.code, p_token: O.sess.token, p_pizza: p, p_v: v });
+      const p = O.pizza, v = O.bozza[p]; if (!v || !completo(v)) return;
+      await lavora(el, async () => {
+        const uguale = (m) => !!m && m.length === v.length && m.every((x, i) => x === v[i]);
+        // Il voto conta solo quando il database lo conferma. Se la risposta non arriva non si dà per perso né per salvato:
+        // si rilegge lo stato dal database.
+        try { await rpc('psc_vote', { ...SESS(), p_pizza: p, p_v: v }); }
+        catch (e) { if (!e.rete) throw e; await refresh(true); if (!uguale(mio(p))) throw e; }
+        await refresh(true);
+        if (!uguale(mio(p))) throw new Error('non_confermato');
         delete O.bozza[p]; salvaBozza(); O.pizza = null; O.msg = '';
         try { navigator.vibrate && navigator.vibrate(25); } catch { /* ok */ }
-        await refresh(true);
-      } catch (e) { O.msg = testoErr(e); C.toast(O.msg); }
-      O.pending2 = false; render(); break;
+        C.toast('Voto salvato ✓');
+      }); break;
     }
-    case 'svela': try { await rpc('psc_reveal', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
+    case 'svela': await lavora(el, async () => { await rpc('psc_reveal', SESS()); await refresh(true); }); break;
     case 'rivedi': O.ceriVista = false; lanciaCerimonia(); break;
     case 'condividi': condividi(); break;
-    case 'spareggio': try {
-      await rpc('psc_finish', { p_code: O.sess.code, p_token: O.sess.token, p_spareggio: +el.dataset.i, p_solo_spareggio: true });
-      await rpc('psc_reveal', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true);
-    } catch (e) { O.msg = testoErr(e); render(); } break;
-    case 'annulla-spareggio': try { await rpc('psc_finish', { p_code: O.sess.code, p_token: O.sess.token, p_spareggio: null, p_solo_spareggio: true }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
+    case 'spareggio': await lavora(el, async () => {
+      await rpc('psc_finish', { ...SESS(), p_spareggio: +el.dataset.i, p_solo_spareggio: true });
+      await rpc('psc_reveal', SESS()); await refresh(true);
+    }); break;
+    case 'annulla-spareggio': await lavora(el, async () => { await rpc('psc_finish', { ...SESS(), p_spareggio: null, p_solo_spareggio: true }); await refresh(true); }); break;
     case 'nuova': C.dialogo(`<h2>Nuova partita?</h2><p>Tutti i voti verranno cancellati e si torna alla stanza. Non si può annullare.</p>
       <div class="menu"><button class="btn" data-on="nuova-ok">Cancella e ricomincia</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
-    case 'nuova-ok': C.chiudiDlg(); try { await rpc('psc_reset', { p_code: O.sess.code, p_token: O.sess.token }); await refresh(true); } catch (e) { O.msg = testoErr(e); render(); } break;
+    case 'nuova-ok': C.chiudiDlg(); await lavora(null, async () => { await rpc('psc_reset', SESS()); await refresh(true); }); break;
+    case 'rimuovi': C.dialogo(`<h2>Rimuovere ${esc(el.dataset.nome)}?</h2><p>Esce dalla stanza e i suoi voti vengono cancellati. Per rientrare servirà il suo codice di recupero.</p>
+      <div class="menu"><button class="btn" data-on="rimuovi-ok" data-slot="${esc(el.dataset.slot)}">Rimuovi</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
+    case 'rimuovi-ok': { const slot = +el.dataset.slot; C.chiudiDlg(); await lavora(null, async () => { await rpc('psc_remove', { ...SESS(), p_slot: slot }); await refresh(true); }); break; }
   }
 }
 
@@ -349,12 +447,16 @@ function eventi() {
   C.$app.addEventListener('input', (e) => {
     if (!attiva) return; const i = e.target;
     if (i.dataset.onNome !== undefined) O.nome = i.value;
-    else if (i.dataset.onCodice !== undefined) i.value = i.value.toUpperCase();
+    else if (i.dataset.onCodice !== undefined) { i.value = i.value.toUpperCase(); O.codiceIn = i.value; }
+    else if (i.dataset.onRecupero !== undefined) { i.value = i.value.toUpperCase(); O.recIn = i.value; }
     else if (i.dataset.onMarca !== undefined && O.st) { O.st.setup.marche[+i.dataset.onMarca] = i.value.slice(0, 40); salvaSetup(); }
     else if (i.dataset.onGusto !== undefined && O.st) { O.st.setup.gusto = i.value.slice(0, MAX_GUSTO); salvaSetup(); }
   });
-  document.addEventListener('visibilitychange', () => { if (attiva && !document.hidden) refresh(); });
-  window.addEventListener('online', () => { if (attiva) refresh(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) ripresa(); });
+  window.addEventListener('online', ripresa);
+  window.addEventListener('offline', () => { if (attiva) segnaRete(false); });
+  window.addEventListener('pageshow', ripresa);
+  window.addEventListener('focus', ripresa);
 }
 
 /* ---------- Interfaccia verso app.js ---------- */

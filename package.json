@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node tests/logic.test.js && bash tools/bump.sh --check",
     "test:ui": "node tests/ui.test.mjs",
-    "bump": "bash tools/bump.sh"
+    "bump": "bash tools/bump.sh",
+    "test:online": "node tests/online/api.test.mjs && node tests/online/ui.test.mjs"
   }
 }

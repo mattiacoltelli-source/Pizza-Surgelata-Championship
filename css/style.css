@@ -256,3 +256,11 @@ dialog[open] { animation: sale .2s ease-out; }
 .rete { margin-left: auto; margin-right: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--salvia); }
 .rete::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--salvia); }
 .rete.on::before { background: var(--basilico-chiaro); } .rete.mid::before { background: var(--oro); } .rete.off::before { background: var(--pomodoro-chiaro); }
+
+.giudici li .x { margin-left: auto; width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--brace); background: transparent; color: var(--salvia); flex: none; }
+.giudici li small + .x { margin-left: 8px; }
+.giudici li.fatto { border-color: var(--basilico); }
+.rec { font-family: var(--serif); letter-spacing: .12em; color: var(--oro); }
+.rete-riga { margin-top: 8px; }
+body.on-busy .btn { opacity: .75; }
+[aria-busy="true"] { cursor: progress; }
