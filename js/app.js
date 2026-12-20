@@ -6,6 +6,7 @@ import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaCerimonia } from './cerimonia.js';
 import './pwa.js';
 import { creaImmagine } from './esporta.js';
+import { vRisultati as _vRisultati } from './risultati.js';
 
 const KEY = 'psc.v1';
 const KEY_VECCHIA = 'pscm.v1'; // salvataggio dell'anteprima /multi/: letto solo se manca quello principale
@@ -39,6 +40,26 @@ function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clea
 
 // Solo memoria: chi ha già preso in mano il telefono. Dopo un riavvio si passa sempre da "passa il telefono".
 const sess = { pronto: null, modifica: false };
+
+/* ---------- Modalità: un telefono (default, offline) o più telefoni (js/online.js, caricato solo quando serve) ---------- */
+let modo = localStorage.getItem('psc.modo') === 'online' ? 'online' : 'locale';
+let onlineMod = null;
+const barraModo = () => `<div class="modo" role="group" aria-label="Modalità di gioco"><button type="button" data-modo="locale" aria-pressed="${modo === 'locale'}">Un telefono</button><button type="button" data-modo="online" aria-pressed="${modo === 'online'}">Più telefoni</button></div>`;
+async function caricaOnline() {
+  if (!onlineMod) { onlineMod = await import('./online.js'); onlineMod.avvia({ $app, $dlg, $finale, toast, dialogo, chiudiDlg }); }
+  return onlineMod;
+}
+function setModo(m) {
+  modo = m === 'online' ? 'online' : 'locale';
+  try { localStorage.setItem('psc.modo', modo); } catch { /* ok */ }
+  chiudiDlg();
+  if (modo === 'locale') onlineMod?.nascondi();
+  vai();
+}
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-modo]');
+  if (b && b.dataset.modo !== modo && !(modo === 'locale' && S.fase !== 'setup')) setModo(b.dataset.modo);
+});
 const giudici = () => Array.from({ length: S.n }, (_, w) => w);
 
 /* ---------- Viste ---------- */
@@ -49,6 +70,7 @@ const topbar = () => `<header class="top"><div class="marchio">${logoSVG(30)}<sp
 function vSetup() {
   const mod = sess.modifica, dis = mod ? 'disabled' : '', t = infoTipo(S.tipo, S.gusto);
   return `<section class="view">${topbar()}
+  ${mod ? '' : barraModo()}
   <h1 class="titolo">Chi è la miglior <em>pizza surgelata</em> <span id="titolo-tipo">${esc(t.titolo)}</span>?</h1>
   <p class="sottotitolo">${PAROLE[S.np]} pizze, ${PAROLE[S.n].toLowerCase()} giudici, nove criteri. Si assaggia senza benda: marca e nome sono sotto gli occhi di tutti.</p>
   <div class="gruppo"><h2>Quanti giudici?</h2>
@@ -144,49 +166,15 @@ function vFine() {
   </div></section>`;
 }
 
-function vRisultati() {
-  const cl = classifica(S);
-  const vin = cl.vincitrice;
-  const pr = premi(S).filter((x) => x.pizze.length < S.np), CR = criteri(S.tipo, S.gusto);
-  const nomiP = (arr) => (arr.length === S.np ? 'Tutte a pari merito' : arr.map((i) => esc(nomePizza(S, i))).join(', '));
-  const blocco = vin
-    ? `<div class="vincitrice">${trofeoSVG(118, { tipo: S.tipo })}<div class="num">${[vin.nome === `Pizza ${vin.i + 1}` ? '' : `Pizza ${vin.i + 1}`, vin.perSpareggio ? 'vince lo spareggio' : ''].filter(Boolean).join(' · ')}</div><div class="marca">${esc(vin.nome)}</div>
-       <div class="media">${fmt(vin.media)} <small>/ ${MAX_TOTALE}</small></div>
-       <div class="mnota">media dei ${S.n} giudici</div>
-       <p class="frase">${esc(fraseVittoria(S.tipo, S.gusto))}</p>
-       ${vin.perSpareggio ? '<button class="link" data-act="annulla-spareggio">Annulla lo spareggio</button>' : ''}</div>`
-    : `<div class="avviso"><h2>Parità al vertice</h2>
-       <p>${nomiP(cl.pariTesta)}: stessa media e stesso gusto complessivo. Spareggio: ${S.n === 2 ? 'un quartino' : 'una fetta'} dal freezer per ciascuna, poi dichiarate chi vince.</p>
-       <div class="scelte">${cl.pariTesta.map((i) => `<button class="btn oro piccolo" data-act="spareggio" data-i="${i}">Vince ${esc(nomePizza(S, i))}</button>`).join('')}</div></div>`;
-  const cu = curiosita(S), nc = (a) => a.join(', ');
-  const cur = [
-    cu.distacco && [cu.distacco.punti === 0 ? 'Stessa media' : 'Distacco tra 1ª e 2ª', cu.distacco.punti === 0 ? 'Ha deciso il gusto complessivo' : `${fmt(cu.distacco.punti)} ${cu.distacco.punti === 1 ? 'punto' : 'punti'} di media`, `${esc(nomePizza(S, cu.distacco.primo))} su ${esc(nomePizza(S, cu.distacco.secondo))}`],
-    cu.decisivo && ['Il criterio che ha fatto la differenza', esc(nc(cu.decisivo.criteri)), `+${fmt(cu.decisivo.punti)} di media per la vincitrice sulla seconda`],
-    cu.discusso && ['Il criterio più discusso', esc(nc(cu.discusso.criteri)), `${fmt(cu.discusso.scarto)} ${cu.discusso.scarto === 1 ? 'punto' : 'punti'} di scarto medio tra i giudici`],
-    cu.giudici && ['Il giudice più generoso', esc(nomeGiudice(S, cu.giudici.generoso)), `${fmt(cu.giudici.mediaGeneroso)} di media a pizza`],
-    cu.giudici && ['Il giudice più severo', esc(nomeGiudice(S, cu.giudici.severo)), `${fmt(cu.giudici.mediaSevero)} di media a pizza`],
-  ].filter(Boolean);
-  return `<section class="view">${topbar()}
-  ${blocco}
-  <button class="btn oro condividi" data-act="condividi">Condividi la classifica</button>
-  <div class="sezione"><h2>Classifica finale</h2>
-  <ol class="classifica">${cl.righe.map((r) => `<li class="${r.pos === 1 && !cl.spareggio || r.perSpareggio ? 'primo' : ''}">
-    <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
-    <div><b>${esc(r.nome)}</b>${S.n > 4 ? '' : `<span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>`}${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
-    <div class="mediafin">${fmt(r.media)}<small>media / ${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
-  <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${esc(x.titolo)}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>
-  ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}
-  <div class="sezione"><h2>Voti in dettaglio</h2>${cl.righe.map((r) => `<details class="dettaglio"><summary><span>${esc(r.nome)}</span><span class="serif">${S.n === 2 ? `${r.t[0]} + ${r.t[1]}` : `${fmt(r.media)} di media`}</span></summary>
-    <div class="scorri"><table class="tabella ${S.n > 4 ? 'fitta' : ''}"><thead><tr><th>Criterio</th>${giudici().map((w) => `<th>${esc(nomeGiudice(S, w))}</th>`).join('')}</tr></thead>
-    <tbody>${CR.map((c, k) => `<tr><td>${esc(c.nome)}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><td>Totale</td>${r.t.map((x) => `<td>${x}</td>`).join('')}</tr></tfoot></table></div></details>`).join('')}</div>
-  <div class="piede"><button class="btn oro" data-act="rivedi">Rivedi la rivelazione</button><button class="btn tenue" data-act="nuova">Nuova partita</button></div>
-  </section>`;
-}
+const vRisultati = () => _vRisultati(S, { topbar });
 
 /* ---------- Render ---------- */
 let vistaCorrente = '';
 function render(silenzioso = false) {
+  if (modo === 'online') {
+    caricaOnline().then((m) => m.mostra()).catch((e) => { console.warn(e); toast('Per giocare su più telefoni serve internet.'); modo = 'locale'; render(); });
+    return;
+  }
   let nome, html;
   if (S.fase === 'setup' || sess.modifica) { nome = 'setup'; html = vSetup(); }
   else if (S.fase === 'risultati' && !prossimo(S)) { nome = 'risultati'; html = vRisultati(); }
@@ -285,6 +273,7 @@ function lanciaFinale() {
 
 /* ---------- Eventi ---------- */
 $app.addEventListener('input', (e) => {
+  if (modo === 'online') return;
   const i = e.target;
   if (i.dataset.nome !== undefined) S.nomi[+i.dataset.nome] = i.value;
   else if (i.dataset.marca !== undefined) S.marche[+i.dataset.marca] = i.value;
@@ -294,6 +283,7 @@ $app.addEventListener('input', (e) => {
 });
 
 $app.addEventListener('click', (e) => {
+  if (modo === 'online') return;
   const sc = e.target.closest('.scala button');
   if (sc) return votaTap(sc);
   const q = e.target.closest('[data-quanti]');
@@ -306,6 +296,7 @@ $app.addEventListener('click', (e) => {
   if (b) azione(b.dataset.act, b);
 });
 $dlg.addEventListener('click', (e) => {
+  if (modo === 'online') { if (e.target === $dlg) chiudiDlg(); return; }
   const b = e.target.closest('[data-act]');
   if (b) azione(b.dataset.act, b);
   else if (e.target === $dlg) chiudiDlg();

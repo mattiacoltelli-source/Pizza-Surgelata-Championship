@@ -229,3 +229,25 @@ dialog[open] { animation: sale .2s ease-out; }
 .tipo-custom input { flex: 1; min-width: 0; height: 40px; background: transparent; border: 0; color: var(--crema); font: 600 .9rem var(--sans, inherit); outline: none; }
 .tipo-custom input::placeholder { color: #8a7762; }
 .campo.gusto { margin: 10px 0 0; }
+
+/* Modalità "più telefoni" (js/online.js) */
+.modo { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-top: 10px; border-radius: 16px; background: var(--carbone); border: 1.5px solid var(--brace); }
+.modo button { min-height: 46px; border-radius: 12px; border: 0; background: transparent; font-weight: 700; color: var(--salvia); }
+.modo button[aria-pressed="true"] { background: var(--oro); color: #2b1608; }
+.stanza { display: grid; justify-items: center; gap: 6px; margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--carbone); border: 1.5px solid var(--brace); }
+.codice { font: 800 clamp(2.4rem, 14vw, 3.4rem)/1 var(--serif); letter-spacing: .18em; padding-left: .18em; color: var(--oro); }
+.codice-in { text-transform: uppercase; letter-spacing: .2em; text-align: center; font-weight: 800; }
+.giudici { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.giudici li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: var(--carbone); border: 1.5px solid var(--brace); font-weight: 700; }
+.giudici li small { color: var(--salvia); font-weight: 400; margin-left: auto; }
+.giudici li small + small { margin-left: 0; }
+.giudici .pallino { width: 12px; height: 12px; border-radius: 50%; background: var(--gc, var(--oro)); flex: none; }
+.voce-pizza { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 64px; margin-bottom: 8px; padding: 8px 12px; text-align: left; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); }
+.voce-pizza svg { width: 46px; height: 46px; }
+.voce-pizza span { display: grid; gap: 2px; }
+.voce-pizza small { color: var(--salvia); }
+.voce-pizza.fatta { border-color: var(--basilico); }
+.voce-pizza.fatta small { color: var(--basilico-chiaro); }
+.avviso-on { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #3a1d12; border: 1.5px solid var(--pomodoro); }
+.barra-conferma:has(.tenue) { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.barra-conferma:has(.tenue) .tenue { width: auto; }

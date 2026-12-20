@@ -8,6 +8,11 @@ Web app mobile (PWA) per giocare al torneo delle pizze surgelate: da 2 a 8 giudi
 - Vanilla JS (moduli ES), nessuna dipendenza, nessun backend. Salvataggio automatico in `localStorage` (`psc.v1`); le partite salvate dalla prima versione a 2 giudici vengono convertite da sole.
 - Funziona offline (service worker) ed è installabile.
 
+## Modalità "Più telefoni"
+Interruttore in cima alla schermata iniziale: **Un telefono** (come sempre, offline) oppure **Più telefoni**: l'organizzatore crea una stanza con un codice di 5 caratteri, gli amici entrano dal proprio cellulare, ognuno vota in segreto e la cerimonia parte insieme su tutti. Chi esce può rientrare con lo stesso nome.
+- Codice: `js/online.js` (caricato solo quando serve), `js/risultati.js` (vista condivisa), `vendor/supabase-sdk.js`.
+- Database (Supabase): schema privato `psc` + funzioni `psc_*`, vedi `online/supabase/psc_online.sql`. Nessuna tabella è leggibile direttamente; i voti degli altri restano nascosti anche lato server fino alla rivelazione. Le stanze inattive da 14 giorni vengono cancellate.
+
 ## Sviluppo
 ```
 python3 -m http.server 8000   # poi apri http://localhost:8000
