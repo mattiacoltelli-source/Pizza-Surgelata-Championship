@@ -84,7 +84,7 @@ const TROFEO_FB = `<svg class="fb" viewBox="0 0 120 180" aria-hidden="true"><def
 const trofeoHtml = () => ok.trophy ? `<img src="${IMG.trophy}" alt="" draggable="false">` : TROFEO_FB;
 
 /* ---------- Orologio della regia: si ferma in pausa o con la scheda nascosta ---------- */
-const D = { clock: 0, s, waits: [], paused: false, hidden: false, skipping: false, token: 0, mode: 'manuale', gateRes: null, inGate: false, cl: null, scene: null, fine: false };
+const D = { clock: 0, s, waits: [], paused: false, hidden: false, skipping: false, token: 0, mode: 'auto', gateRes: null, inGate: false, cl: null, scene: null, fine: false };
 let ultimoT = performance.now();
 function loop(t) {
   if (!vivo) return;
@@ -369,7 +369,7 @@ function setMuto(m, notifica = true) {
   muto = m; audio.muto(m); if (notifica) onMuto(m); $('b-audio').setAttribute('aria-pressed', String(m)); $('b-audio').setAttribute('aria-label', m ? 'Audio spento' : 'Audio acceso');
   $('i-audio').innerHTML = m ? '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>' : '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>';
 }
-function setModo(m) { D.mode = m; $('b-modo').textContent = m === 'auto' ? 'Auto' : 'Manuale'; try { localStorage.setItem('psc.cer.modo', m); } catch { /* ok */ } if (m === 'auto' && D.inGate && D.gateAuto) D.gateAuto(); }
+function setModo(m) { D.mode = m; $('b-modo').textContent = m === 'auto' ? 'Auto' : 'Manuale'; try { localStorage.setItem('psc.cer.modo2', m); } catch { /* ok */ } if (m === 'auto' && D.inGate && D.gateAuto) D.gateAuto(); }
 function alFinale() { annullaTutto(); audio.ferma(.5); pulisciUi(); palco.classList.remove('dim', 'nero'); $('cfimg').classList.remove('on'); fx.ferma(); D.paused && setPausa(false); mostraFinale(); }
 
 
@@ -389,7 +389,7 @@ function alFinale() { annullaTutto(); audio.ferma(.5); pulisciUi(); palco.classL
   ui.addEventListener('click', (e) => { if (D.inGate && !e.target.closest('button')) avanza(); });
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || RM) return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; $('par').style.transform = `translate3d(${x * -14}px,${y * -9}px,0)`; $('cornice').style.transform = `translate3d(${x * 10}px,${y * 5}px,0)`; }, { passive: true, signal: ac.signal });
   addEventListener('resize', () => fx.ridim(), { signal: ac.signal });
-  try { const m = localStorage.getItem('psc.cer.modo'); if (m === 'auto' || m === 'manuale') D.mode = m; } catch { /* ok */ }
+  try { const m = localStorage.getItem('psc.cer.modo2'); if (m === 'auto' || m === 'manuale') D.mode = m; } catch { /* ok */ }
   $('b-modo').textContent = D.mode === 'auto' ? 'Auto' : 'Manuale';
   if (muto0) setMuto(true, false);
   host.__cer = { D, audio, ok, alFinale, esci };

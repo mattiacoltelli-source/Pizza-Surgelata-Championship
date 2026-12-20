@@ -54,6 +54,18 @@ console.log('Setup');
   await ctx.close();
 }
 
+console.log('Cerimonia automatica (nessun tocco)');
+{
+  const { p, errs, ctx } = await pagina(stato(3, 2));
+  await p.locator('[data-act=decreta]').dispatchEvent('click');
+  await p.waitForSelector('#finale:not([hidden]) #cer', { timeout: 5000 });
+  ok((await p.locator('#c-b-modo').textContent()) === 'Auto', 'la cerimonia parte in modo Auto');
+  await p.waitForFunction(() => document.getElementById('finale').__cer?.D.fine, null, { timeout: 150000 });
+  ok(await p.locator('#c-f-ris').count() === 1, 'arriva da sola alla schermata finale, senza toccare nulla');
+  ok(errs.length === 0, 'nessun errore in console ' + errs.join('|'));
+  await ctx.close();
+}
+
 console.log('Cerimonia e risultati (3 pizze, 2 giudici)');
 {
   const { p, errs, ctx } = await pagina(stato(3, 2));
