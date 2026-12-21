@@ -18,6 +18,8 @@ const srv = createServer(async (req, res) => {
 const URL0 = `http://localhost:${srv.address().port}/index.html`;
 const SB = 'https://quwkqaovjxczuahjcmmh.supabase.co/rest/v1/rpc/', KEY = 'sb_publishable_1FWxC_BAnvblEtpTdUXrEg_iLKZDb6d';
 
+const creati = []; // stanze create dai telefoni di prova: a fine corsa si eliminano (psc_close), così non restano righe di prova nel database
+const chiudiTutte = async () => { for (const c of creati.splice(0)) await fetch(SB + 'psc_close', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ p_code: c.code, p_token: c.token }) }).catch(() => {}); };
 let fail = 0;
 const ok = (c, m) => { console.log((c ? '  ok   ' : '  FAIL ') + m); if (!c) fail++; };
 const browser = await chromium.launch();
@@ -25,6 +27,7 @@ const tutti = [];
 const diagnostica = async (e) => {
   console.error('\nERRORE:', e.message.split('\n')[0]);
   for (const p of tutti) { try { console.error(` - ${p.nome}: vista=${await p.evaluate(() => document.getElementById('app')?.dataset.on)} msg="${await p.evaluate(() => document.querySelector('.avviso-on')?.textContent || '')}" richieste_fallite=${JSON.stringify(p.fails)}`); } catch { /* pagina chiusa */ } }
+  await chiudiTutte();
   process.exit(1);
 };
 process.on('uncaughtException', diagnostica); process.on('unhandledRejection', diagnostica);
@@ -33,6 +36,7 @@ async function tel(nome, { vp = { width: 390, height: 844 }, senzaWS = false, st
   const p = await ctx.newPage(); p.errs = []; p.nome = nome; p.ctx = ctx; p.rpcRichieste = []; p.fails = []; p.t0 = Date.now();
   p.on('pageerror', (e) => p.errs.push(e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource|net::|Failed to fetch/.test(m.text())) p.errs.push(m.text()); });
+  p.on('response', async (r) => { if (r.url().includes('/rpc/psc_create') && r.ok()) { try { const b = await r.json(); if (b?.code && b?.token) creati.push({ code: b.code, token: b.token }); } catch { /* pagina chiusa */ } } });
   p.on('request', (r) => { if (r.url().includes('/rpc/psc_')) p.rpcRichieste.push(r.url().split('/rpc/')[1]); });
   p.on('requestfailed', (r) => { if (r.url().includes('supabase')) p.fails.push(`${((Date.now() - p.t0) / 1000).toFixed(1)}s ${r.url().split('supabase.co')[1].slice(0, 40)} ${r.failure()?.errorText}`); });
   p.on('response', (r) => { if (r.url().includes('/rpc/psc_') && r.status() >= 500) p.fails.push(`${((Date.now() - p.t0) / 1000).toFixed(1)}s ${r.status()} ${r.url().split('/rpc/')[1]}`); });
@@ -451,6 +455,6 @@ console.log('17. Le tue partite aperte: riapri o elimina');
 
 const errTot = tutti.flatMap((p) => p.errs);
 ok(errTot.length === 0, 'nessun errore JavaScript in tutti i test ' + errTot.slice(0, 3).join('|'));
-await browser.close(); srv.close();
+await chiudiTutte(); await browser.close(); srv.close();
 console.log(fail ? `\n${fail} controlli FALLITI` : '\nTutti i controlli browser passati');
 process.exit(fail ? 1 : 0);

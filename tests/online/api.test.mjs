@@ -3,9 +3,11 @@
 // Le stanze di prova scadono da sole dopo 14 giorni; per ripulirle subito:
 //   delete from psc.rooms r using psc.judges j where j.code = r.code and j.slot = 0 and j.nome like 'T\_%';
 const URL_ = 'https://quwkqaovjxczuahjcmmh.supabase.co', KEY = 'sb_publishable_1FWxC_BAnvblEtpTdUXrEg_iLKZDb6d';
+const creati = []; // stanze create dal test: a fine corsa si eliminano (psc_close), così non restano righe di prova nel database
 const call = async (f, a) => {
   const r = await fetch(`${URL_}/rest/v1/rpc/${f}`, { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify(a) });
-  const b = await r.json().catch(() => null); return { s: r.status, b, err: r.status >= 400 ? (b?.message || 'errore') : (b?.error || null) };
+  const b = await r.json().catch(() => null); if (f === 'psc_create' && b?.code && b?.token) creati.push({ code: b.code, token: b.token });
+  return { s: r.status, b, err: r.status >= 400 ? (b?.message || 'errore') : (b?.error || null) };
 };
 const V = (x) => Array(9).fill(x);
 let fail = 0, n = 0;
@@ -159,5 +161,6 @@ console.log('F. Chiusura della stanza da parte dell\'organizzatore');
   ok((await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_token: crypto.randomUUID() })).err === 'stanza_inesistente', 'non si può più entrare nella stanza eliminata');
 }
 
+for (const c of creati) await call('psc_close', { p_code: c.code, p_token: c.token });
 console.log(fail ? `\n${fail} controlli FALLITI su ${n}` : `\nTutti i ${n} controlli backend passati`);
 process.exit(fail ? 1 : 0);
