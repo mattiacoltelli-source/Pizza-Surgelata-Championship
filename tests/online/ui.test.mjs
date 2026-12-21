@@ -70,6 +70,7 @@ console.log('1. Partita completa a 3 telefoni');
   await H.locator('[data-on=inizia]').dispatchEvent('click');
   for (const p of [G, A]) await p.waitForSelector('[data-on-vota]', { timeout: 25000 });
   await vota(H, 0, 8); await vota(H, 1, 8);
+  await G.waitForFunction(() => document.querySelectorAll('.giudici li.fatto').length === 1, null, { timeout: 25000 }).catch(() => {});
   ok(await G.locator('.giudici li.fatto').count() === 1, 'gli altri vedono chi ha finito (senza punteggi)');
   const testoG = await G.locator('body').innerText();
   ok(!/\b72\b|\b8\b.*\b8\b.*\b8\b/.test(testoG) && !/Il tuo voto: 72/.test(testoG), 'nessun punteggio altrui visibile prima della rivelazione');
