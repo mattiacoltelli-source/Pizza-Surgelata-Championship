@@ -288,3 +288,9 @@ body.on-busy .btn { opacity: .75; }
 .rec-tutti summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
 .rec-tutti ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .rec-tutti li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--carbone); border: 1px solid var(--brace); }
+.mie { margin-top: 18px; color: var(--salvia); font-size: .92rem; }
+.mie summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.mie ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mie li { display: flex; align-items: center; gap: 14px; padding: 4px 12px; border-radius: 12px; background: var(--carbone); border: 1px solid var(--brace); }
+.mie li span { flex: 1; } .mie li b { color: var(--oro); letter-spacing: .1em; }
+.mie li .link { min-height: 44px; padding: 0 6px; font: inherit; color: var(--crema); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }

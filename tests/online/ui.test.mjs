@@ -418,6 +418,37 @@ console.log('16. Nome ricordato senza simboli aggiunti; codici di recupero');
   for (const p of [H, G, P]) await p.ctx.close();
 }
 
+console.log('17. Le tue partite aperte: riapri o elimina');
+{
+  const H = await tel('host', { vp: { width: 360, height: 740 } }), G = await tel('luca');
+  const code = await crea(H, 'T_Host'); await entra(G, 'T_Luca', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
+  await H.click('[data-on=menu]'); await H.locator('dialog[open] [data-on=chiudi-partita]').dispatchEvent('click');
+  ok(await H.locator('dialog[open] [data-on=elimina-mia-ok]').count() === 1 && await H.locator('dialog[open] [data-on=esci-stanza]').count() === 1, 'l’organizzatore sceglie: elimina per tutti oppure esco solo io');
+  await H.locator('dialog[open] [data-on=esci-stanza]').dispatchEvent('click'); await H.waitForSelector('[data-on=crea]');
+  ok((await H.locator('.mie summary').innerText()).includes('(1)'), 'dopo essere uscito la stanza è in «Le tue partite aperte (1)»');
+  ok(!(await overflow(H)), 'nessun overflow a 360px');
+  await H.locator('.mie summary').click(); await H.locator('.mie [data-on=apri-mia]').dispatchEvent('click');
+  await H.waitForSelector('.codice', { timeout: 25000 });
+  ok((await H.locator('.codice').textContent()).trim() === code, '«Apri» riporta nella stessa stanza come organizzatore');
+  await H.click('[data-on=menu]'); await H.locator('dialog[open] [data-on=chiudi-partita]').dispatchEvent('click');
+  await H.locator('dialog[open] [data-on=esci-stanza]').dispatchEvent('click'); await H.waitForSelector('[data-on=crea]');
+  await H.locator('.mie summary').click(); await H.locator('.mie [data-on=elimina-mia]').dispatchEvent('click');
+  await H.waitForSelector('dialog[open] [data-on=elimina-mia-ok]');
+  ok(/Eliminare la stanza/.test(await H.locator('dialog[open]').innerText()), 'prima di eliminare chiede conferma');
+  await H.locator('dialog[open] [data-on=chiudi]').dispatchEvent('click');
+  ok(await H.locator('.mie li').count() === 1, 'Annulla: la stanza resta');
+  await H.locator('.mie [data-on=elimina-mia]').dispatchEvent('click');
+  await H.locator('dialog[open] [data-on=elimina-mia-ok]').dispatchEvent('click');
+  await H.waitForFunction(() => !document.querySelector('.mie'), null, { timeout: 25000 });
+  ok(true, 'confermato: la stanza sparisce dall’elenco');
+  const r = await fetch(SB + 'psc_state', { method: 'POST', headers: { apikey: KEY, 'content-type': 'application/json' }, body: JSON.stringify({ p_code: code, p_token: (await sess(G)).token }) });
+  ok(!r.ok && /stanza_inesistente|non_autorizzato/.test(await r.text()), 'la stanza è davvero cancellata dal database');
+  await G.waitForFunction(() => document.querySelector('[data-on=crea]'), null, { timeout: 25000 });
+  ok(true, 'il giudice nella stanza viene riportato alla schermata iniziale');
+  for (const p of [H, G]) await p.ctx.close();
+}
+
 const errTot = tutti.flatMap((p) => p.errs);
 ok(errTot.length === 0, 'nessun errore JavaScript in tutti i test ' + errTot.slice(0, 3).join('|'));
 await browser.close(); srv.close();

@@ -143,5 +143,21 @@ console.log('E. Recupero, rimozione, nuova partita');
   const re = (await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_token: l })).b; ok(re.token === l, 'rientro dello stesso telefono (token)');
 }
 
+console.log('F. Chiusura della stanza da parte dell\'organizzatore');
+{
+  const { code, j } = await nuova(2, ['T_Host', 'T_Luca']); const [h, l] = j.map((x) => x.token);
+  await call('psc_set_setup', { p_code: code, p_token: h, p_setup: { tipo: 'prosciutto', np: 2, marche: ['A', 'B'] } });
+  await call('psc_start', { p_code: code, p_token: h });
+  await call('psc_vote', { p_code: code, p_token: l, p_pizza: 0, p_v: V(5) });
+  ok((await call('psc_close', { p_code: code, p_token: l })).err === 'solo_organizzatore', 'un giudice NON può eliminare la stanza');
+  ok((await call('psc_close', { p_code: code, p_token: crypto.randomUUID() })).err === 'non_autorizzato', 'token non valido: non si elimina la stanza');
+  ok((await st(code, h)).judges.length === 2, 'le richieste rifiutate non hanno toccato la stanza');
+  ok((await call('psc_close', { p_code: code, p_token: h })).s < 300, 'l\'organizzatore elimina la stanza');
+  ok((await call('psc_state', { p_code: code, p_token: l })).err === 'non_autorizzato', 'gli altri giudici non hanno più accesso (stanza sparita)');
+  ok((await call('psc_state', { p_code: code, p_token: h })).err === 'non_autorizzato', 'anche l\'organizzatore: nessun residuo');
+  ok((await call('psc_close', { p_code: code, p_token: h })).err === 'stanza_inesistente', 'ripetere l\'eliminazione è innocuo (stanza_inesistente)');
+  ok((await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_token: crypto.randomUUID() })).err === 'stanza_inesistente', 'non si può più entrare nella stanza eliminata');
+}
+
 console.log(fail ? `\n${fail} controlli FALLITI su ${n}` : `\nTutti i ${n} controlli backend passati`);
 process.exit(fail ? 1 : 0);

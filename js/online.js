@@ -10,7 +10,7 @@ import { classifica } from './logic.js';
 
 const SUPABASE_URL = 'https://quwkqaovjxczuahjcmmh.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_1FWxC_BAnvblEtpTdUXrEg_iLKZDb6d'; // chiave pubblica: l'accesso ai dati passa solo dalle funzioni psc_*
-const KEY_SESS = 'psc.on', KEY_NOME = 'psc.nome', KEY_BOZZA = 'psc.on.bozza';
+const KEY_SESS = 'psc.on', KEY_NOME = 'psc.nome', KEY_BOZZA = 'psc.on.bozza', KEY_MIE = 'psc.mie';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ERR = {
   stanza_inesistente: 'Stanza non trovata: controlla il codice.', partita_iniziata: 'La partita è già iniziata. Per rientrare usa il tuo nome e il codice di recupero.',
@@ -90,7 +90,7 @@ async function leggiStato(forza) {
     if (forza || !O.st || st.rev !== O.st.rev || (st.proto > PROTO) !== (O.st.proto > PROTO)) { const prima = O.st?.fase; O.st = st; O.caricando = false; dopoStato(prima); render(); }
     else if (O.caricando) { O.caricando = false; render(); }
   } catch (e) {
-    if (e.definitivo && (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente')) { C.toast(ERR.non_autorizzato); esciStanza(); }
+    if (e.definitivo && (e.message === 'non_autorizzato' || e.message === 'stanza_inesistente')) { C.toast(ERR.non_autorizzato); dimenticaMia(sess.code); esciStanza(); }
     else segnaRete(false);
   }
 }
@@ -144,6 +144,11 @@ const mio = (p) => O.st.mine.find((m) => m.pizza === p)?.v || null;
 const giudiceMe = () => O.st.judges.find((g) => g.slot === O.st.me);
 const votiDi = (slot) => O.st.done.filter((d) => d.slot === slot).length;
 const tuttiHannoVotato = () => O.st.judges.every((g) => votiDi(g.slot) >= O.st.setup.np);
+// Stanze create da questo telefono (con il token dell'organizzatore): servono a riaprirle o eliminarle anche dopo essere usciti.
+const mie = () => (leggi(KEY_MIE) || []).filter((x) => x && x.code && x.token && Date.now() - x.t < 3 * 86400000);
+const ricordaMia = (m) => scrivi(KEY_MIE, [m, ...mie().filter((x) => x.code !== m.code)].slice(0, 10));
+const dimenticaMia = (code) => scrivi(KEY_MIE, mie().filter((x) => x.code !== code));
+const quando = (t) => new Date(t).toLocaleString('it-IT', { weekday: 'short', hour: '2-digit', minute: '2-digit' });
 // Il nome veniva salvato come JSON ma riletto come testo: a ogni apertura si aggiungevano virgolette e backslash.
 const pulisciNome = (v) => { let t = String(v ?? ''); for (let i = 0; i < 6 && /^\s*"/.test(t); i++) { try { const x = JSON.parse(t); if (typeof x !== 'string') break; t = x; } catch { break; } } return t.replace(/["\\]/g, '').trim().slice(0, 24); };
 const salvaBozza = () => scrivi(KEY_BOZZA, O.sess ? { code: O.sess.code, b: O.bozza } : null);
@@ -161,6 +166,11 @@ const msg = () => (O.msg ? `<p class="avviso-on" role="alert">${esc(O.msg)}</p>`
 
 const MSG_CODICE = () => ['Scrivi il codice della stanza.', ERR.stanza_inesistente, ERR.stanza_piena, ERR.partita_iniziata, ERR.recupero_errato, ERR.troppi_tentativi];
 const MSG_NOME = () => [ERR.nome_mancante, ERR.nome_gia_usato];
+function vMie() {
+  const m = mie(); if (!m.length) return '';
+  return `<details class="mie"><summary>Le tue partite aperte (${m.length})</summary><p class="nota">Le stanze create da questo telefono. «Elimina» le cancella per tutti.</p>
+    <ul>${m.map((x) => `<li><span><b>${esc(x.code)}</b> · ${esc(quando(x.t))}</span><button type="button" class="link" data-on="apri-mia" data-code="${esc(x.code)}">Apri</button><button type="button" class="link" data-on="elimina-mia" data-code="${esc(x.code)}">Elimina</button></li>`).join('')}</ul></details>`;
+}
 function vHome() {
   const url = new URLSearchParams(location.search).get('stanza') || '';
   const eN = MSG_NOME().includes(O.msg) ? O.msg : '', eC = MSG_CODICE().includes(O.msg) ? O.msg : '';
@@ -178,7 +188,8 @@ function vHome() {
   <label class="campo"><span class="sr" hidden>Codice della stanza</span><input class="codice-in ${eC ? 'errore' : ''}" data-on-codice value="${esc((O.codiceIn || url).toUpperCase())}" placeholder="CODICE" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>${errore(eC)}
   ${O.chiediRecupero ? `<label class="campo"><span class="sr" hidden>Codice di recupero</span><input class="codice-in" data-on-recupero value="${esc(O.recIn)}" placeholder="CODICE DI RECUPERO" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
   <p class="nota">Il codice di recupero lo trovi nel menu ☰ del telefono con cui eri entrato.</p>` : ''}
-  <button class="btn tenue" data-on="entra">${O.chiediRecupero ? 'Rientra nella stanza' : 'Entra nella stanza'}</button></div></section>`;
+  <button class="btn tenue" data-on="entra">${O.chiediRecupero ? 'Rientra nella stanza' : 'Entra nella stanza'}</button></div>
+  ${vMie()}</section>`;
 }
 
 function vCarico() {
@@ -369,6 +380,7 @@ async function entra(code, creando) {
     if (r.error) { O.tent = null; O.chiediRecupero = r.error !== 'troppi_tentativi'; O.msg = ERR[r.error] || ERR.recupero_errato; return; }
     O.tent = null; O.chiediRecupero = false; O.recIn = '';
     O.sess = { code: r.code, token: r.token, nome }; scrivi(KEY_SESS, O.sess);
+    if (creando) ricordaMia({ code: r.code, token: r.token, nome, t: Date.now() });
     O.st = null; O.caricando = true; O.codiceIn = ''; history.replaceState(null, '', location.pathname);
     await collega(); await refresh(true);
   } catch (e) { if (!e.rete) O.tent = null; throw e; }
@@ -404,9 +416,34 @@ async function azione(a, el) {
       ${O.sess ? '<button class="btn tenue" data-on="chiudi-partita">Chiudi la partita</button>' : ''}
       <button class="btn tenue" data-modo="locale">Passa a “Un telefono”</button><button class="btn tenue" data-on="chiudi">Chiudi</button></div>`); break;
     case 'chiudi': C.chiudiDlg(); break;
-    case 'chiudi-partita': C.dialogo(`<h2>Chiudere la partita?</h2>
-      <p>Esci dalla stanza ${esc(O.sess.code)} su questo telefono e torni alla schermata iniziale. Gli altri giudici restano nella stanza.${O.st && orga() && O.st.fase === 'risultati' ? ' Se vuoi rigiocare con gli stessi giudici usa «Nuova partita».' : ''}</p>
-      <div class="menu"><button class="btn" data-on="esci-stanza">Sì, chiudi la partita</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
+    case 'chiudi-partita': {
+      const mia = O.st && orga() || mie().some((x) => x.code === O.sess.code && x.token === O.sess.token);
+      C.dialogo(`<h2>Chiudere la partita?</h2>` + (mia
+        ? `<p>Puoi eliminare la stanza ${esc(O.sess.code)} per tutti (voti compresi) oppure uscire soltanto tu: potrai riaprirla dalla schermata iniziale.</p>
+      <div class="menu"><button class="btn" data-on="elimina-mia-ok" data-code="${esc(O.sess.code)}">Elimina la stanza per tutti</button><button class="btn tenue" data-on="esci-stanza">Esco solo io</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`
+        : `<p>Esci dalla stanza ${esc(O.sess.code)} su questo telefono e torni alla schermata iniziale. Gli altri giudici restano nella stanza.</p>
+      <div class="menu"><button class="btn" data-on="esci-stanza">Sì, chiudi la partita</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`));
+      break;
+    }
+    case 'apri-mia': {
+      const m = mie().find((x) => x.code === el.dataset.code); if (!m) break;
+      O.sess = { code: m.code, token: m.token, nome: m.nome }; scrivi(KEY_SESS, O.sess);
+      O.st = null; O.caricando = true; O.bozza = {}; O.pizza = null; O.msg = '';
+      render(); await collega(); await refresh(true); break;
+    }
+    case 'elimina-mia': C.dialogo(`<h2>Eliminare la stanza ${esc(el.dataset.code)}?</h2><p>Viene cancellata per tutti i giudici, voti compresi. Non si può annullare.</p>
+      <div class="menu"><button class="btn" data-on="elimina-mia-ok" data-code="${esc(el.dataset.code)}">Elimina la stanza</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
+    case 'elimina-mia-ok': {
+      const code = el.dataset.code, m = mie().find((x) => x.code === code), token = O.sess?.code === code ? O.sess.token : m?.token;
+      C.chiudiDlg(); if (!token) break;
+      await lavora(null, async () => {
+        try { await rpc('psc_close', { p_code: code, p_token: token }); }
+        catch (e) { if (!(e.definitivo && ['stanza_inesistente', 'non_autorizzato'].includes(e.message))) throw e; } // già sparita: va bene lo stesso
+        dimenticaMia(code); C.toast('Stanza eliminata');
+        if (O.sess?.code === code) esciStanza();
+      });
+      break;
+    }
     case 'esci-stanza': C.chiudiDlg(); esciStanza(); break;
     case 'crea': await lavora(el, () => entra(null, true)); break;
     case 'entra': {

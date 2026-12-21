@@ -2,3 +2,17 @@
 -- (giudici e voti seguono a cascata). Richiede l'estensione pg_cron (già attiva nel progetto).
 -- Applicato al database come job «psc-pulizia-stanze». Per rimuoverlo: select cron.unschedule('psc-pulizia-stanze');
 select cron.schedule('psc-pulizia-stanze', '17 4 * * *', $$delete from psc.rooms where updated_at < now() - interval '48 hours'$$);
+
+-- Chiusura manuale: l'organizzatore elimina la stanza per tutti (giudici e voti a cascata). Gli altri telefoni vengono avvisati.
+create or replace function public.psc_close(p_code text, p_token uuid)
+returns void language plpgsql security definer set search_path = '' as $$
+declare c text := upper(btrim(coalesce(p_code,''))); r int;
+begin
+  perform psc._lock(c);
+  if psc._me(c, p_token) <> 0 then raise exception 'solo_organizzatore'; end if;
+  select rev + 1 into r from psc.rooms where code = c;
+  delete from psc.rooms where code = c;
+  perform psc._notify(c, r);
+end $$;
+revoke all on function public.psc_close(text, uuid) from public;
+grant execute on function public.psc_close(text, uuid) to anon, authenticated;
