@@ -259,10 +259,11 @@ function vAttesaCeri() {
 
 function vRis() {
   const S = stato();
-  return vRisultati(S, { topbar: top, ospite: !orga() });
+  return vRisultati(S, { topbar: top, ospite: !orga(), chiudi: true }).replace(/data-act=/g, 'data-on=');
 }
 
 /* ---------- Render ---------- */
+const FASI = { lobby: 'in attesa dei giocatori', gara: 'in corso', reveal: 'rivelazione in corso', risultati: 'conclusa' };
 const PROTO = 2; // versione del protocollo online: se il database ne dichiara una più nuova, questa copia dell'app è vecchia
 function vVecchia() {
   return `<div class="stanza"><h2>Serve l'aggiornamento</h2>
@@ -388,10 +389,14 @@ const SESS = () => ({ p_code: O.sess.code, p_token: O.sess.token });
 async function azione(a, el) {
   switch (a) {
     case 'menu': C.dialogo(`<h2>Menu</h2><div class="menu">
+      ${O.sess ? `<p class="aperta">Partita aperta · stanza <b>${esc(O.sess.code)}</b>${O.st ? ' · ' + FASI[O.st.fase] : ''}</p>` : ''}
       ${O.st?.recovery ? `<p class="nota">Codice di recupero (serve per rientrare da un altro telefono): <b class="rec">${esc(O.st.recovery)}</b></p>` : ''}
-      ${O.sess ? '<button class="btn tenue" data-on="esci-stanza">Esci dalla stanza</button>' : ''}
+      ${O.sess ? '<button class="btn tenue" data-on="chiudi-partita">Chiudi la partita</button>' : ''}
       <button class="btn tenue" data-modo="locale">Passa a “Un telefono”</button><button class="btn tenue" data-on="chiudi">Chiudi</button></div>`); break;
     case 'chiudi': C.chiudiDlg(); break;
+    case 'chiudi-partita': C.dialogo(`<h2>Chiudere la partita?</h2>
+      <p>Esci dalla stanza ${esc(O.sess.code)} su questo telefono e torni alla schermata iniziale. Gli altri giudici restano nella stanza.${O.st && orga() && O.st.fase === 'risultati' ? ' Se vuoi rigiocare con gli stessi giudici usa «Nuova partita».' : ''}</p>
+      <div class="menu"><button class="btn" data-on="esci-stanza">Sì, chiudi la partita</button><button class="btn tenue" data-on="chiudi">Annulla</button></div>`); break;
     case 'esci-stanza': C.chiudiDlg(); esciStanza(); break;
     case 'crea': await lavora(el, () => entra(null, true)); break;
     case 'entra': {

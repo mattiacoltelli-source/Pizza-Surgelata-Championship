@@ -81,7 +81,7 @@ console.log('1. Partita completa a 3 telefoni');
   for (const p of [G, A, H]) { await cerimoniaFine(p); await p.waitForSelector('.classifica', { timeout: 25000 }); }
   const nomi = await H.locator('.classifica li b').allTextContents();
   ok(nomi.length === 2 && nomi.includes('Buitoni'), 'risultati su tutti, marca salvata: ' + nomi.join(' > '));
-  ok(await G.locator('[data-act=nuova]').count() === 0 && await H.locator('[data-act=nuova]').count() === 1, '"Nuova partita" solo per l’organizzatore');
+  ok(await G.locator('[data-on=nuova]').count() === 0 && await H.locator('[data-on=nuova]').count() === 1, '"Nuova partita" solo per l’organizzatore');
   ok(![H, G, A].some((p) => p.errs.length), 'nessun errore in console ' + [H, G, A].flatMap((p) => p.errs).join('|'));
   for (const p of [H, G, A]) await p.ctx.close();
 }
@@ -318,6 +318,57 @@ console.log('12. Invito: link e QR code');
   await H.locator('[data-on=inizia]').dispatchEvent('click'); await G.waitForSelector('[data-on-vota]', { timeout: 25000 });
   ok(true, 'la partita prosegue normalmente dopo aver usato il QR');
   for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('13. Fine partita: chiudere la partita con conferma');
+{
+  const { H, G, code } = await partita(2);
+  for (const p of [H, G]) { await vota(p, 0, 7); await vota(p, 1, 6); }
+  await H.waitForFunction(() => !document.querySelector('[data-on=svela]').disabled, null, { timeout: 25000 });
+  await H.locator('[data-on=svela]').dispatchEvent('click');
+  for (const p of [H, G]) { await cerimoniaFine(p); await p.waitForSelector('.classifica', { timeout: 25000 }); }
+  ok(await G.locator('[data-on=chiudi-partita]').count() === 1 && await H.locator('[data-on=chiudi-partita]').count() === 1, '«Chiudi la partita» presente per organizzatore e giudici');
+  ok(!(await overflow(G)), 'risultati 390px senza overflow orizzontale');
+  await G.locator('[data-on=chiudi-partita]').dispatchEvent('click');
+  await G.waitForSelector('dialog[open] [data-on=esci-stanza]');
+  ok(/Chiudere la partita\?/.test(await G.locator('dialog[open]').innerText()), 'chiede conferma prima di chiudere');
+  await G.locator('dialog[open] [data-on=chiudi]').dispatchEvent('click');
+  ok(await G.locator('.classifica').count() === 1 && (await sess(G)) !== null, 'Annulla: si resta ai risultati, sessione intatta');
+  await G.locator('[data-on=chiudi-partita]').dispatchEvent('click');
+  await G.locator('dialog[open] [data-on=esci-stanza]').dispatchEvent('click');
+  await G.waitForSelector('[data-on=crea]');
+  ok((await sess(G)) === null, 'confermato: sessione cancellata su questo telefono');
+  await G.reload(); await G.waitForSelector('[data-on=crea]');
+  ok(await G.locator('.classifica').count() === 0, 'riaprendo l’app non c’è più la partita precedente');
+  const dopo = await stDB(H);
+  ok(dopo.fase === 'risultati' && dopo.judges.length === 2, 'gli altri giudici restano nella stanza (risultati intatti)');
+  ok(await H.locator('.classifica').count() === 1, 'l’organizzatore vede ancora i risultati');
+  await H.locator('[data-on=nuova]').dispatchEvent('click'); await H.waitForSelector('dialog[open] [data-on=nuova-ok]');
+  await H.locator('dialog[open] [data-on=nuova-ok]').dispatchEvent('click');
+  await H.waitForSelector('#lista-giudici', { timeout: 25000 });
+  ok(true, '«Nuova partita» funziona dai risultati (stessa stanza)');
+  for (const p of [H, G]) await p.ctx.close();
+}
+
+console.log('14. Partita aperta ben visibile');
+{
+  const H = await tel('host');
+  const code = await crea(H, 'T_Host');
+  await H.click('[data-on=menu]'); await H.waitForSelector('dialog[open] .aperta');
+  const tx = await H.locator('dialog[open] .aperta').innerText();
+  ok(tx.includes(code) && /in attesa/.test(tx), 'il menu dice «Partita aperta · stanza ' + code + '» e la fase (' + tx.replace(/\n/g, ' ') + ')');
+  await H.locator('dialog[open] [data-modo=locale]').dispatchEvent('click');
+  await H.waitForSelector('.modo-aperta');
+  ok((await H.locator('.modo-aperta').innerText()).includes(code) && await H.locator('.modo .pt').count() === 1, 'in «Un telefono» compare «Hai una partita aperta» col codice e il pallino su «Più telefoni»');
+  ok(!(await overflow(H)), 'nessun overflow orizzontale');
+  await H.click('[data-modo=online]'); await H.waitForSelector('.codice');
+  await H.click('[data-on=menu]'); await H.locator('dialog[open] [data-on=chiudi-partita]').dispatchEvent('click');
+  await H.waitForSelector('dialog[open] [data-on=esci-stanza]');
+  ok(/Chiudere la partita\?/.test(await H.locator('dialog[open]').innerText()) && (await sess(H)) !== null, 'dal menu «Chiudi la partita» chiede conferma e non chiude subito');
+  await H.locator('dialog[open] [data-on=esci-stanza]').dispatchEvent('click'); await H.waitForSelector('[data-on=crea]');
+  await H.click('[data-modo=locale]'); await H.waitForSelector('[data-modo=online]');
+  ok(await H.locator('.modo-aperta').count() === 0 && await H.locator('.modo .pt').count() === 0, 'chiusa la partita l’avviso sparisce');
+  await H.ctx.close();
 }
 
 const errTot = tutti.flatMap((p) => p.errs);

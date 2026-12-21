@@ -44,7 +44,8 @@ const sess = { pronto: null, modifica: false };
 /* ---------- Modalità: un telefono (default, offline) o più telefoni (js/online.js, caricato solo quando serve) ---------- */
 let modo = localStorage.getItem('psc.modo') === 'online' ? 'online' : 'locale';
 let onlineMod = null;
-const barraModo = () => `<div class="modo" role="group" aria-label="Modalità di gioco"><button type="button" data-modo="locale" aria-pressed="${modo === 'locale'}">Un telefono</button><button type="button" data-modo="online" aria-pressed="${modo === 'online'}">Più telefoni</button></div>`;
+const stanzaAperta = () => { try { return JSON.parse(localStorage.getItem('psc.on'))?.code || ''; } catch { return ''; } };
+const barraModo = () => { const c = stanzaAperta(); return `<div class="modo" role="group" aria-label="Modalità di gioco"><button type="button" data-modo="locale" aria-pressed="${modo === 'locale'}">Un telefono</button><button type="button" data-modo="online" aria-pressed="${modo === 'online'}">Più telefoni${c ? '<i class="pt" aria-hidden="true"></i>' : ''}</button></div>${c ? `<p class="modo-aperta">Hai una partita aperta · stanza ${c}</p>` : ''}`; };
 async function caricaOnline() {
   if (!onlineMod) { onlineMod = await import('./online.js'); onlineMod.avvia({ $app, $dlg, $finale, toast, dialogo, chiudiDlg }); }
   return onlineMod;

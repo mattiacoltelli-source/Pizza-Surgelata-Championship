@@ -3,7 +3,7 @@ import { MAX_TOTALE, criteri, nomeGiudice, nomePizza, classifica, premi, curiosi
 import { pizzaSVG, trofeoSVG } from './pizza.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-export function vRisultati(S, { topbar, ospite = false } = {}) {
+export function vRisultati(S, { topbar, ospite = false, chiudi = false } = {}) {
   const giudici = () => Array.from({ length: S.n }, (_, w) => w);
   const cl = classifica(S);
   const vin = cl.vincitrice;
@@ -40,6 +40,7 @@ export function vRisultati(S, { topbar, ospite = false } = {}) {
     <div class="scorri"><table class="tabella ${S.n > 4 ? 'fitta' : ''}"><thead><tr><th>Criterio</th>${giudici().map((w) => `<th>${esc(nomeGiudice(S, w))}</th>`).join('')}</tr></thead>
     <tbody>${CR.map((c, k) => `<tr><td>${esc(c.nome)}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>
     <tfoot><tr><td>Totale</td>${r.t.map((x) => `<td>${x}</td>`).join('')}</tr></tfoot></table></div></details>`).join('')}</div>
-  <div class="piede"><button class="btn oro" data-act="rivedi">Rivedi la rivelazione</button>${ospite ? '' : '<button class="btn tenue" data-act="nuova">Nuova partita</button>'}</div>
+  <div class="piede"><button class="btn oro" data-act="rivedi">Rivedi la rivelazione</button>${ospite ? '' : '<button class="btn tenue" data-act="nuova">Nuova partita</button>'}
+  ${chiudi ? '<button class="btn tenue" data-act="chiudi-partita">Chiudi la partita</button>' : ''}</div>
   </section>`;
 }
