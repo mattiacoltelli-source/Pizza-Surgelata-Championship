@@ -47,7 +47,7 @@ h1, h2, h3, p { margin: 0; }
 .campo input { width: 100%; height: 54px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--brace); background: var(--carbone); font-size: 1.05rem; }
 .campo input::placeholder { color: #8a7762; }
 .campo input:focus { border-color: var(--oro); outline: none; }
-.riga-pizza { display: grid; grid-template-columns: 52px 1fr; gap: 10px; align-items: center; margin-bottom: 10px; }
+.riga-pizza { display: grid; grid-template-columns: 52px 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; }
 .riga-pizza .campo { margin: 0; }
 .riga-pizza svg { width: 52px; height: 52px; }
 .azioni { margin-top: 28px; display: grid; gap: 10px; }
@@ -294,3 +294,13 @@ body.on-busy .btn { opacity: .75; }
 .mie li { display: flex; align-items: center; gap: 14px; padding: 4px 12px; border-radius: 12px; background: var(--carbone); border: 1px solid var(--brace); }
 .mie li span { flex: 1; } .mie li b { color: var(--oro); letter-spacing: .1em; }
 .mie li .link { min-height: 44px; padding: 0 6px; font: inherit; color: var(--crema); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }
+
+/* Foto facoltativa della confezione: pulsante discreto accanto al nome della pizza */
+.foto-btn { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--brace); background: transparent; color: #8a7762; display: grid; place-items: center; padding: 0; overflow: hidden; }
+.foto-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linejoin: round; }
+.foto-btn.piena { border-color: var(--oro); }
+.foto-btn img, .foto-conf { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.foto-conf { flex: none; width: auto; height: auto; }
+.passa .scheda-pizza .foto-conf { width: 76px; height: 76px; }
+.classifica .foto-conf { width: 52px; height: 52px; }
+.foto-grande { width: min(70vw, 280px); aspect-ratio: 1; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto 14px; }

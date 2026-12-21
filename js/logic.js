@@ -70,7 +70,7 @@ const voti0 = (n, np) => Array.from({ length: np }, () => Array.from({ length: n
 export function nuovoStato(muto = false) {
   return {
     v: 3, fase: 'setup', tipo: 'prosciutto', gusto: '', n: 2, np: DEFAULT_P,
-    nomi: Array(MAX_G).fill(''), marche: Array(MAX_P).fill(''),
+    nomi: Array(MAX_G).fill(''), marche: Array(MAX_P).fill(''), foto: Array(MAX_P).fill(''),
     voti: voti0(2, DEFAULT_P), spareggio: null, muto,
   };
 }
@@ -92,6 +92,11 @@ export const completo = (v) => v.length === N_CRITERI && v.every((x) => Number.i
 export const totale = (v) => v.reduce((a, x) => a + (x || 0), 0);
 export const votati = (v) => v.filter((x) => x !== null).length;
 
+// Foto facoltativa della confezione (miniatura JPEG in data URL, creata sul telefono): si accetta solo quel formato.
+export const MAX_FOTO = 70000;
+const PREFISSO_FOTO = 'data:image/jpeg;base64,';
+export const fotoValida = (v) => typeof v === 'string' && v.startsWith(PREFISSO_FOTO) && v.length <= MAX_FOTO && /^[A-Za-z0-9+/=]+$/.test(v.slice(PREFISSO_FOTO.length));
+
 export function sanifica(raw) {
   try {
     if (raw && raw.v === 1) raw = { ...raw, v: 3, tipo: 'prosciutto', n: 2, np: 5 }; // formato della prima versione (2 giudici, 5 pizze)
@@ -104,6 +109,7 @@ export function sanifica(raw) {
     impostaGiudici(s, Number.isInteger(raw.n) ? raw.n : 2);
     for (let i = 0; i < MAX_G; i++) s.nomi[i] = String(raw.nomi?.[i] ?? '').slice(0, 24);
     for (let p = 0; p < MAX_P; p++) s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
+    for (let p = 0; p < MAX_P; p++) s.foto[p] = fotoValida(raw.foto?.[p]) ? raw.foto[p] : '';
     for (let p = 0; p < s.np; p++) {
       s.marche[p] = String(raw.marche?.[p] ?? '').slice(0, 40);
       for (let w = 0; w < s.n; w++) {

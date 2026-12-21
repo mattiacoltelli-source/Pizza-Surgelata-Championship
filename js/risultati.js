@@ -1,6 +1,7 @@
 // Vista dei risultati: condivisa tra la modalità "un telefono" (app.js) e "più telefoni" (online.js).
 import { MAX_TOTALE, criteri, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria } from './logic.js';
 import { pizzaSVG, trofeoSVG } from './pizza.js';
+import { imgPizza } from './foto.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 export function vRisultati(S, { topbar, ospite = false, chiudi = false } = {}) {
@@ -31,7 +32,7 @@ export function vRisultati(S, { topbar, ospite = false, chiudi = false } = {}) {
   <button class="btn oro condividi" data-act="condividi">Condividi la classifica</button>
   <div class="sezione"><h2>Classifica finale</h2>
   <ol class="classifica">${cl.righe.map((r) => `<li class="${r.pos === 1 && !cl.spareggio || r.perSpareggio ? 'primo' : ''}">
-    <span class="pos">${r.pos}°</span>${pizzaSVG(r.i + 1, { size: 52, cut: false, tipo: S.tipo })}
+    <span class="pos">${r.pos}°</span>${imgPizza(S, r.i, { size: 52, cut: false, tipo: S.tipo })}
     <div><b>${esc(r.nome)}</b>${S.n > 4 ? '' : `<span class="parziali ${S.n > 2 ? 'molti' : ''}">${r.t.map((x, w) => `<span>${esc(nomeGiudice(S, w))} ${x}</span>`).join(S.n > 2 ? '' : ' · ')}</span>`}${r.parita ? '<div class="exaequo">ex aequo</div>' : ''}</div>
     <div class="mediafin">${fmt(r.media)}<small>media / ${MAX_TOTALE}</small></div></li>`).join('')}</ol></div>
   <div class="sezione"><h2>Premi extra</h2><div class="premi">${pr.map((x) => `<div class="premio"><h3>${esc(x.titolo)}</h3><div class="chi">${nomiP(x.pizze)}</div><small>${fmt(x.valore)}${x.nota ? ' ' + x.nota : ' di media'}</small></div>`).join('')}</div></div>

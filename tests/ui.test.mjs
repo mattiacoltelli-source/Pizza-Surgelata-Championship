@@ -107,6 +107,21 @@ console.log('Escape dei testi personalizzati (XSS)');
   await ctx.close();
 }
 
+console.log('Foto facoltativa della confezione');
+{
+  const { p, errs, ctx } = await pagina(null);
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  const [fc] = await Promise.all([p.waitForEvent('filechooser'), p.locator('.foto-btn').first().click()]);
+  await fc.setFiles({ name: 'c.png', mimeType: 'image/png', buffer: png }); await p.waitForTimeout(700);
+  const f = await p.evaluate(() => JSON.parse(localStorage.getItem('psc.v1')).foto[0]);
+  ok(f.startsWith('data:image/jpeg;base64,'), 'la foto viene ridotta e salvata');
+  ok(await p.locator('.foto-btn.piena img').count() === 1, 'la miniatura appare nel setup');
+  await p.locator('.foto-btn.piena').click(); await p.locator('[data-act=foto-togli]').click(); await p.waitForTimeout(300);
+  ok(await p.locator('.foto-btn.piena').count() === 0, 'la foto si rimuove');
+  ok(errs.length === 0, 'nessun errore in console ' + errs.join('|'));
+  await ctx.close();
+}
+
 console.log('Viewport piccolo / landscape');
 for (const vp of [{ width: 360, height: 640 }, { width: 844, height: 390 }]) {
   const { p, errs, ctx } = await pagina(stato(10, 8, { fase: 'risultati' }), vp);

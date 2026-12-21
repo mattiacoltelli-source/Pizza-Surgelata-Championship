@@ -4,6 +4,7 @@ import {
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
 import { avviaCerimonia } from './cerimonia.js';
+import { scegliFoto, imgPizza } from './foto.js';
 import './pwa.js';
 import { creaImmagine } from './esporta.js';
 import { vRisultati as _vRisultati } from './risultati.js';
@@ -94,7 +95,8 @@ function vSetup() {
   </div>
   <div class="gruppo"><h2>Le pizze in gara</h2>
     ${Array.from({ length: S.np }, (_, p) => `<div class="riga-pizza">${pizzaSVG(p + 1, { size: 52, cut: false, tipo: S.tipo })}
-      <label class="campo"><span class="sr" hidden>Pizza ${p + 1}</span><input data-marca="${p}" value="${esc(S.marche[p])}" placeholder="Pizza ${p + 1}: marca e nome" maxlength="40" autocomplete="off" enterkeyhint="${p === S.np - 1 ? 'done' : 'next'}"></label></div>`).join('')}
+      <label class="campo"><span class="sr" hidden>Pizza ${p + 1}</span><input data-marca="${p}" value="${esc(S.marche[p])}" placeholder="Pizza ${p + 1}: marca e nome" maxlength="40" autocomplete="off" enterkeyhint="${p === S.np - 1 ? 'done' : 'next'}"></label>
+      <button type="button" class="foto-btn ${S.foto[p] ? 'piena' : ''}" data-act="foto" data-p="${p}" aria-label="${S.foto[p] ? 'Foto della confezione della pizza ' + (p + 1) + ': cambia o rimuovi' : 'Aggiungi la foto della confezione della pizza ' + (p + 1)}">${S.foto[p] ? `<img src="${S.foto[p]}" alt="">` : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>'}</button></div>`).join('')}
   </div>
   <div class="azioni"><button class="btn" data-act="${mod ? 'salva-setup' : 'inizia'}">${mod ? 'Salva' : 'Inizia la gara'}</button>
   ${mod ? '<button class="btn tenue" data-act="annulla-setup">Annulla</button>' : '<button class="link" data-act="regole">Leggi il regolamento</button>'}</div>
@@ -121,7 +123,7 @@ function vPassa() {
   <div class="passa">
     <p class="piccolo-testo">${primo ? 'Si comincia con' : 'Passa il telefono a'}</p>
     <h1 class="nome g${w}">${esc(nomeGiudice(S, w))}</h1>
-    <div class="scheda-pizza">${pizzaSVG(p + 1, { size: 76, label: '', tipo: S.tipo })}<div>${S.marche[p].trim() ? `<span>Pizza ${p + 1}</span>` : ''}<b>${esc(nomePizza(S, p))}</b></div></div>
+    <div class="scheda-pizza">${imgPizza(S, p, { size: 76, label: '', tipo: S.tipo })}<div>${S.marche[p].trim() ? `<span>Pizza ${p + 1}</span>` : ''}<b>${esc(nomePizza(S, p))}</b></div></div>
     <p class="riservato">I voti restano nascosti ${S.n === 2 ? 'all’altro giudice' : 'agli altri giudici'} fino alla rivelazione finale.</p>
   </div>
   <button class="btn ${w < 2 ? (w ? 'verde' : 'oro') : `gc g${w}`}" data-act="pronto">${bozza ? 'Riprendo i miei voti' : `Sono ${esc(nomeGiudice(S, w))}, voto`}</button>
@@ -316,12 +318,25 @@ function votaTap(btn) {
   }
 }
 
+async function scegli(p) {
+  try { const d = await scegliFoto(); if (!d) return; S.foto[p] = d; salva(); render(true); }
+  catch { toast('Non riesco a usare questa foto: prova con un’altra.'); }
+}
+function dlgFoto(p) {
+  dialogo(`<h2>Pizza ${p + 1}</h2><img class="foto-grande" src="${S.foto[p]}" alt="Foto della confezione">
+  <button class="btn" data-act="foto-cambia" data-p="${p}">Cambia foto</button>
+  <button class="btn tenue" data-act="foto-togli" data-p="${p}">Rimuovi foto</button>
+  <button class="link" data-act="chiudi-dlg">Chiudi</button>`);
+}
 function azione(a, b) {
   switch (a) {
     case 'menu': dlgMenu(); break;
     case 'regole': dlgRegole(); break;
     case 'installa': { const i = invitoInstall; invitoInstall = null; chiudiDlg(); if (i) { i.prompt(); i.userChoice.catch(() => {}); } break; }
     case 'chiudi-dlg': chiudiDlg(); break;
+    case 'foto': { const p = +b.dataset.p; if (S.foto[p]) dlgFoto(p); else scegli(p); break; }
+    case 'foto-cambia': chiudiDlg(); scegli(+b.dataset.p); break;
+    case 'foto-togli': S.foto[+b.dataset.p] = ''; salva(); chiudiDlg(); render(true); break;
     case 'modifica': chiudiDlg(); sess.modifica = true; vai(); break;
     case 'salva-setup': sess.modifica = false; salva(); vai(); break;
     case 'annulla-setup': sess.modifica = false; vai(); break;

@@ -1,6 +1,6 @@
 // Cerimonia di premiazione: finale della partita, a scene. Palco, sipario e trofeo dorato, musica, coriandoli.
 // Regia con un orologio proprio che si ferma in pausa e con la scheda nascosta. Tutto è chiuso in avviaCerimonia().
-import { classifica, premi, curiosita, criteri, fmt, MAX_TOTALE, infoTipo } from './logic.js';
+import { classifica, premi, curiosita, criteri, fmt, MAX_TOTALE, infoTipo, fotoValida } from './logic.js';
 import { fotoPizza } from './pizza.js';
 import { creaAudio } from './cerimonia-audio.js';
 import { creaFx } from './cerimonia-fx.js';
@@ -79,7 +79,7 @@ const caricaImg = (k) => new Promise((res) => { const i = new Image(); i.onload 
 const caricaFont = () => Promise.race([Promise.all(['italic 700 40px "Bodoni Moda"', '500 40px Oswald', '400 14px Inter'].map((f) => document.fonts.load(f).catch(() => {}))), new Promise((r) => setTimeout(r, 2500))]);
 const pronte = Promise.all([...Object.keys(IMG).map(caricaImg), caricaFont()]);
 const PIZZA_FB = 'radial-gradient(circle at 50% 50%,#f3c36a 0 28%,#c2401f 29% 62%,#e2a64c 63% 100%)';
-const fotoStile = () => { return ok.foto ? `background-image:url(${IMG.foto});background-size:94%;background-position:center;background-repeat:no-repeat` : `background:${PIZZA_FB}`; };
+const fotoStile = (i) => { const f = D.s.foto && D.s.foto[i]; if (fotoValida(f)) return `background-image:url(${f});background-size:cover;background-position:center;background-repeat:no-repeat`; return ok.foto ? `background-image:url(${IMG.foto});background-size:94%;background-position:center;background-repeat:no-repeat` : `background:${PIZZA_FB}`; };
 const TROFEO_FB = `<svg class="fb" viewBox="0 0 120 180" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe7a6"/><stop offset=".5" stop-color="#c08a24"/><stop offset="1" stop-color="#f1c75c"/></linearGradient></defs><path d="M10 14 Q60 -2 110 14 L68 124 L52 124 Z" fill="url(#g)"/><rect x="40" y="124" width="40" height="14" fill="#1b1114"/><rect x="26" y="138" width="68" height="30" rx="3" fill="#0e0a0c" stroke="#c08a24"/></svg>`;
 const trofeoHtml = () => ok.trophy ? `<img src="${IMG.trophy}" alt="" draggable="false">` : TROFEO_FB;
 
@@ -175,7 +175,7 @@ async function rivela(r, tok, extra) {
   palco.classList.remove('dim', 'nero'); palco.classList.add('scrim'); $('vignetta').classList.remove('on'); $('corrente').style.opacity = 1;
   const el = scena('s-pos ' + extra, `
     <div class="pos-bloc"><div class="pos-num oro">${ordinale(r.pos)}</div><div class="pos-linea"></div></div>
-    <div class="pos-bloc"><div class="medaglione"><div class="foto" style="${fotoStile()}"></div>${(r.pos === 2 || r.pos === 3) && ok['medaglia' + r.pos] ? `<img class="medaglia" src="${IMG['medaglia' + r.pos]}" alt="">` : ''}</div>
+    <div class="pos-bloc"><div class="medaglione"><div class="foto" style="${fotoStile(r.i)}"></div>${(r.pos === 2 || r.pos === 3) && ok['medaglia' + r.pos] ? `<img class="medaglia" src="${IMG['medaglia' + r.pos]}" alt="">` : ''}</div>
     <div class="pos-nome"></div><div class="pos-tipo">${esc(tipoTxt())}</div>
     <div class="punti"><b>0</b><span>media / ${MAX_TOTALE}</span></div>
     ${r.parita ? '<div class="pari">a pari merito</div>' : ''}</div>`);
@@ -211,7 +211,7 @@ async function vincitrice(tok) {
     <div class="palcotrofeo"><div class="alone"></div><div class="ombra"></div>
       <div class="trofeo"><div class="giro">${trofeoHtml()}<div class="riflesso" style="${ok.trophy ? `--maschera:url(${new URL(IMG.trophy, location.href).href})` : 'display:none'}"><i></i></div></div></div></div>
     <div class="vincitrice"><div class="etichetta">La migliore pizza surgelata</div><div class="nome"></div>
-      <div class="riga"><div class="medaglione piccolo" style="opacity:1;transform:none"><div class="foto" style="${fotoStile()}"></div></div>
+      <div class="riga"><div class="medaglione piccolo" style="opacity:1;transform:none"><div class="foto" style="${fotoStile(r.i)}"></div></div>
         <div class="punti"><b>0</b><span>media / ${MAX_TOTALE}</span></div></div>
       <div class="distacco">${r.perSpareggio ? 'Decisa allo spareggio' : dist > 0 ? `<b>+${fmt(dist)}</b> punti sulla seconda` : ''}</div></div>`);
   el.querySelector('.nome').textContent = nomeP(r.i);
@@ -240,7 +240,7 @@ async function parita(tok) { // testa a pari merito, spareggio ancora da fare
   palco.classList.remove('dim', 'nero'); palco.classList.add('scrim'); $('vignetta').classList.add('on'); fx.luce(.7);
   const fetta = n === 2 ? 'un quartino' : 'una fetta';
   const el = scena('s-pos', `<div class="pos-bloc"><div class="pos-num oro">1<sup>°</sup></div><div class="pos-linea"></div></div>
-    <div class="pos-bloc"><div style="display:flex;gap:14px;justify-content:center">${cl.pariTesta.map((i) => `<div class="medaglione piccolo"><div class="foto" style="${fotoStile()}"></div></div>`).join('')}</div>
+    <div class="pos-bloc"><div style="display:flex;gap:14px;justify-content:center">${cl.pariTesta.map((i) => `<div class="medaglione piccolo"><div class="foto" style="${fotoStile(i)}"></div></div>`).join('')}</div>
     <div class="pos-nome" id="pn"></div><div class="pos-tipo">Pari merito in testa · ${fmt(cl.righe[0].media)} / ${MAX_TOTALE}</div>
     <div class="punti"><span style="letter-spacing:.12em;text-transform:none;font-size:14px;max-width:26ch;line-height:1.4">Il trofeo aspetta: si decide con ${fetta} dal freezer.</span></div></div>`);
   el.querySelector('#pn').textContent = nomi.join(' e ');
@@ -258,7 +258,7 @@ async function premioScena(g, primo, tok) {
     return `<li><span>${esc(p.titolo)}${ex}</span><em>${v}</em></li>`;
   }).join('');
   const el = scena('s-premio' + (g.lista.length > 5 ? ' fitto' : ''), `<div class="pr-a"><div class="etichetta">${primo ? 'I premi speciali' : 'Premio speciale'}</div>
-    <div class="medaglione"><div class="foto" style="${fotoStile()}"></div></div><div class="pr-t"></div></div><div class="pr-b"><ul class="lista-premi">${righe}</ul></div>`);
+    <div class="medaglione"><div class="foto" style="${fotoStile(g.i)}"></div></div><div class="pr-t"></div></div><div class="pr-b"><ul class="lista-premi">${righe}</ul></div>`);
   el.querySelector('.pr-t').textContent = nomeP(g.i);
   await t(350); audio.premio(); await raf(); el.classList.add('vedi');
   const lis = [...el.querySelectorAll('li')]; lis.forEach((li, k) => { li.style.transitionDelay = (.7 + k * .35) + 's'; });
@@ -276,8 +276,8 @@ function mostraFinale() {
   const testa = cl.spareggio
     ? `<div class="etichetta" style="color:var(--oro)">Parità in testa</div><div class="fin-nome oro">${nomi(cl.pariTesta)}</div><div class="sottile" style="margin-top:8px">${fmt(r.media)} / ${MAX_TOTALE} · decide ${n2(s) ? 'un quartino' : 'una fetta'} dal freezer</div>`
     : `<div class="etichetta" style="color:var(--oro)">La migliore pizza surgelata</div><div class="fin-nome oro">${esc(nomeP(r.i))}</div><div class="sottile" style="margin-top:8px">${esc(tipoTxt())} · <b style="color:var(--oro-c);font:500 18px var(--num)">${fmt(r.media)}</b> / ${MAX_TOTALE}${r.perSpareggio ? ' · vinta allo spareggio' : ''}</div>`;
-  const classi = cl.righe.map((x) => `<li class="${x.pos === 1 ? 'top' : ''}"><span class="p">${x.pos}°</span><span class="mini" style="${fotoStile()}"></span><span class="n">${esc(nomeP(x.i))}</span><span class="v">${fmt(x.media)}</span></li>`).join('');
-  const spec = pr.map((p) => `<div class="sp"><span class="mini" style="${fotoStile()}"></span><div><b>${esc(p.titolo)}</b><span>${nomi(p.pizze)} · ${p.id === 'divisa' || p.id === 'unanime' ? fmt(p.valore) + ' punti di scarto' : fmt(p.valore) + ' / 10'}</span></div></div>`).join('');
+  const classi = cl.righe.map((x) => `<li class="${x.pos === 1 ? 'top' : ''}"><span class="p">${x.pos}°</span><span class="mini" style="${fotoStile(x.i)}"></span><span class="n">${esc(nomeP(x.i))}</span><span class="v">${fmt(x.media)}</span></li>`).join('');
+  const spec = pr.map((p) => `<div class="sp"><span class="mini" style="${fotoStile(p.pizze.length === 1 ? p.pizze[0] : -1)}"></span><div><b>${esc(p.titolo)}</b><span>${nomi(p.pizze)} · ${p.id === 'divisa' || p.id === 'unanime' ? fmt(p.valore) + ' punti di scarto' : fmt(p.valore) + ' / 10'}</span></div></div>`).join('');
   const cur = [];
   if (cu.decisivo) cur.push(`Ha fatto la differenza: ${esc(cu.decisivo.criteri.join(', '))} (+${fmt(cu.decisivo.punti)} sulla seconda).`);
   if (cu.giudici) cur.push(`Giudice più generoso: ${esc(giud(cu.giudici.generoso))} · più severo: ${esc(giud(cu.giudici.severo))}.`);
