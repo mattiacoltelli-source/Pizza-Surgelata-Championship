@@ -1,7 +1,8 @@
--- Pulizia automatica delle stanze: ogni giorno alle 04:17 UTC, si cancellano quelle senza attività da più di 48 ore
+-- Pulizia automatica delle stanze: il primo del mese alle 04:17 UTC si cancellano quelle senza attività da più di 72 ore
 -- (giudici e voti seguono a cascata). Richiede l'estensione pg_cron (già attiva nel progetto).
--- Applicato al database come job «psc-pulizia-stanze». Per rimuoverlo: select cron.unschedule('psc-pulizia-stanze');
-select cron.schedule('psc-pulizia-stanze', '17 4 * * *', $$delete from psc.rooms where updated_at < now() - interval '48 hours'$$);
+-- Applicato al database come job «psc-pulizia-mensile» (sostituisce il vecchio giornaliero «psc-pulizia-stanze», rimosso).
+-- Per rimuoverlo: select cron.unschedule('psc-pulizia-mensile');
+select cron.schedule('psc-pulizia-mensile', '17 4 1 * *', $$delete from psc.rooms where updated_at < now() - interval '72 hours'$$);
 
 -- Chiusura manuale: l'organizzatore elimina la stanza per tutti (giudici e voti a cascata). Gli altri telefoni vengono avvisati.
 create or replace function public.psc_close(p_code text, p_token uuid)
