@@ -225,7 +225,7 @@ async function vincitrice(tok) {
   await t(2300);
   const fl = $('flash'); fl.classList.add('on'); setTimeout(() => fl.classList.remove('on'), 140);
   fx.coriandoli(); if (ok.confetti) { const c = $('cfimg'); c.style.backgroundImage = `url(${IMG.confetti})`; c.classList.remove('on'); void c.offsetWidth; c.classList.add('on'); }
-  audio.scintille(); audio.folla(); await t(600);
+  audio.scintille(); audio.folla(); audio.flash(); await t(600);
   el.classList.add('n1'); await t(900);
   el.classList.add('n2'); await t(1000);
   el.classList.add('n3'); await contaSu(el.querySelector('.punti b'), r.media, tok, 1200, 20);
@@ -268,7 +268,7 @@ async function premioScena(g, primo, tok) {
 
 /* ---------- Schermata finale ---------- */
 function mostraFinale() {
-  D.fine = true; D.inGate = false; audio.fanfaraGiu(); pulisciUi(); $('corrente').style.opacity = 0; $('corrente').innerHTML = '';
+  D.fine = true; D.inGate = false; audio.fanfaraGiu(); audio.brindisi(); pulisciUi(); $('corrente').style.opacity = 0; $('corrente').innerHTML = '';
   palco.className = 'palco on luci scrim'; $('cornice').classList.add('on'); tende.className = 'tende'; tende.style.opacity = 1; root.classList.add('apri');
   $('vignetta').classList.remove('on'); fx.attiva(true); fx.luce(.5);
   const s = D.s, cl = D.cl, r = cl.righe[0], pr = premi(s).filter(utile), cu = curiosita(s), cr = criteri(s.tipo, s.gusto);

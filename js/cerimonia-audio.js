@@ -3,7 +3,7 @@ export function creaAudio(base = 'audio/') {
   const AC = window.AudioContext || window.webkitAudioContext;
   let ctx = null, master = null, muto = false, rumore = null;
   const buf = {}, vive = new Set();
-  const FILE = Object.fromEntries(['intro', 'applauso', 'rullo', 'fanfara', 'folla'].map((k) => [k, base + k + '.mp3']));
+  const FILE = Object.fromEntries(['intro', 'applauso', 'rullo', 'fanfara', 'folla', 'sipario', 'timpano', 'flash', 'brindisi'].map((k) => [k, base + k + '.mp3']));
   const A = {
     ok: !!AC,
     avvia() {
@@ -34,6 +34,8 @@ export function creaAudio(base = 'audio/') {
     ferma(sec = .4) { vive.forEach((h) => A.dissolvi(h, sec)); A.hIntro = A.hFanf = null; },
     spegniIntro(sec = 2) { A.dissolvi(A.hIntro, sec); A.hIntro = null; },
     rulloVittoria() { if (!ctx) return false; if (buf.rullo) { A.suona('rullo', { vol: .85 }); return true; } A.rullo(4); return false; },
+    flash() { A.suona('flash', { vol: .4 }); },
+    brindisi() { A.suona('brindisi', { vol: .35 }); },
     folla() { A.suona('folla', { vol: .7 }); },
     fanfaraGiu() { const h = A.hFanf; if (!h || !ctx) return; const t = ctx.currentTime; try { h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.linearRampToValueAtTime(.2, t + 3); } catch (e) {} },
     muto(m) { muto = m; if (master) master.gain.setTargetAtTime(m ? 0 : .8, ctx.currentTime, .05); },
@@ -50,7 +52,7 @@ export function creaAudio(base = 'audio/') {
       const g = ctx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + dur * .35); g.gain.linearRampToValueAtTime(0, t + dur);
       s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + dur + .05);
     },
-    sipario() { if (!ctx || buf.intro) return; const t = A._t(); A._soffio(t, 3.2, 180, 900, .22, .8); A._nota(55, t, 3, .12, 'sine'); },
+    sipario() { if (!ctx) return; if (buf.sipario) A.suona('sipario', { vol: .5 }); if (buf.intro) return; const t = A._t(); A._soffio(t, 3.2, 180, 900, .22, .8); A._nota(55, t, 3, .12, 'sine'); },
     luce() { if (!ctx || buf.intro) return; const t = A._t(); [523.25, 783.99, 1046.5, 1567.98].forEach((f, i) => A._nota(f, t + i * .09, 2.2, .05)); },
     titolo() {
       if (!ctx) return;
@@ -70,7 +72,7 @@ export function creaAudio(base = 'audio/') {
       for (let i = 0; i < n; i++) { const x = i / n, tt = t + i * (dur / n); A._soffio(tt, .07, 900, 300, .05 + x * .16, 1.2, 'lowpass'); }
       A._nota(49, t, dur, .12, 'sine');
     },
-    colpo() { if (!ctx || buf.rullo) return; const t = A._t(); A._nota(60, t, 1.2, .5); A._soffio(t, 1.4, 6000, 700, .4, .6, 'highpass'); },
+    colpo() { if (!ctx) return; if (buf.timpano) A.suona('timpano', { vol: .7 }); if (buf.rullo) return; const t = A._t(); A._nota(60, t, 1.2, .5); A._soffio(t, 1.4, 6000, 700, .4, .6, 'highpass'); },
     fanfara() {
       if (!ctx) return;
       if (buf.fanfara) { A.hFanf = A.suona('fanfara', { vol: .6, fade: .15 }); return; } const t = A._t();
