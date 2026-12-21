@@ -34,6 +34,7 @@
   clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transition:opacity 1.2s ease}
 #cer .fascio.f1{left:-4%;width:50%;transform:rotate(-9deg)}
 #cer .fascio.f2{left:54%;width:50%;transform:rotate(9deg)}
+#cer .fascio{display:none}
 #cer .palco.luci .fascio{opacity:.2}
 #cer .palco.luci .fascio.f0{animation:c-sway 9s ease-in-out infinite alternate}
 #cer .palco.luci .fascio.f1{animation:c-sway1 11s ease-in-out infinite alternate}
@@ -306,3 +307,12 @@
 #cer .caricamento .ring{width:34px;height:34px;border:2px solid rgba(217,180,90,.25);border-top-color:#d9b45a;border-radius:50%;animation:c-gira 1s linear infinite}
 @keyframes c-gira{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){#cer .caricamento .ring{animation:none}}
+
+#cer .raggi{position:absolute;inset:0;background:center top/cover no-repeat;opacity:0;pointer-events:none;transition:opacity 1.4s ease}
+#cer .palco.luci .raggi{opacity:.55}
+#cer .palco.fascio-forte .raggi{opacity:.95;transition:opacity .6s}
+#cer .pubblico{position:absolute;left:0;right:0;bottom:0;height:24%;background:center bottom/cover no-repeat;opacity:0;pointer-events:none;transition:opacity 2s ease}
+#cer .palco.on .pubblico{opacity:.85}
+#cer .medaglione .medaglia{position:absolute;right:-18%;bottom:-14%;width:48%;height:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.6))}
+#cer .medaglione.piccolo .medaglia{display:none}
+#cer .fin-logo{width:min(30vw,120px);height:auto;margin:0 0 6px}

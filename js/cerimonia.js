@@ -10,7 +10,7 @@ const MODELLO = `
   <div class="palco" id="c-palco">
     <div id="c-par"><div class="sfondo" id="c-sfondo"></div>
       <div class="nebbia"><i></i><i></i></div></div>
-    <div class="fascio f1"></div><div class="fascio f2"></div><div class="fascio f0"></div>
+    <div class="raggi" id="c-raggi"></div><div class="pubblico" id="c-pubblico"></div>
     <div class="velo"></div>
     <div class="buio"></div>
   </div>
@@ -71,7 +71,7 @@ export function avviaCerimonia({ el: host, s, muto: muto0 = false, onMuto = () =
   const fx = creaFx($('fx'), { ridotto: RM });
 /* ---------- Risorse (con ripiego se mancano) ---------- */
 const BASE = new URL('../cerimonia/', import.meta.url).href;
-const IMG = { frame: BASE + 'img/frame.webp', stage: BASE + 'img/stage.webp', trophy: BASE + 'img/trophy.webp', confetti: BASE + 'img/confetti.webp',
+const IMG = { frame: BASE + 'img/frame.webp', stage: BASE + 'img/stage.webp', trophy: BASE + 'img/trophy.webp', confetti: BASE + 'img/confetti.webp', riflettori: BASE + 'img/riflettori.webp', pubblico: BASE + 'img/pubblico.webp', logo: BASE + 'img/logo.webp', medaglia2: BASE + 'img/medaglia2.webp', medaglia3: BASE + 'img/medaglia3.webp',
   foto: new URL('../' + fotoPizza(s.tipo), import.meta.url).href };
 const ok = {};
 const utile = (p) => p.pizze.length < 3 && p.pizze.length < D.s.np;
@@ -175,7 +175,7 @@ async function rivela(r, tok, extra) {
   palco.classList.remove('dim', 'nero'); palco.classList.add('scrim'); $('vignetta').classList.remove('on'); $('corrente').style.opacity = 1;
   const el = scena('s-pos ' + extra, `
     <div class="pos-bloc"><div class="pos-num oro">${ordinale(r.pos)}</div><div class="pos-linea"></div></div>
-    <div class="pos-bloc"><div class="medaglione"><div class="foto" style="${fotoStile()}"></div></div>
+    <div class="pos-bloc"><div class="medaglione"><div class="foto" style="${fotoStile()}"></div>${(r.pos === 2 || r.pos === 3) && ok['medaglia' + r.pos] ? `<img class="medaglia" src="${IMG['medaglia' + r.pos]}" alt="">` : ''}</div>
     <div class="pos-nome"></div><div class="pos-tipo">${esc(tipoTxt())}</div>
     <div class="punti"><b>0</b><span>media / ${MAX_TOTALE}</span></div>
     ${r.parita ? '<div class="pari">a pari merito</div>' : ''}</div>`);
@@ -282,7 +282,7 @@ function mostraFinale() {
   if (cu.decisivo) cur.push(`Ha fatto la differenza: ${esc(cu.decisivo.criteri.join(', '))} (+${fmt(cu.decisivo.punti)} sulla seconda).`);
   if (cu.giudici) cur.push(`Giudice più generoso: ${esc(giud(cu.giudici.generoso))} · più severo: ${esc(giud(cu.giudici.severo))}.`);
   $('finale').innerHTML = `<div class="fin-wrap">
-    <div class="etichetta" style="letter-spacing:.5em">THE PIZZA AWARDS</div>
+    ${ok.logo ? `<img class="fin-logo" src="${IMG.logo}" alt="Pizza Surgelata Championship">` : ''}<div class="etichetta" style="letter-spacing:.5em">THE PIZZA AWARDS</div>
     <div class="fin-tr">${trofeoHtml()}</div>${testa}
     <div class="fin-sec"><h2>Classifica</h2><ul class="classi">${classi}</ul></div>
     ${spec ? `<div class="fin-sec"><h2>Premi speciali</h2><div class="sp-gr">${spec}</div></div>` : ''}
@@ -350,6 +350,8 @@ async function parti() {
   if (!vivo) return;
   $('sfondo').style.backgroundImage = ok.stage ? `url(${IMG.stage})` : 'radial-gradient(80% 60% at 50% 25%,#3a2a14,#0c0710 70%)';
   $('cornice').style.backgroundImage = ok.frame ? `url(${IMG.frame})` : 'none';
+  if (ok.riflettori) $('raggi').style.backgroundImage = `url(${IMG.riflettori})`;
+  if (ok.pubblico) $('pubblico').style.backgroundImage = `url(${IMG.pubblico})`;
   $('cornice').style.backgroundSize = 'cover'; $('cornice').style.backgroundPosition = 'center top';
   fx.ridim(); setCue(false); play();
 }
