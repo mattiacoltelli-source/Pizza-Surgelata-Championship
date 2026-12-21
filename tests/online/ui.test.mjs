@@ -186,8 +186,8 @@ console.log('7. Impersonificazione e recupero identità');
   await X.waitForSelector('[data-on-recupero]', { timeout: 25000 });
   ok(!(await X.evaluate(() => localStorage.getItem('psc.on'))), 'col solo nome si resta fuori: viene chiesto il codice di recupero');
   await X.fill('[data-on-recupero]', 'AAAAAA'); await X.click('[data-on=entra]');
-  await X.waitForFunction(() => /sbagliato/.test(document.querySelector('.avviso-on')?.textContent || ''), null, { timeout: 25000 }).catch(() => {});
-  ok(/sbagliato/.test(await X.locator('.avviso-on').textContent()) && !(await X.evaluate(() => localStorage.getItem('psc.on'))), 'codice sbagliato rifiutato');
+  await X.waitForFunction(() => /sbagliato/.test(document.querySelector('.avviso-on, .err-campo')?.textContent || ''), null, { timeout: 25000 }).catch(() => {});
+  ok(/sbagliato/.test(await X.locator('.avviso-on, .err-campo').textContent()) && !(await X.evaluate(() => localStorage.getItem('psc.on'))), 'codice sbagliato rifiutato');
   await G.click('[data-on=menu]'); const rec = (await G.locator('.rec').first().textContent()).trim(); await G.click('[data-on=chiudi]');
   await X.fill('[data-on-recupero]', rec); await X.click('[data-on=entra]');
   await X.waitForSelector('[data-on-vota]', { timeout: 10000 });
@@ -368,6 +368,27 @@ console.log('14. Partita aperta ben visibile');
   await H.locator('dialog[open] [data-on=esci-stanza]').dispatchEvent('click'); await H.waitForSelector('[data-on=crea]');
   await H.click('[data-modo=locale]'); await H.waitForSelector('[data-modo=online]');
   ok(await H.locator('.modo-aperta').count() === 0 && await H.locator('.modo .pt').count() === 0, 'chiusa la partita l’avviso sparisce');
+  await H.ctx.close();
+}
+
+console.log('15. Home: errori sotto al campo giusto');
+{
+  const H = await tel('host', { vp: { width: 360, height: 740 } });
+  await H.goto(URL0); await H.click('[data-modo=online]'); await H.waitForSelector('[data-on-nome]');
+  await H.fill('[data-on-nome]', 'T_Host'); await H.click('[data-on=entra]');
+  await H.waitForSelector('.err-campo');
+  ok(await H.locator('.blocco .err-campo').count() === 1 && /codice della stanza/.test(await H.locator('.err-campo').innerText()), 'codice mancante: messaggio sotto al campo del codice, non in un riquadro in alto');
+  ok(await H.locator('.avviso-on').count() === 0, 'nessun riquadro rosso separato');
+  ok(await H.evaluate(() => document.activeElement?.matches('[data-on-codice]')), 'il cursore va nel campo da compilare');
+  await H.keyboard.type('zzzzz');
+  ok(await H.locator('.err-campo').count() === 0, 'appena si scrive l’errore sparisce');
+  ok((await H.inputValue('[data-on-codice]')) === 'ZZZZZ', 'il campo accetta il testo (maiuscolo)');
+  await H.click('[data-on=entra]'); await H.waitForSelector('.err-campo');
+  ok(/Stanza non trovata/.test(await H.locator('.err-campo').innerText()), 'codice inesistente: «Stanza non trovata» sotto al campo');
+  await H.fill('[data-on-nome]', ''); await H.fill('[data-on-codice]', ''); await H.click('[data-on=crea]'); await H.waitForSelector('.err-campo');
+  ok(/nome/.test(await H.locator('.err-campo').innerText()) && await H.evaluate(() => document.activeElement?.matches('[data-on-nome]')), 'nome mancante: messaggio sotto al nome');
+  ok(!(await overflow(H)), 'nessun overflow a 360px');
+  ok((await H.locator('.blocco h2').allTextContents()).join('|') === 'Organizzi tu?|Ti hanno invitato?', 'due blocchi distinti: «Organizzi tu?» e «Ti hanno invitato?»');
   await H.ctx.close();
 }
 

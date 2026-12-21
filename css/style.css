@@ -276,3 +276,11 @@ body.on-busy .btn { opacity: .75; }
 .modo-aperta { margin: -4px 0 8px; text-align: center; font-size: .82rem; color: var(--oro); }
 .aperta { color: var(--salvia); font-size: .95rem; }
 .aperta b { color: var(--oro); letter-spacing: .1em; }
+
+/* Home online: due blocchi distinti, errori sotto al campo */
+.blocco { margin-top: 18px; padding: 16px; border-radius: 20px; background: var(--carbone); border: 1.5px solid var(--brace); }
+.blocco > h2 { font: 700 1.2rem var(--serif); margin-bottom: 4px; }
+.blocco > .nota { margin: 0 0 12px; }
+.blocco .btn { width: 100%; }
+.campo input.errore { border-color: var(--pomodoro); }
+.err-campo { margin: -4px 2px 10px; color: #ff8a72; font-size: .92rem; font-weight: 600; }

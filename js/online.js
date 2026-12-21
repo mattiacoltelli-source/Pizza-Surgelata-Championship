@@ -157,16 +157,23 @@ ${O.sess ? reteHtml() : ''}
 <button class="icona" data-on="menu" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></header>`;
 const msg = () => (O.msg ? `<p class="avviso-on" role="alert">${esc(O.msg)}</p>` : '') + (O.offline ? '<p class="avviso-on">Connessione assente: i voti già confermati sono al sicuro, riprovo da solo.</p>' : '');
 
+const MSG_CODICE = () => ['Scrivi il codice della stanza.', ERR.stanza_inesistente, ERR.stanza_piena, ERR.partita_iniziata, ERR.recupero_errato, ERR.troppi_tentativi];
+const MSG_NOME = () => [ERR.nome_mancante, ERR.nome_gia_usato];
 function vHome() {
   const url = new URLSearchParams(location.search).get('stanza') || '';
+  const eN = MSG_NOME().includes(O.msg) ? O.msg : '', eC = MSG_CODICE().includes(O.msg) ? O.msg : '';
+  const generico = O.msg && !eN && !eC ? msg() : '';
+  const errore = (t) => (t ? `<p class="err-campo" role="alert">${esc(t)}</p>` : '');
   return `<section class="view"><header class="top"><div class="marchio">${logoSVG(30)}<span>Pizza Surgelata<br>Championship</span></div></header>
   ${barraModo('online')}
   <h1 class="titolo">Tutti i giudici, <em>ognuno col suo telefono</em></h1>
   <p class="sottotitolo">Una partita condivisa: ognuno vota in segreto e i risultati si svelano insieme.</p>
-  ${msg()}
-  <div class="gruppo"><h2>Il tuo nome</h2><label class="campo"><span class="sr" hidden>Il tuo nome</span><input data-on-nome value="${esc(O.nome)}" placeholder="Come ti chiami?" maxlength="24" autocomplete="given-name" enterkeyhint="done"></label></div>
-  <div class="azioni"><button class="btn oro" data-on="crea">Crea una partita</button></div>
-  <div class="gruppo"><h2>Oppure entra con un codice</h2><label class="campo"><span class="sr" hidden>Codice della stanza</span><input class="codice-in" data-on-codice value="${esc((O.codiceIn || url).toUpperCase())}" placeholder="CODICE" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>
+  ${generico}
+  <div class="gruppo"><h2>Il tuo nome</h2><label class="campo"><span class="sr" hidden>Il tuo nome</span><input data-on-nome class="${eN ? 'errore' : ''}" value="${esc(O.nome)}" placeholder="Come ti chiami?" maxlength="24" autocomplete="given-name" enterkeyhint="done"></label>${errore(eN)}</div>
+  <div class="blocco"><h2>Organizzi tu?</h2><p class="nota">Crei la partita, scegli pizze e marche e dai il codice agli amici.</p>
+    <button class="btn oro" data-on="crea">Crea una partita</button></div>
+  <div class="blocco"><h2>Ti hanno invitato?</h2><p class="nota">Scrivi qui il codice di 5 lettere che ti ha dato l’organizzatore, oppure apri il suo link.</p>
+  <label class="campo"><span class="sr" hidden>Codice della stanza</span><input class="codice-in ${eC ? 'errore' : ''}" data-on-codice value="${esc((O.codiceIn || url).toUpperCase())}" placeholder="CODICE" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" enterkeyhint="go"></label>${errore(eC)}
   ${O.chiediRecupero ? `<label class="campo"><span class="sr" hidden>Codice di recupero</span><input class="codice-in" data-on-recupero value="${esc(O.recIn)}" placeholder="CODICE DI RECUPERO" maxlength="6" autocapitalize="characters" autocomplete="off" spellcheck="false"></label>
   <p class="nota">Il codice di recupero lo trovi nel menu ☰ del telefono con cui eri entrato.</p>` : ''}
   <button class="btn tenue" data-on="entra">${O.chiediRecupero ? 'Rientra nella stanza' : 'Entra nella stanza'}</button></div></section>`;
@@ -303,6 +310,7 @@ function render() {
   C.$app.dataset.on = nome;
   if (nome === prima) { const v = C.$app.querySelector('.view'); if (v) v.style.animation = 'none'; } // stessa schermata aggiornata: niente dissolvenza
   if (nome === 'voto') aggiornaVoto();
+  if (nome === 'home') { const e = C.$app.querySelector('input.errore'); if (e) { e.focus({ preventScroll: false }); e.scrollIntoView({ block: 'center' }); } }
   if (nome !== prima) window.scrollTo(0, 0);
 }
 
@@ -483,6 +491,7 @@ function eventi() {
   C.$dlg.addEventListener('click', (e) => { if (!attiva) return; const b = e.target.closest('[data-on]'); if (b) azione(b.dataset.on, b); });
   C.$app.addEventListener('input', (e) => {
     if (!attiva) return; const i = e.target;
+    if ((i.dataset.onNome !== undefined || i.dataset.onCodice !== undefined) && O.msg && i.classList.contains('errore')) { O.msg = ''; i.classList.remove('errore'); i.closest('.gruppo, .blocco')?.querySelector('.err-campo')?.remove(); }
     if (i.dataset.onNome !== undefined) O.nome = i.value;
     else if (i.dataset.onCodice !== undefined) { i.value = i.value.toUpperCase(); O.codiceIn = i.value; }
     else if (i.dataset.onRecupero !== undefined) { i.value = i.value.toUpperCase(); O.recIn = i.value; }
