@@ -52,7 +52,7 @@ begin
   select code into c from psc.judges where token = tok and slot = 0;
   if found then return jsonb_build_object('code', c, 'token', tok, 'slot', 0); end if;
   if n = '' then raise exception 'nome_mancante'; end if;
-  delete from psc.rooms where updated_at < now() - interval '2 days';
+  delete from psc.rooms where updated_at < now() - interval '72 hours';
   if (select count(*) from psc.rooms) > 2000 then raise exception 'server_pieno'; end if;
   loop
     c := ''; for i in 1..5 loop c := c || substr(alfa, 1 + floor(random()*32)::int, 1); end loop;
