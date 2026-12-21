@@ -52,7 +52,7 @@ begin
   select code into c from psc.judges where token = tok and slot = 0;
   if found then return jsonb_build_object('code', c, 'token', tok, 'slot', 0); end if;
   if n = '' then raise exception 'nome_mancante'; end if;
-  delete from psc.rooms where updated_at < now() - interval '14 days';
+  delete from psc.rooms where updated_at < now() - interval '2 days';
   if (select count(*) from psc.rooms) > 2000 then raise exception 'server_pieno'; end if;
   loop
     c := ''; for i in 1..5 loop c := c || substr(alfa, 1 + floor(random()*32)::int, 1); end loop;
@@ -107,6 +107,7 @@ begin
   out := jsonb_build_object(
     'proto', 2, 'code', c, 'fase', r.fase, 'setup', r.setup, 'spareggio', r.spareggio, 'rev', r.rev, 'me', me,
     'recovery', (select recovery from psc.judges where code = c and slot = me),
+    'recoveries', case when me = 0 then (select coalesce(jsonb_agg(jsonb_build_object('slot', slot, 'nome', nome, 'recovery', recovery) order by slot), '[]') from psc.judges where code = c) else null end,
     'judges', (select coalesce(jsonb_agg(jsonb_build_object('slot', slot, 'nome', nome) order by slot), '[]') from psc.judges where code = c),
     'done', (select coalesce(jsonb_agg(jsonb_build_object('pizza', pizza, 'slot', slot)), '[]') from psc.votes where code = c),
     'mine', (select coalesce(jsonb_agg(jsonb_build_object('pizza', pizza, 'v', to_jsonb(v)) order by pizza), '[]') from psc.votes where code = c and slot = me)

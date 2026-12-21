@@ -393,6 +393,31 @@ console.log('15. Home: errori sotto al campo giusto');
   await H.ctx.close();
 }
 
+console.log('16. Nome ricordato senza simboli aggiunti; codici di recupero');
+{
+  const H = await tel('host'), G = await tel('luca');
+  const code = await crea(H, 'T_Host');
+  for (let i = 0; i < 3; i++) { await H.reload(); await H.waitForSelector('.codice'); }
+  await H.evaluate(() => { const s = JSON.parse(localStorage.getItem('psc.nome')); return s; });
+  ok(JSON.parse(await H.evaluate(() => localStorage.getItem('psc.nome'))) === 'T_Host', 'dopo 3 ricaricamenti il nome salvato resta «T_Host»');
+  const P = await tel('pulito');
+  await P.addInitScript(() => localStorage.setItem('psc.nome', JSON.stringify(JSON.stringify('"\\"Cos\\""'))));
+  await P.goto(URL0); await P.click('[data-modo=online]'); await P.waitForSelector('[data-on-nome]');
+  ok((await P.inputValue('[data-on-nome]')) === 'Cos', 'un nome già sporco di virgolette e backslash viene ripulito («Cos»)');
+  await entra(G, 'T_Luca', code);
+  await H.waitForFunction(() => document.querySelectorAll('#lista-giudici li').length === 2, null, { timeout: 25000 });
+  ok(await H.locator('.nota .rec').count() === 0, 'il codice di recupero non è più in vista nella lobby');
+  await H.click('[data-on=menu]'); await H.waitForSelector('dialog[open] .rec-tutti');
+  await H.locator('dialog[open] .rec-tutti summary').click();
+  const righe = await H.locator('dialog[open] .rec-tutti li').allTextContents();
+  const recG = (await stDB(G)).recovery;
+  ok(righe.length === 2 && righe.some((r) => r.includes('T_Luca') && r.includes(recG)), 'nel menu l’organizzatore trova il codice di T_Luca');
+  await H.locator('dialog[open] [data-on=chiudi]').dispatchEvent('click');
+  await G.click('[data-on=menu]'); await G.waitForSelector('dialog[open]');
+  ok(await G.locator('dialog[open] .rec-tutti').count() === 0 && await G.locator('dialog[open] .rec').count() === 1, 'il giudice vede solo il proprio codice nel menu');
+  for (const p of [H, G, P]) await p.ctx.close();
+}
+
 const errTot = tutti.flatMap((p) => p.errs);
 ok(errTot.length === 0, 'nessun errore JavaScript in tutti i test ' + errTot.slice(0, 3).join('|'));
 await browser.close(); srv.close();

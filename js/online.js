@@ -144,6 +144,8 @@ const mio = (p) => O.st.mine.find((m) => m.pizza === p)?.v || null;
 const giudiceMe = () => O.st.judges.find((g) => g.slot === O.st.me);
 const votiDi = (slot) => O.st.done.filter((d) => d.slot === slot).length;
 const tuttiHannoVotato = () => O.st.judges.every((g) => votiDi(g.slot) >= O.st.setup.np);
+// Il nome veniva salvato come JSON ma riletto come testo: a ogni apertura si aggiungevano virgolette e backslash.
+const pulisciNome = (v) => { let t = String(v ?? ''); for (let i = 0; i < 6 && /^\s*"/.test(t); i++) { try { const x = JSON.parse(t); if (typeof x !== 'string') break; t = x; } catch { break; } } return t.replace(/["\\]/g, '').trim().slice(0, 24); };
 const salvaBozza = () => scrivi(KEY_BOZZA, O.sess ? { code: O.sess.code, b: O.bozza } : null);
 
 /* ---------- Viste ---------- */
@@ -193,7 +195,6 @@ function vLobby() {
       <button class="btn tenue piccolo" data-on="copia-link" data-link="${esc(link)}">Copia link</button></div>
     <button type="button" class="link-qr" data-on="mostra-qr" data-link="${esc(link)}">Oppure mostra QR code</button></div>
   ${msg()}
-  ${st.recovery ? `<p class="nota">Il tuo codice di recupero: <b class="rec">${esc(st.recovery)}</b>. Serve per rientrare da un altro telefono.</p>` : ''}
   <div class="gruppo"><h2>Giudici in stanza (<span id="n-giud">${st.judges.length}</span>)</h2><ul class="giudici" id="lista-giudici">${listaGiudici()}</ul></div>
   <div class="gruppo"><h2>Che pizza assaggiate?</h2>
     <div class="tipi" role="group" aria-label="Tipo di pizza">${ID_TIPI.map((id) => (id === 'custom' && su.tipo === 'custom')
@@ -398,7 +399,8 @@ async function azione(a, el) {
   switch (a) {
     case 'menu': C.dialogo(`<h2>Menu</h2><div class="menu">
       ${O.sess ? `<p class="aperta">Partita aperta · stanza <b>${esc(O.sess.code)}</b>${O.st ? ' · ' + FASI[O.st.fase] : ''}</p>` : ''}
-      ${O.st?.recovery ? `<p class="nota">Codice di recupero (serve per rientrare da un altro telefono): <b class="rec">${esc(O.st.recovery)}</b></p>` : ''}
+      ${O.st?.recovery ? `<p class="nota">Il tuo codice di recupero (serve per rientrare da un altro telefono): <b class="rec">${esc(O.st.recovery)}</b></p>` : ''}
+      ${O.st?.recoveries?.length > 1 ? `<details class="rec-tutti"><summary>Codici di recupero dei giudici</summary><p class="nota">Se qualcuno perde il suo codice, daglielo tu. Non mostrarli in giro.</p><ul>${O.st.recoveries.map((g) => `<li><span>${esc(g.nome)}</span><b class="rec">${esc(g.recovery)}</b></li>`).join('')}</ul></details>` : ''}
       ${O.sess ? '<button class="btn tenue" data-on="chiudi-partita">Chiudi la partita</button>' : ''}
       <button class="btn tenue" data-modo="locale">Passa a “Un telefono”</button><button class="btn tenue" data-on="chiudi">Chiudi</button></div>`); break;
     case 'chiudi': C.chiudiDlg(); break;
@@ -508,7 +510,7 @@ function eventi() {
 /* ---------- Interfaccia verso app.js ---------- */
 export function avvia(ctx) {
   C = ctx; eventi();
-  O.nome = String(localStorage.getItem(KEY_NOME) || '').slice(0, 24);
+  O.nome = pulisciNome(leggi(KEY_NOME) ?? localStorage.getItem(KEY_NOME));
   const s = leggi(KEY_SESS);
   if (s && s.code && s.token) {
     O.sess = s; O.caricando = true;

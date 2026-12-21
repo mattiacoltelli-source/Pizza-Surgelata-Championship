@@ -89,14 +89,22 @@ console.log('D. Sicurezza');
   const { code, j } = await nuova(2, ['T_Host', 'T_Luca']);
   const [h, l] = j.map((x) => x.token);
   const rec = (await st(code, l)).recovery;
-  ok(typeof rec === 'string' && rec.length === 6, 'ogni giudice vede solo il proprio codice di recupero');
-  ok(!JSON.stringify(await st(code, h)).includes(rec), 'il codice di un giudice non compare nello stato degli altri');
+  ok(typeof rec === 'string' && rec.length === 6, 'ogni giudice riceve il proprio codice di recupero');
+  { const sh = await st(code, h), sl = await st(code, l);
+    ok(sh.recoveries.some((x) => x.recovery === rec) && JSON.stringify({ ...sh, recoveries: null }).includes(rec) === false, 'il codice di un giudice compare per l’organizzatore solo nell’elenco dedicato');
+    ok(!JSON.stringify(sl).includes(sh.recovery), 'il codice dell’organizzatore non compare nello stato dei giudici'); }
   const imp = (await call('psc_join', { p_code: code, p_nome: 'T_Luca' })).b;
   ok(imp.error === 'nome_gia_usato' && !imp.token, 'impersonificazione col solo nome: NEGATA');
   ok((await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_recovery: 'AAAAAA' })).b.error === 'recupero_errato', 'codice di recupero sbagliato');
   for (let i = 0; i < 4; i++) await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_recovery: 'BBBBBB' });
   ok((await call('psc_join', { p_code: code, p_nome: 'T_Luca', p_recovery: rec })).b.error === 'troppi_tentativi', 'dopo 5 errori il posto si blocca (anche col codice giusto)');
   const r2 = await nuova(2, ['T_H2', 'T_L2']); const rec2 = (await st(r2.code, r2.j[1].token)).recovery;
+  { // i codici di recupero li vede solo l'organizzatore
+    const sH = await st(r2.code, r2.j[0].token), sG = await st(r2.code, r2.j[1].token);
+    ok(!sG.recoveries, 'un giudice NON riceve i codici di recupero degli altri');
+    ok(Array.isArray(sH.recoveries) && sH.recoveries.length === 2 && sH.recoveries.find((x) => x.slot === 1)?.recovery === rec2, 'l’organizzatore vede i codici di recupero di tutti');
+    ok(!JSON.stringify(sG).includes(sH.recovery), 'nessuna traccia del codice dell’organizzatore nello stato di un giudice');
+  }
   const nt = crypto.randomUUID();
   const ok2 = (await call('psc_join', { p_code: r2.code, p_nome: 't_l2', p_recovery: rec2.toLowerCase(), p_token: nt })).b;
   ok(ok2.token === nt && ok2.slot === 1, 'recupero col codice giusto: nuovo token');

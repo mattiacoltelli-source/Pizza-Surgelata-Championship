@@ -9,9 +9,9 @@ Web app mobile (PWA) per giocare al torneo delle pizze surgelate: da 2 a 8 giudi
 - Funziona offline (service worker) ed è installabile.
 
 ## Modalità "Più telefoni"
-Interruttore in cima alla schermata iniziale: **Un telefono** (come sempre, offline) oppure **Più telefoni**: l'organizzatore crea una stanza con un codice di 5 caratteri, gli amici entrano dal proprio cellulare, ognuno vota in segreto e la cerimonia parte insieme su tutti. Chi esce rientra dallo stesso telefono in automatico; da un altro telefono servono nome e **codice di recupero** personale (menu ☰). L'organizzatore può rimuovere un giudice sparito.
+Interruttore in cima alla schermata iniziale: **Un telefono** (come sempre, offline) oppure **Più telefoni**: l'organizzatore crea una stanza con un codice di 5 caratteri, gli amici entrano dal proprio cellulare, ognuno vota in segreto e la cerimonia parte insieme su tutti. Chi esce rientra dallo stesso telefono in automatico; da un altro telefono servono nome e **codice di recupero** personale (menu ☰; l'organizzatore vede nel suo menu quelli di tutti, se qualcuno lo perde). L'organizzatore può rimuovere un giudice sparito.
 - Codice: `js/online.js` (caricato solo quando serve), `js/risultati.js` (vista condivisa), `vendor/supabase-sdk.js`.
-- Database (Supabase): schema privato `psc` + funzioni `psc_*`, vedi `online/supabase/psc_online.sql` e `psc_online_v2_hardening.sql` (da applicare in ordine). Il database è la fonte di verità: il realtime avvisa, il polling ogni 5 s è la riserva; voti e operazioni sono ripetibili senza duplicati. Nessuna tabella è leggibile direttamente; i voti degli altri restano nascosti anche lato server fino alla rivelazione. Le stanze inattive da 14 giorni vengono cancellate.
+- Database (Supabase): schema privato `psc` + funzioni `psc_*`, vedi `online/supabase/psc_online.sql` e `psc_online_v2_hardening.sql` (da applicare in ordine). Il database è la fonte di verità: il realtime avvisa, il polling ogni 5 s è la riserva; voti e operazioni sono ripetibili senza duplicati. Nessuna tabella è leggibile direttamente; i voti degli altri restano nascosti anche lato server fino alla rivelazione. Le stanze inattive da 2 giorni vengono cancellate.
 
 ## Sviluppo
 ```
