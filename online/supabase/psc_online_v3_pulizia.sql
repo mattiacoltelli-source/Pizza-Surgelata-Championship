@@ -1,6 +1,6 @@
 -- Pulizia automatica delle stanze: il 1 e il 15 di ogni mese alle 04:17 UTC si cancellano quelle senza attività da più di 72 ore
 -- (giudici e voti seguono a cascata). Richiede l'estensione pg_cron (già attiva nel progetto).
--- È l'unica pulizia automatica: psc_create non elimina più nulla (resta solo il tetto di 2000 stanze).
+-- In più psc_create, a ogni nuova stanza, elimina quelle ferme da più di 72 ore prima del controllo sul tetto di 2000 stanze.
 -- Applicato al database come job «psc-pulizia-quindicinale» (sostituisce «psc-pulizia-stanze» e «psc-pulizia-mensile», rimossi).
 -- Per rimuoverlo: select cron.unschedule('psc-pulizia-quindicinale');
 select cron.schedule('psc-pulizia-quindicinale', '17 4 1,15 * *', $$delete from psc.rooms where updated_at < now() - interval '72 hours'$$);
