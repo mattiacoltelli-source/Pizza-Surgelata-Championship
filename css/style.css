@@ -229,3 +229,68 @@ dialog[open] { animation: sale .2s ease-out; }
 .tipo-custom input { flex: 1; min-width: 0; height: 40px; background: transparent; border: 0; color: var(--crema); font: 600 .9rem var(--sans, inherit); outline: none; }
 .tipo-custom input::placeholder { color: #8a7762; }
 .campo.gusto { margin: 10px 0 0; }
+
+/* Modalità "più telefoni" (js/online.js) */
+.modo { display: flex; justify-content: flex-start; gap: 2px; margin-top: 2px; }
+.modo button { min-height: 44px; padding: 0 10px; border: 0; background: transparent; font-size: .85rem; color: #8a7762; border-radius: 10px; }
+.modo button + button::before { content: "·"; margin-right: 12px; color: var(--brace); pointer-events: none; }
+.modo button[aria-pressed="true"] { color: var(--salvia); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brace); }
+.stanza { display: grid; justify-items: center; gap: 6px; margin-top: 14px; padding: 16px; border-radius: 20px; background: var(--carbone); border: 1.5px solid var(--brace); }
+.codice { font: 800 clamp(2.4rem, 14vw, 3.4rem)/1 var(--serif); letter-spacing: .18em; padding-left: .18em; color: var(--oro); }
+.codice-in { text-transform: uppercase; letter-spacing: .2em; text-align: center; font-weight: 800; }
+.giudici { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.giudici li { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 14px; border-radius: 14px; background: var(--carbone); border: 1.5px solid var(--brace); font-weight: 700; }
+.giudici li small { color: var(--salvia); font-weight: 400; margin-left: auto; }
+.giudici li small + small { margin-left: 0; }
+.giudici .pallino { width: 12px; height: 12px; border-radius: 50%; background: var(--gc, var(--oro)); flex: none; }
+.voce-pizza { display: grid; grid-template-columns: 46px 1fr; gap: 12px; align-items: center; width: 100%; min-height: 64px; margin-bottom: 8px; padding: 8px 12px; text-align: left; border-radius: 16px; border: 1.5px solid var(--brace); background: var(--carbone); }
+.voce-pizza svg { width: 46px; height: 46px; }
+.voce-pizza span { display: grid; gap: 2px; }
+.voce-pizza small { color: var(--salvia); }
+.voce-pizza.fatta { border-color: var(--basilico); }
+.voce-pizza.fatta small { color: var(--basilico-chiaro); }
+.avviso-on { margin-top: 12px; padding: 12px 14px; border-radius: 14px; background: #3a1d12; border: 1.5px solid var(--pomodoro); }
+.barra-conferma:has(.tenue) { display: grid; grid-template-columns: auto 1fr; gap: 10px; }
+.barra-conferma:has(.tenue) .tenue { width: auto; }
+
+.rete { margin-left: auto; margin-right: 10px; display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--salvia); }
+.rete::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--salvia); }
+.rete.on::before { background: var(--basilico-chiaro); } .rete.mid::before { background: var(--oro); } .rete.off::before { background: var(--pomodoro-chiaro); }
+
+.giudici li .x { margin-left: auto; width: 36px; height: 36px; border-radius: 10px; border: 1.5px solid var(--brace); background: transparent; color: var(--salvia); flex: none; }
+.giudici li small + .x { margin-left: 8px; }
+.giudici li.fatto { border-color: var(--basilico); }
+.rec { font-family: var(--serif); letter-spacing: .12em; color: var(--oro); }
+.rete-riga { margin-top: 8px; }
+body.on-busy .btn { opacity: .75; }
+[aria-busy="true"] { cursor: progress; }
+
+/* Invito: link in primo piano, QR discreto */
+.invito { display: grid; grid-template-columns: 1fr auto; gap: 8px; width: 100%; margin-top: 6px; }
+.invito .btn { min-width: 0; }
+.link-qr { background: none; border: 0; min-height: 44px; padding: 0 12px; font: inherit; font-size: .9rem; color: var(--salvia); text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--brace); }
+.qr-box { display: grid; place-items: center; margin: 0 auto 12px; padding: 10px; border-radius: 14px; background: #fff; width: min(100%, 300px); }
+.qr { display: block; width: 100%; height: auto; }
+.qr-link { font-size: .78rem; word-break: break-all; text-align: center; }
+.modo .pt { display: inline-block; width: 7px; height: 7px; margin-left: 5px; border-radius: 50%; background: var(--oro); vertical-align: 2px; }
+.modo-aperta { margin: -4px 0 8px; text-align: center; font-size: .82rem; color: var(--oro); }
+.aperta { color: var(--salvia); font-size: .95rem; }
+.aperta b { color: var(--oro); letter-spacing: .1em; }
+
+/* Home online: due blocchi distinti, errori sotto al campo */
+.blocco { margin-top: 18px; padding: 16px; border-radius: 20px; background: var(--carbone); border: 1.5px solid var(--brace); }
+.blocco > h2 { font: 700 1.2rem var(--serif); margin-bottom: 4px; }
+.blocco > .nota { margin: 0 0 12px; }
+.blocco .btn { width: 100%; }
+.campo input.errore { border-color: var(--pomodoro); }
+.err-campo { margin: -4px 2px 10px; color: #ff8a72; font-size: .92rem; font-weight: 600; }
+.rec-tutti { text-align: left; color: var(--salvia); font-size: .92rem; }
+.rec-tutti summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.rec-tutti ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.rec-tutti li { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; border-radius: 12px; background: var(--carbone); border: 1px solid var(--brace); }
+.mie { margin-top: 18px; color: var(--salvia); font-size: .92rem; }
+.mie summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.mie ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.mie li { display: flex; align-items: center; gap: 14px; padding: 4px 12px; border-radius: 12px; background: var(--carbone); border: 1px solid var(--brace); }
+.mie li span { flex: 1; } .mie li b { color: var(--oro); letter-spacing: .1em; }
+.mie li .link { min-height: 44px; padding: 0 6px; font: inherit; color: var(--crema); background: none; border: 0; text-decoration: underline; text-underline-offset: 4px; }

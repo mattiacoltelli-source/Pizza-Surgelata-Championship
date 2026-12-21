@@ -1,0 +1,17 @@
+name: Test
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - run: npm i --no-save --no-package-lock playwright jsqr && npx playwright install --with-deps chromium
+      - name: Logica, cache PWA, modalità «Un telefono»
+        run: npm test && npm run test:ui && node tests/qr.test.mjs
+      - name: Multiplayer (backend e browser; stanze T_ sul progetto Supabase)
+        run: npm run test:online
