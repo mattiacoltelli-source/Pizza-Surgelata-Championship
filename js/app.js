@@ -43,7 +43,9 @@ function toast(msg) { $toast.textContent = msg; $toast.classList.add('on'); clea
 const sess = { pronto: null, modifica: false };
 
 /* ---------- Modalità: un telefono (default, offline) o più telefoni (js/online.js, caricato solo quando serve) ---------- */
-let modo = localStorage.getItem('psc.modo') === 'online' ? 'online' : 'locale';
+// Chi arriva da un invito (link o QR con ?stanza=CODICE) va dritto alla modalità «Più telefoni», senza dover cercare il tasto.
+const daInvito = new URLSearchParams(location.search).has('stanza');
+let modo = daInvito || localStorage.getItem('psc.modo') === 'online' ? 'online' : 'locale';
 let onlineMod = null;
 const stanzaAperta = () => { try { return JSON.parse(localStorage.getItem('psc.on'))?.code || ''; } catch { return ''; } };
 const barraModo = () => { const c = stanzaAperta(); return `<div class="modo" role="group" aria-label="Modalità di gioco"><button type="button" data-modo="locale" aria-pressed="${modo === 'locale'}">Un telefono</button><button type="button" data-modo="online" aria-pressed="${modo === 'online'}">Più telefoni${c ? '<i class="pt" aria-hidden="true"></i>' : ''}</button></div>${c ? `<p class="modo-aperta">Hai una partita aperta · stanza ${c}</p>` : ''}`; };
@@ -55,7 +57,10 @@ function setModo(m) {
   modo = m === 'online' ? 'online' : 'locale';
   try { localStorage.setItem('psc.modo', modo); } catch { /* ok */ }
   chiudiDlg();
-  if (modo === 'locale') onlineMod?.nascondi();
+  if (modo === 'locale') {
+    onlineMod?.nascondi();
+    if (new URLSearchParams(location.search).has('stanza')) history.replaceState(null, '', location.pathname); // uscendo dall'invito, un ricaricamento non riporta in stanza
+  }
   vai();
 }
 document.addEventListener('click', (e) => {
