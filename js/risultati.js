@@ -1,5 +1,5 @@
 // Vista dei risultati: condivisa tra la modalità "un telefono" (app.js) e "più telefoni" (online.js).
-import { MAX_TOTALE, criteri, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria } from './logic.js';
+import { MAX_TOTALE, criteri, ORDINE_VOTO, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria } from './logic.js';
 import { pizzaSVG, trofeoSVG } from './pizza.js';
 import { imgPizza } from './foto.js';
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -39,7 +39,7 @@ export function vRisultati(S, { topbar, ospite = false, chiudi = false } = {}) {
   ${cur.length ? `<div class="sezione"><h2>Curiosità</h2><div class="premi">${cur.map((x) => `<div class="premio"><h3>${x[0]}</h3><div class="chi">${x[1]}</div><small>${x[2]}</small></div>`).join('')}</div></div>` : ''}
   <div class="sezione"><h2>Voti in dettaglio</h2>${cl.righe.map((r) => `<details class="dettaglio"><summary><span>${esc(r.nome)}</span><span class="serif">${S.n === 2 ? `${r.t[0]} + ${r.t[1]}` : `${fmt(r.media)} di media`}</span></summary>
     <div class="scorri"><table class="tabella ${S.n > 4 ? 'fitta' : ''}"><thead><tr><th>Criterio</th>${giudici().map((w) => `<th>${esc(nomeGiudice(S, w))}</th>`).join('')}</tr></thead>
-    <tbody>${CR.map((c, k) => `<tr><td>${esc(c.nome)}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tbody>${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<tr><td>${esc(c.nome)}</td>${S.voti[r.i].map((x) => `<td>${x.v[k]}</td>`).join('')}</tr>`; }).join('')}</tbody>
     <tfoot><tr><td>Totale</td>${r.t.map((x) => `<td>${x}</td>`).join('')}</tr></tfoot></table></div></details>`).join('')}</div>
   <div class="piede"><button class="btn oro" data-act="rivedi">Rivedi la rivelazione</button>${ospite ? '' : '<button class="btn tenue" data-act="nuova">Nuova partita</button>'}
   ${chiudi ? '<button class="btn tenue" data-act="chiudi-partita">Chiudi la partita</button>' : ''}</div>

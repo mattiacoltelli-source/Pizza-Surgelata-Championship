@@ -42,6 +42,11 @@ export function infoTipo(tipo, gusto = '') {
 }
 export const ID_TIPI = Object.keys(TIPI);
 
+// Ordine in cui si vota: prima i 4 criteri "da guardare" (fedeltà, aspetto, distribuzione, quantità), poi quelli da assaggio.
+// Solo la presentazione: i voti restano salvati nell'ordine dei criteri qui sotto (nessuna migrazione).
+export const ORDINE_VOTO = [5, 6, 7, 8, 0, 1, 2, 3, 4];
+export const prossimoCriterio = (v, k) => { const i = ORDINE_VOTO.indexOf(k); return ORDINE_VOTO.slice(i + 1).find((j) => v[j] === null) ?? -1; };
+
 // Nove criteri: gli stessi della scheda ufficiale; cambia solo il quarto (l'ingrediente) in base al tipo di pizza.
 const cache = {};
 export function criteri(tipo, gusto = '') {

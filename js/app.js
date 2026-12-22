@@ -1,5 +1,5 @@
 import {
-  TIPI, ID_TIPI, infoTipo, MAX_GUSTO, pulisciGusto, criteri, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
+  TIPI, ID_TIPI, infoTipo, MAX_GUSTO, pulisciGusto, criteri, ORDINE_VOTO, prossimoCriterio, N_CRITERI, MAX_TOTALE, MIN_G, MAX_G, MIN_P, MAX_P, nuovoStato, impostaGiudici, impostaPizze, sanifica, prossimo,
   completo, totale, votati, nomeGiudice, nomePizza, classifica, premi, curiosita, fmt, fraseVittoria, PAROLE,
 } from './logic.js';
 import { pizzaSVG, trofeoSVG, logoSVG } from './pizza.js';
@@ -139,8 +139,8 @@ function vVoto() {
     <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span> <small>/ ${MAX_TOTALE}</small></div></div>
     <div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
-  ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
-    <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
+  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
+    <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`; }).join('')}
   <div class="barra-conferma"><button class="btn" id="conferma" data-act="conferma" disabled></button></div>
   </section>`;
 }
@@ -214,7 +214,7 @@ function regole() {
 }
 function dlgRegole() {
   dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
-  <h2>I nove criteri</h2><ul class="criteri-elenco">${criteri(S.tipo, S.gusto).map((c) => `<li><b>${esc(c.nome)}</b><span>${esc(c.hint)}</span></li>`).join('')}</ul>
+  <h2>I nove criteri</h2><ul class="criteri-elenco">${ORDINE_VOTO.map((k) => criteri(S.tipo, S.gusto)[k]).map((c) => `<li><b>${esc(c.nome)}</b><span>${esc(c.hint)}</span></li>`).join('')}</ul>
   <p>Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }
@@ -313,7 +313,7 @@ function votaTap(btn) {
   v[k] = val;
   salva(); aggiornaVoto();
   if (eraVuoto) {
-    const next = v.findIndex((x, j) => j > k && x === null);
+    const next = prossimoCriterio(v, k);
     if (next >= 0) setTimeout(() => document.querySelector(`[data-riga="${next}"]`)?.scrollIntoView({ block: 'start', behavior: reduced ? 'auto' : 'smooth' }), 220);
   }
 }

@@ -1,7 +1,7 @@
 // Modalità "più telefoni": ogni giudice vota dal proprio cellulare, la partita è condivisa tramite Supabase.
 // Caricato solo quando serve (import dinamico da app.js): la modalità "un telefono" resta offline e non lo usa.
 // Tutto passa dalle funzioni psc_* del database (schema privato): vedi online/supabase/psc_online.sql.
-import { TIPI, ID_TIPI, infoTipo, MAX_GUSTO, criteri, N_CRITERI, MAX_TOTALE, MIN_P, MAX_P, PAROLE, completo, totale, votati, nomePizza } from './logic.js';
+import { TIPI, ID_TIPI, infoTipo, MAX_GUSTO, criteri, ORDINE_VOTO, prossimoCriterio, N_CRITERI, MAX_TOTALE, MIN_P, MAX_P, PAROLE, completo, totale, votati, nomePizza } from './logic.js';
 import { pizzaSVG, logoSVG } from './pizza.js';
 import { avviaCerimonia } from './cerimonia.js';
 import { creaImmagine } from './esporta.js';
@@ -257,8 +257,8 @@ function vVoto() {
   <p class="rete-riga">${reteHtml()}</p>
   ${msg()}
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Il tuo voto resta segreto fino alla rivelazione.</p>
-  ${CR.map((c, k) => `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
-    <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`).join('')}
+  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
+    <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`; }).join('')}
   <div class="barra-conferma"><button class="btn tenue piccolo" data-on="indietro">Indietro</button><button class="btn" id="conferma" data-on="conferma" disabled></button></div></section>`;
 }
 function aggiornaVoto() {
@@ -517,7 +517,7 @@ function eventi() {
     if (sc && O.pizza !== null) {
       const k = +sc.dataset.c, val = +sc.dataset.v, v = O.bozza[O.pizza], eraVuoto = v[k] === null;
       v[k] = val; salvaBozza(); aggiornaVoto();
-      if (eraVuoto) { const next = v.findIndex((x, j) => j > k && x === null); if (next >= 0) setTimeout(() => document.querySelector(`[data-riga="${next}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 220); }
+      if (eraVuoto) { const next = prossimoCriterio(v, k); if (next >= 0) setTimeout(() => document.querySelector(`[data-riga="${next}"]`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }), 220); }
       return;
     }
     const vt = e.target.closest('[data-on-vota]');

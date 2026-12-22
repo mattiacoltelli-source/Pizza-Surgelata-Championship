@@ -161,3 +161,17 @@ console.log('tests/logic.test.js: tutti i test passati');
   assert.deepEqual(m.voti[0][0].v, [7, 6, 5, 4, 3, 2, 1, 8, 9]); assert.equal(m.voti[0][0].ok, true);
   assert.equal(m.voti[0][1].v.length, 9);
 }
+
+// Ordine di voto: prima i 4 criteri visivi, poi quelli da assaggio; i dati restano nell'ordine originale.
+{
+  const { ORDINE_VOTO, prossimoCriterio, criteri } = await import('../js/logic.js');
+  const cr = criteri('prosciutto');
+  const assert = (await import('node:assert')).default;
+  assert.deepStrictEqual([...ORDINE_VOTO].sort(), [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.deepStrictEqual(ORDINE_VOTO.slice(0, 4).map((k) => cr[k].id), ['fedelta', 'estetica', 'distribuzione', 'quantita']);
+  const v = Array(9).fill(null); v[5] = 8;
+  assert.strictEqual(prossimoCriterio(v, 5), 6);
+  v[6] = v[7] = v[8] = 7; assert.strictEqual(prossimoCriterio(v, 8), 0);
+  v.fill(5); assert.strictEqual(prossimoCriterio(v, 4), -1);
+  console.log('ordine di voto ok');
+}
