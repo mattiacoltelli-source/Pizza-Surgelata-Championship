@@ -304,3 +304,7 @@ body.on-busy .btn { opacity: .75; }
 .passa .scheda-pizza .foto-conf { width: 76px; height: 76px; }
 .classifica .foto-conf { width: 52px; height: 52px; }
 .foto-grande { width: min(70vw, 280px); aspect-ratio: 1; object-fit: cover; border-radius: 20px; display: block; margin: 0 auto 14px; }
+
+.crit .doppio { font: 700 .62rem/1 var(--sans, inherit); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: #2b1608; background: var(--oro); padding: 3px 7px; border-radius: 999px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.tabella small { opacity: .7; }
+.criteri-elenco .doppio { margin-left: 8px; }

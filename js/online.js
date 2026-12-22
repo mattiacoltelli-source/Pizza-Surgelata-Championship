@@ -257,7 +257,7 @@ function vVoto() {
   <p class="rete-riga">${reteHtml()}</p>
   ${msg()}
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Il tuo voto resta segreto fino alla rivelazione.</p>
-  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
+  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}${c.peso > 1 ? ' <em class="doppio">vale doppio</em>' : ''}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
     <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`; }).join('')}
   <div class="barra-conferma"><button class="btn tenue piccolo" data-on="indietro">Indietro</button><button class="btn" id="conferma" data-on="conferma" disabled></button></div></section>`;
 }

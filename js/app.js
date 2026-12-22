@@ -139,7 +139,7 @@ function vVoto() {
     <div class="punti" aria-live="polite"><span id="tot">${totale(v)}</span> <small>/ ${MAX_TOTALE}</small></div></div>
     <div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
   <p class="legenda">Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
-  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
+  ${ORDINE_VOTO.map((k) => { const c = CR[k]; return `<div class="crit" data-riga="${k}"><h3><span>${esc(c.nome)}${c.peso > 1 ? ' <em class="doppio">vale doppio</em>' : ''}</span><output id="o${k}">${v[k] ?? ''}</output></h3><p>${esc(c.hint)}</p>
     <div class="scala" role="group" aria-label="Voto per ${esc(c.nome)}">${Array.from({ length: 10 }, (_, i) => `<button type="button" data-c="${k}" data-v="${i + 1}" aria-pressed="${v[k] === i + 1}" class="${i === 5 ? 'ancora' : ''}">${i + 1}</button>`).join('')}</div></div>`; }).join('')}
   <div class="barra-conferma"><button class="btn" id="conferma" data-act="conferma" disabled></button></div>
   </section>`;
@@ -206,7 +206,7 @@ function regole() {
   if (n === 2) R.push(`Ogni pizza viene divisa in 4 quartini, ma se ne cuociono solo 2: uno per ciascun giudice. Ogni giudice assaggia così ${S.np} quartini, uno per pizza.`);
   else R.push(`Ogni pizza viene divisa in tante fette quanti sono i giudici (${n}): ogni giudice assaggia una fetta di ogni pizza.`);
   R.push('Dopo ogni assaggio, ciascun giudice assegna autonomamente un voto da 1 a 10 a ogni criterio.',
-    'Si sommano i 9 voti di ciascun giudice: ogni pizza può ottenere un massimo di 90 punti per giudice.',
+    'Si sommano i 9 voti di ciascun giudice, ma il “Gusto complessivo” vale doppio: il suo voto conta due volte, perché conta soprattutto quanto è buona la pizza. Ogni pizza può ottenere un massimo di 100 punti per giudice.',
     n === 2 ? 'Per la classifica si calcola la media dei due punteggi totali. La media più alta decreta la vincitrice.'
       : `Per la classifica si calcola la media ${n === 8 ? 'degli' : 'dei'} ${n} punteggi totali. La media più alta decreta la vincitrice.`,
     'In caso di parità vale la media del criterio “Gusto complessivo”. Se la parità resta, si decide con ' + (n === 2 ? 'un quartino' : 'una fetta') + ' dal freezer.');
@@ -214,7 +214,7 @@ function regole() {
 }
 function dlgRegole() {
   dialogo(`<h2>Regolamento</h2><ol class="regole">${regole().map((r) => `<li>${esc(r)}</li>`).join('')}</ol>
-  <h2>I nove criteri</h2><ul class="criteri-elenco">${ORDINE_VOTO.map((k) => criteri(S.tipo, S.gusto)[k]).map((c) => `<li><b>${esc(c.nome)}</b><span>${esc(c.hint)}</span></li>`).join('')}</ul>
+  <h2>I nove criteri</h2><ul class="criteri-elenco">${ORDINE_VOTO.map((k) => criteri(S.tipo, S.gusto)[k]).map((c) => `<li><b>${esc(c.nome)}${c.peso > 1 ? ' <em class="doppio">vale doppio</em>' : ''}</b><span>${esc(c.hint)}</span></li>`).join('')}</ul>
   <p>Scala di voto: 1 = pessimo · 6 = sufficiente · 10 = eccezionale. Ogni criterio si valuta per conto suo.</p>
   <button class="btn tenue" data-act="chiudi-dlg">Chiudi</button>`);
 }

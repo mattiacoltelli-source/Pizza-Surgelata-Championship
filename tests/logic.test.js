@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, curiosita, infoTipo, pulisciGusto, MAX_GUSTO, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G } from '../js/logic.js';
+import { nuovoStato, impostaGiudici, impostaPizze, MAX_P, classifica, premi, curiosita, infoTipo, pulisciGusto, MAX_GUSTO, prossimo, totale, completo, sanifica, fmt, criteri, fraseVittoria, IDX_GUSTO, MAX_G, MAX_TOTALE } from '../js/logic.js';
 
 const flat = (n) => Array(9).fill(n);
 const put = (s, p, w, arr) => { s.voti[p][w] = { v: arr.slice(), ok: true }; };
@@ -21,16 +21,16 @@ let s = nuovoStato();
 riempi(s, [[7, 8], [9, 5], [6, 6], [4, 9], [8, 8]]);
 let c = classifica(s);
 assert.deepEqual(c.righe.map((r) => r.i), [4, 0, 1, 3, 2]);
-assert.equal(c.righe[1].media, 67.5); assert.equal(fmt(c.righe[1].media), '67,5');
+assert.equal(c.righe[1].media, 75); assert.equal(fmt(c.righe[1].media), '75');
 assert.equal(c.vincitrice.i, 4); assert.equal(c.spareggio, false);
 
 // 3. Tre giudici: media = somma / 3, confronto esatto sugli interi
 s = nuovoStato(); impostaGiudici(s, 3);
 riempi(s, [[7, 8, 9], [10, 5, 9], [6, 6, 6], [4, 9, 8], [1, 1, 1]]);
 c = classifica(s);
-// somme: p0=216, p1=216, p2=162, p3=189, p4=27. p0 e p1 pari sulla somma
-assert.equal(c.righe[0].somma, 216); assert.equal(c.righe[1].somma, 216);
-assert.equal(c.righe[0].media, 72); assert.equal(fmt(189 / 3), '63');
+// somme (9 voti uguali pesano 10, perché il Gusto complessivo vale doppio): p0=240, p1=240, p2=180, p3=210, p4=30. p0 e p1 pari sulla somma
+assert.equal(c.righe[0].somma, 240); assert.equal(c.righe[1].somma, 240);
+assert.equal(c.righe[0].media, 80); assert.equal(fmt(210 / 3), '70');
 assert.equal(fmt(100 / 3), '33,33');
 assert.equal(c.spareggio, true, 'stessa media e stesso gusto -> spareggio col quartino');
 s.spareggio = 1; c = classifica(s); assert.equal(c.vincitrice.i, 1); assert.equal(c.vincitrice.perSpareggio, true);
@@ -38,19 +38,28 @@ s.spareggio = 1; c = classifica(s); assert.equal(c.vincitrice.i, 1); assert.equa
 // 4. Spareggio sul gusto con 4 giudici
 s = nuovoStato(); impostaGiudici(s, 4);
 for (let p = 0; p < 5; p++) for (let w = 0; w < 4; w++) put(s, p, w, flat(2));
-// p0 e p1: totale somma uguale (4*8*7=224); p0 gusto più alto
-for (let w = 0; w < 4; w++) { put(s, 0, w, gusto(7, 9)); }       // totale 8*7+9=65 per giudice
-for (let w = 0; w < 4; w++) { const a = gusto(7, 3); a[0] += 6; put(s, 1, w, a); } // 8*7+3+6=65
+// p0 e p1: stesso totale (74 per giudice, il Gusto complessivo vale doppio); p0 ha il gusto più alto
+for (let w = 0; w < 4; w++) { put(s, 0, w, gusto(7, 9)); }       // 8*7 + 9*2 = 74
+for (let w = 0; w < 4; w++) { const a = gusto(7, 5); a[0] = 10; a[1] = 10; a[2] = 9; put(s, 1, w, a); } // 64 + 5*2 = 74
 assert.equal(s.voti[0].reduce((x, y) => x + totale(y.v), 0), s.voti[1].reduce((x, y) => x + totale(y.v), 0));
 c = classifica(s);
 assert.equal(c.spareggio, false); assert.equal(c.righe[0].i, 0); assert.equal(c.righe[1].i, 1);
+
+// 4b. Il Gusto complessivo vale doppio
+assert.equal(MAX_TOTALE, 100); assert.equal(totale(flat(10)), 100); assert.equal(totale(flat(1)), 10);
+assert.equal(totale(gusto(5, 10)), 40 + 20); assert.equal(totale(flat(null)), 0);
+assert.equal(criteri('prosciutto')[IDX_GUSTO].peso, 2);
+s = nuovoStato();
+for (let w = 0; w < 2; w++) { put(s, 0, w, gusto(7, 8)); put(s, 1, w, flat(7)); for (let p = 2; p < 5; p++) put(s, p, w, flat(1)); }
+c = classifica(s); assert.equal(c.righe[0].i, 0); assert.equal(c.righe[0].media, 72); assert.equal(c.righe[1].media, 70);
+const cu0 = curiosita(s); assert.equal(cu0.distacco.punti, 2); assert.deepEqual(cu0.decisivo.criteri, ['Gusto complessivo']); assert.equal(cu0.decisivo.punti, 2);
 
 // 5. Otto giudici, limiti e totale massimo
 s = nuovoStato(); impostaGiudici(s, 8);
 assert.equal(s.n, 8); assert.equal(s.voti[0].length, 8);
 for (let p = 0; p < 5; p++) for (let w = 0; w < 8; w++) put(s, p, w, flat(p === 2 ? 10 : 5));
 c = classifica(s);
-assert.equal(c.righe[0].i, 2); assert.equal(c.righe[0].media, 90); assert.equal(c.righe[0].somma, 720);
+assert.equal(c.righe[0].i, 2); assert.equal(c.righe[0].media, 100); assert.equal(c.righe[0].somma, 800);
 assert.equal(prossimo(s), null);
 impostaGiudici(s, 99); assert.equal(s.n, MAX_G);
 impostaGiudici(s, 1); assert.equal(s.n, 2);
@@ -91,7 +100,7 @@ impostaPizze(s, 99); assert.equal(s.np, MAX_P); assert.equal(s.voti.length, 10);
 impostaPizze(s, 1); assert.equal(s.np, 2);
 impostaPizze(s, 10); impostaGiudici(s, 3); assert.equal(s.voti.length, 10); assert.equal(s.voti[9].length, 3);
 for (let p = 0; p < 10; p++) for (let w = 0; w < 3; w++) put(s, p, w, flat(p === 7 ? 10 : 4));
-c = classifica(s); assert.equal(c.righe.length, 10); assert.equal(c.righe[0].i, 7); assert.equal(c.vincitrice.media, 90);
+c = classifica(s); assert.equal(c.righe.length, 10); assert.equal(c.righe[0].i, 7); assert.equal(c.vincitrice.media, 100);
 assert.deepEqual(prossimo({ ...s, voti: s.voti.map((x, p) => (p === 9 ? x.map((y) => ({ ...y, ok: false })) : x)) }), { p: 9, w: 0 });
 s.spareggio = 15; assert.equal(sanifica(JSON.parse(JSON.stringify(s))).spareggio, null);
 const r2 = sanifica(JSON.parse(JSON.stringify(s))); assert.equal(r2.np, 10); assert.equal(r2.voti.length, 10);
@@ -115,12 +124,12 @@ console.log('tests/logic.test.js: tutti i test passati');
 {
   const s = nuovoStato(); s.tipo = 'prosciutto';
   s.voti.forEach((r, p) => r.forEach((x, w) => { x.ok = true; x.v = Array(9).fill(5 + p * 0); }));
-  s.voti[0][0].v = Array(9).fill(9); s.voti[0][1].v = Array(9).fill(8);   // pizza 1: 81 + 72 = 153
-  s.voti[1][0].v = Array(9).fill(7); s.voti[1][1].v = Array(9).fill(7);   // pizza 2: 126
+  s.voti[0][0].v = Array(9).fill(9); s.voti[0][1].v = Array(9).fill(8);   // pizza 1: 90 + 80 = 170 (il Gusto complessivo vale doppio: 9 voti uguali pesano 10 volte)
+  s.voti[1][0].v = Array(9).fill(7); s.voti[1][1].v = Array(9).fill(7);   // pizza 2: 70 + 70 = 140
   s.voti[1][0].v[2] = 3;                                                  // ...ma Mozzarella più bassa
   const c = curiosita(s);
   assert.equal(c.distacco.primo, 0); assert.equal(c.distacco.secondo, 1);
-  assert.equal(c.distacco.punti, (153 - (63 + 63 - 4)) / 2);
+  assert.equal(c.distacco.punti, (170 - (66 + 70)) / 2);
   assert.ok(c.decisivo.criteri.length >= 1 && c.decisivo.punti > 0);
   assert.equal(c.giudici.generoso, 0); assert.equal(c.giudici.severo, 1);
   // tutto uguale: nessuna voce di giudici/discusso

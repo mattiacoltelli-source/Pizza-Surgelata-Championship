@@ -57,7 +57,7 @@ export function criteri(tipo, gusto = '') {
     { id: 'pomodoro', nome: 'Pomodoro', hint: 'Sapore, qualità e gusto del pomodoro.', premio: 'Miglior pomodoro' },
     { id: 'mozzarella', nome: 'Mozzarella', hint: 'Gusto, consistenza e qualità della mozzarella.', premio: 'Miglior mozzarella' },
     t.c4,
-    { id: 'gusto', nome: 'Gusto complessivo', hint: "Piacere generale all'assaggio e armonia dei sapori.", premio: 'Miglior gusto complessivo' },
+    { id: 'gusto', nome: 'Gusto complessivo', hint: "Piacere generale all'assaggio e armonia dei sapori.", premio: 'Miglior gusto complessivo', peso: 2 },
     { id: 'fedelta', nome: 'Fedeltà alla confezione', hint: 'Quanto la pizza reale assomiglia alla fotografia sulla scatola.', premio: 'La più fedele alla confezione' },
     { id: 'estetica', nome: 'Aspetto estetico', hint: 'Quanto è bella e invitante la pizza una volta cotta.', premio: 'La più bella da vedere' },
     { id: 'distribuzione', nome: 'Distribuzione degli ingredienti', hint: 'Quanto gli ingredienti sono distribuiti uniformemente sulla pizza.', premio: 'La meglio distribuita' },
@@ -68,7 +68,9 @@ export function criteri(tipo, gusto = '') {
 }
 export const N_CRITERI = 9;
 export const IDX_GUSTO = 4;
-export const MAX_TOTALE = N_CRITERI * 10; // 90
+// Il "Gusto complessivo" vale doppio: il suo voto conta due volte nel totale. Massimo 8 × 10 + 2 × 10 = 100 punti per giudice.
+export const PESI = Array.from({ length: N_CRITERI }, (_, k) => (k === IDX_GUSTO ? 2 : 1));
+export const MAX_TOTALE = PESI.reduce((a, p) => a + p * 10, 0); // 100
 
 const voti0 = (n, np) => Array.from({ length: np }, () => Array.from({ length: n }, () => ({ v: Array(N_CRITERI).fill(null), ok: false })));
 
@@ -94,7 +96,7 @@ export function impostaPizze(s, np) {
 
 const votoValido = (x) => x === null || (Number.isInteger(x) && x >= 1 && x <= 10);
 export const completo = (v) => v.length === N_CRITERI && v.every((x) => Number.isInteger(x) && x >= 1 && x <= 10);
-export const totale = (v) => v.reduce((a, x) => a + (x || 0), 0);
+export const totale = (v) => v.reduce((a, x, k) => a + (x || 0) * (PESI[k] ?? 1), 0);
 export const votati = (v) => v.filter((x) => x !== null).length;
 
 // Foto facoltativa della confezione (miniatura JPEG in data URL, creata sul telefono): si accetta solo quel formato.
@@ -201,7 +203,7 @@ export function curiosita(s) {
   const somma = (p, k) => s.voti[p].reduce((a, x) => a + (x.v[k] || 0), 0);
   if (!cl.spareggio && r.length > 1) {
     out.distacco = { punti: (r[0].somma - r[1].somma) / n, primo: r[0].i, secondo: r[1].i };
-    const d = cr.map((c, k) => somma(r[0].i, k) - somma(r[1].i, k));
+    const d = cr.map((c, k) => (PESI[k] ?? 1) * (somma(r[0].i, k) - somma(r[1].i, k))); // pesato: la somma dei contributi è il distacco
     const mx = Math.max(...d);
     if (mx > 0) out.decisivo = { criteri: cr.filter((c, k) => d[k] === mx).map((c) => c.nome), punti: mx / n };
   }
